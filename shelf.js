@@ -1,5 +1,62 @@
 // Project shelves use ordinary links for coursework and the existing project cards for previews.
 (() => {
+  const dismissNotes = new WeakMap();
+  let noteNumber = 0;
+  function enableProjectNote(note) {
+    const actions = note.querySelector('.note-actions');
+    const buttons = [...actions.querySelectorAll('button')];
+    const panels = [...note.querySelectorAll('.note-panel')];
+    const number = ++noteNumber;
+    let pinned = null;
+    let leaveTimer;
+    function display(active) {
+      buttons.forEach((button, i) => {
+        button.setAttribute('aria-expanded', String(button === active));
+        panels[i].hidden = button !== active;
+      });
+    }
+    buttons.forEach((button, i) => {
+      panels[i].id = `project-note-${number}-${i}`;
+      button.setAttribute('aria-controls', panels[i].id);
+      button.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse' && !panels.some(p => p.contains(document.activeElement))) {
+          display(button);
+        }
+      });
+      button.addEventListener('click', () => {
+        pinned = pinned === button ? null : button;
+        display(pinned);
+      });
+    });
+    note.addEventListener('pointerenter', () => clearTimeout(leaveTimer));
+    note.addEventListener('pointerleave', () => {
+      leaveTimer = setTimeout(() => {
+        if (!panels.some(p => p.contains(document.activeElement))) display(pinned);
+      }, 180);
+    });
+    note.addEventListener('focusout', event => {
+      if (!note.contains(event.relatedTarget) && !note.matches(':hover')) display(pinned);
+    });
+    dismissNotes.set(note, () => {
+      const active = buttons.find(button => button.getAttribute('aria-expanded') === 'true');
+      if (!active) return false;
+      clearTimeout(leaveTimer);
+      if (note.contains(document.activeElement)) active.focus({preventScroll:true});
+      pinned = null;
+      display(null);
+      return true;
+    });
+    display(null);
+    actions.hidden = false;
+  }
+  document.querySelectorAll('.source-note').forEach(enableProjectNote);
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const focused = event.target.closest('.source-note');
+    if (dismissNotes.get(focused)?.() || dismissNotes.get(document.querySelector('.source-note:hover'))?.()) {
+      event.preventDefault();
+    }
+  });
   const chooser = document.querySelector('.feature-choices');
   if (chooser) {
     const buttons = [...chooser.querySelectorAll('button[aria-controls]')];
@@ -71,6 +128,7 @@
         const detail = card.cloneNode(true);
         detail.removeAttribute('id');
         detail.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        detail.querySelectorAll('.source-note').forEach(enableProjectNote);
         detail.classList.remove('reveal', 'visible');
         dialog.setAttribute('aria-label', title);
         body.replaceChildren(detail);

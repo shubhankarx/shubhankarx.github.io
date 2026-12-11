@@ -13,7 +13,14 @@
         <div class="evidence"><section><h2>Inside the learned image space</h2><details open><summary>Class interpolation</summary><figure><img class="course-figure" src="/images/course-hybrid.png" alt="Decoded images between the T-shirt and sneaker class centroids."><figcaption>Decoded images between the T-shirt and sneaker class centroids.</figcaption></figure></details><details ><summary>Reconstructions</summary><figure><img class="course-figure" src="/images/course-recon.png" alt="Reconstructed Fashion-MNIST clothing in the saved run."><figcaption>Reconstructed Fashion-MNIST clothing in the saved run.</figcaption></figure></details><details ><summary>Class averages</summary><figure><img class="course-figure" src="/images/course-averages.png" alt="Mean input image for each Fashion-MNIST class."><figcaption>Mean input image for each Fashion-MNIST class.</figcaption></figure></details></section></div>
         <aside><h2>Project notes</h2><p>I encoded the images in each class and averaged those representations. The strip shows what the decoder produced as I moved in equal steps between the two averages. The reconstruction grid shows how much detail survived compression after five epochs.</p>
         <div class="sources"><a class="source" href="https://github.com/shubhankarx/DeepLearning/tree/HEAD/autoencoder_hybrids_project">Notebook and figures →</a><a class="source" href="/papers/deeplearning-autoencoders.pdf">Project report →</a></div>
-        <div class="source-note"><h3>On what an autoencoder learns</h3>
+        <div class="source-note">
+        <div class="note-actions" hidden>
+        <button type="button" class="how-trigger">How does it work?<span aria-hidden="true">›</span></button>
+        <button type="button" class="refs-trigger" aria-label="References, 1 research paper">
+        <span class="ref-star" aria-hidden="true">✦</span>References
+        <span class="ref-count" aria-hidden="true">1</span></button></div>
+        <div class="note-panel how-panel"><p>Each clothing image becomes a short list of numbers. I moved in equal steps between the T-shirt and sneaker averages and decoded each step into an image.</p>
+        <h3>On what an autoencoder learns</h3>
         <figure><blockquote cite="https://www.cs.toronto.edu/~hinton/absps/science.pdf">“High-dimensional data can be converted to low-dimensional codes”</blockquote>
-        <figcaption>Hinton and Salakhutdinov</figcaption></figure><p>Each clothing image becomes a short list of numbers. I moved in equal steps between the T-shirt and sneaker averages and decoded each step into an image.</p>
-        <section class="research-refs"><h3>References</h3><ul><li><a href="https://www.cs.toronto.edu/~hinton/absps/science.pdf">Reducing the Dimensionality of Data with Neural Networks</a><span>Geoffrey E. Hinton and Ruslan R. Salakhutdinov. <cite>Science</cite>, 2006.</span></li></ul></section></div></aside></div></article></main></body></html>
+        <figcaption>Hinton and Salakhutdinov</figcaption></figure></div>
+        <div class="note-panel research-refs"><h3>References</h3><ul><li><a href="https://www.cs.toronto.edu/~hinton/absps/science.pdf">Reducing the Dimensionality of Data with Neural Networks</a><span>Geoffrey E. Hinton and Ruslan R. Salakhutdinov. <cite>Science</cite>, 2006.</span></li></ul></div></div></aside></div></article></main></body></html>

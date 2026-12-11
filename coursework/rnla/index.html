@@ -13,7 +13,14 @@
         <div class="evidence"><section><h2>Fast and slow spectral decay</h2><figure><img class="course-figure" src="/images/course-rnla.png" alt="Singular-value decay for the two test matrices."><figcaption>Singular-value decay for the two test matrices.</figcaption></figure></section></div>
         <aside><h2>Project notes</h2><p>I increased the rank in steps of five. For a 10% relative-error target, the saved experiment first met the target at rank 5 for rapidly decaying singular values and rank 105 for slowly decaying ones.</p>
         <div class="sources"><a class="source" href="https://github.com/shubhankarx/RNLA">SVD notebook and plots →</a><a class="source" href="/papers/rnla-randomized-linear-algebra.pdf">Paper presentation →</a></div>
-        <div class="source-note"><h3>On random sampling</h3>
+        <div class="source-note">
+        <div class="note-actions" hidden>
+        <button type="button" class="how-trigger">How does it work?<span aria-hidden="true">›</span></button>
+        <button type="button" class="refs-trigger" aria-label="References, 1 research paper">
+        <span class="ref-star" aria-hidden="true">✦</span>References
+        <span class="ref-count" aria-hidden="true">1</span></button></div>
+        <div class="note-panel how-panel"><p>The approximation keeps a few directions that capture most of the matrix. I added directions five at a time and measured the error against the original matrix.</p>
+        <h3>On random sampling</h3>
         <figure><blockquote cite="https://arxiv.org/abs/0909.4061">“a subspace that captures most of the action of a matrix.”</blockquote>
-        <figcaption>Halko, Martinsson and Tropp</figcaption></figure><p>I tested how many directions two different matrices needed. When the singular values fell slowly, many more directions mattered to the approximation.</p>
-        <section class="research-refs"><h3>References</h3><ul><li><a href="https://arxiv.org/abs/0909.4061">Finding Structure with Randomness: Probabilistic Algorithms for Constructing Approximate Matrix Decompositions</a><span>Nathan Halko, Per-Gunnar Martinsson and Joel A. Tropp. <cite>SIAM Review</cite>, 2011.</span></li></ul></section></div></aside></div></article></main></body></html>
+        <figcaption>Halko, Martinsson and Tropp</figcaption></figure></div>
+        <div class="note-panel research-refs"><h3>References</h3><ul><li><a href="https://arxiv.org/abs/0909.4061">Finding Structure with Randomness: Probabilistic Algorithms for Constructing Approximate Matrix Decompositions</a><span>Nathan Halko, Per-Gunnar Martinsson and Joel A. Tropp. <cite>SIAM Review</cite>, 2011.</span></li></ul></div></div></aside></div></article></main></body></html>

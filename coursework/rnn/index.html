@@ -13,7 +13,14 @@
         <div class="evidence"><section><h2>What the notebook recorded</h2><dl><dt>Single recurrent step</dt><dd>Relative error of 6.29 × 10⁻⁹ for the next hidden state.</dd><dt>Word embedding gradient</dt><dd>Relative error of 3.28 × 10⁻¹² for the embedding weights.</dd><dt>Captioning loss</dt><dd>The full-model check returned 0.0 against an expected 9.8324. This checkpoint is unresolved.</dd></dl></section></div>
         <aside><h2>Project notes</h2><p>I tested the recurrent step and word embeddings separately before checking the assembled model. The saved lab records relative errors below 10⁻⁸ for those two checks. The end-to-end loss discrepancy remains open.</p>
         <div class="sources"></div>
-        <div class="source-note"><h3>On describing an image</h3>
+        <div class="source-note">
+        <div class="note-actions" hidden>
+        <button type="button" class="how-trigger">How does it work?<span aria-hidden="true">›</span></button>
+        <button type="button" class="refs-trigger" aria-label="References, 1 research paper">
+        <span class="ref-star" aria-hidden="true">✦</span>References
+        <span class="ref-count" aria-hidden="true">1</span></button></div>
+        <div class="note-panel how-panel"><p>A captioner takes image features and predicts a word at each step. My layer checks passed, but the loss for the assembled captioner exposed an unresolved error.</p>
+        <h3>On describing an image</h3>
         <figure><blockquote cite="https://arxiv.org/abs/1411.4555">“generate natural sentences describing an image.”</blockquote>
-        <figcaption>Vinyals and colleagues</figcaption></figure><p>A captioner takes image features and predicts a word at each step. My layer checks passed, but the loss for the assembled captioner exposed an unresolved error.</p>
-        <section class="research-refs"><h3>References</h3><ul><li><a href="https://arxiv.org/abs/1411.4555">Show and Tell: A Neural Image Caption Generator</a><span>Oriol Vinyals, Alexander Toshev, Samy Bengio and Dumitru Erhan. <cite>CVPR</cite>, 2015.</span></li></ul></section></div></aside></div></article></main></body></html>
+        <figcaption>Vinyals and colleagues</figcaption></figure></div>
+        <div class="note-panel research-refs"><h3>References</h3><ul><li><a href="https://arxiv.org/abs/1411.4555">Show and Tell: A Neural Image Caption Generator</a><span>Oriol Vinyals, Alexander Toshev, Samy Bengio and Dumitru Erhan. <cite>CVPR</cite>, 2015.</span></li></ul></div></div></aside></div></article></main></body></html>

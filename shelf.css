@@ -105,7 +105,30 @@ html[data-portfolio-view="classic"] #whats-new{display:none}
 .source-note figcaption{margin:.3rem 0 0;color:var(--muted);font-size:.8rem}
 .source-note p{margin:0;font-size:.94rem}
 .source-note a{text-decoration:underline;text-underline-offset:.15em;color:inherit}
-.research-refs{margin-top:1rem}.research-refs ul{margin:0;padding:0;list-style:none}
+.source-note{--star:#885515;--ref-edge:var(--line,var(--border))}
+[data-theme="dark"] .source-note,.course-body .source-note{--star:#f3cc83}
+.note-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .8rem}
+.source-note [hidden]{display:none!important}
+.note-actions button{
+  display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;
+  padding:.3rem .75rem;box-sizing:border-box;border:1px solid var(--ref-edge);border-radius:1.5rem;
+  background:var(--panel,var(--card-bg));color:inherit;cursor:pointer;
+  font:inherit;font-size:.87rem;font-weight:650;line-height:1.2
+}
+.note-actions .how-trigger{padding-inline:.15rem;border-color:transparent;background:transparent}
+.how-trigger span{color:var(--mint,var(--accent));transition:transform .18s ease}
+.how-trigger[aria-expanded="true"] span{transform:rotate(90deg)}
+.how-trigger[aria-expanded="true"]{text-decoration:underline;text-underline-offset:.22em}
+.note-actions button:focus-visible{outline:2px solid var(--star);outline-offset:3px}
+.ref-star{color:var(--star);font:1.45rem/1 Georgia,serif;transition:transform .18s ease}
+.ref-count{padding-inline-start:.5rem;border-inline-start:1px solid var(--ref-edge);font-variant-numeric:tabular-nums}
+.refs-trigger[aria-expanded="true"]{border-color:var(--star)}
+.refs-trigger[aria-expanded="true"] .ref-star{transform:rotate(45deg) scale(1.08)}
+.note-panel{margin-top:.6rem;padding:.8rem .95rem;border-inline-start:2px solid var(--star);background:var(--panel,var(--card-bg));overflow-anchor:none}
+.how-panel{border-color:var(--mint,var(--accent))}
+.how-panel p{margin:0 0 .9rem}.how-panel figure{margin:0;padding:0;border:0}
+.research-refs ul{margin:0;padding:0;list-style:none}
+@media(prefers-reduced-motion:reduce){.ref-star,.how-trigger span{transition:none}}
 .research-refs li+li{margin-top:.5rem}.research-refs a{font-size:.88rem;font-weight:600}
 .research-refs li span{display:block;color:var(--muted);font-size:.8rem;line-height:1.5}
 @media(max-width:700px){

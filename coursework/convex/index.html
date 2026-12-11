@@ -13,7 +13,14 @@
         <div class="evidence"><section><h2>Training loss and test accuracy</h2><figure><img class="course-figure" src="/images/course-convex.png" alt="Training loss by epoch and final test accuracy by optimizer."><figcaption>Training loss by epoch and final test accuracy by optimizer.</figcaption></figure></section></div>
         <aside><h2>Project notes</h2><p>In the saved 15-epoch MNIST comparison, Adam reached 97.02% test accuracy and RMSprop reached 96.94%. The loss curves show how they arrived at those nearly identical final scores.</p>
         <div class="sources"><a class="source" href="https://github.com/shubhankarx/ConvexOptimization/blob/HEAD/ConvOptimProject-2025_YM.ipynb">Comparison notebook →</a></div>
-        <div class="source-note"><h3>On Adam</h3>
+        <div class="source-note">
+        <div class="note-actions" hidden>
+        <button type="button" class="how-trigger">How does it work?<span aria-hidden="true">›</span></button>
+        <button type="button" class="refs-trigger" aria-label="References, 1 research paper">
+        <span class="ref-star" aria-hidden="true">✦</span>References
+        <span class="ref-count" aria-hidden="true">1</span></button></div>
+        <div class="note-panel how-panel"><p>Adam tracks the average gradient and its squared size to adjust the step for each parameter. I compared how its training loss changed alongside four other optimizers on the same digits.</p>
+        <h3>On Adam</h3>
         <figure><blockquote cite="https://arxiv.org/abs/1412.6980">“based on adaptive estimates of lower-order moments.”</blockquote>
-        <figcaption>Kingma and Ba</figcaption></figure><p>Adam tracks the average gradient and its squared size to adjust the step for each parameter. I compared how its training loss changed alongside four other optimizers on the same digits.</p>
-        <section class="research-refs"><h3>References</h3><ul><li><a href="https://arxiv.org/abs/1412.6980">Adam: A Method for Stochastic Optimization</a><span>Diederik P. Kingma and Jimmy Ba. <cite>ICLR</cite>, 2015.</span></li></ul></section></div></aside></div></article></main></body></html>
+        <figcaption>Kingma and Ba</figcaption></figure></div>
+        <div class="note-panel research-refs"><h3>References</h3><ul><li><a href="https://arxiv.org/abs/1412.6980">Adam: A Method for Stochastic Optimization</a><span>Diederik P. Kingma and Jimmy Ba. <cite>ICLR</cite>, 2015.</span></li></ul></div></div></aside></div></article></main></body></html>

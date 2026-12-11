@@ -13,7 +13,14 @@
         <div class="evidence"><section><h2>What the course exercises contain</h2><dl><dt>Iris classifier</dt><dd>The script trains a depth-four decision tree and groups held-out predictions by actual and predicted species.</dd><dt>Image-processing scaffold</dt><dd>The script partitions an image into eight strips. Implementing the filter and assembling the output remain open exercises.</dd></dl></section></div>
         <aside><h2>Project notes</h2><p>The course script splits the Iris data into training and test sets, fits a depth-four tree and counts its predictions against the known species. A separate image exercise divides a noisy image into eight strips. The course scaffold leaves median filtering and stitching the strips back together unfinished.</p>
         <div class="sources"><a class="source" href="/Shubhankar_CV_CBS.pdf#page=2">Project context in CV →</a></div>
-        <div class="source-note"><h3>On Spark’s working set</h3>
+        <div class="source-note">
+        <div class="note-actions" hidden>
+        <button type="button" class="how-trigger">How does it work?<span aria-hidden="true">›</span></button>
+        <button type="button" class="refs-trigger" aria-label="References, 1 research paper">
+        <span class="ref-star" aria-hidden="true">✦</span>References
+        <span class="ref-count" aria-hidden="true">1</span></button></div>
+        <div class="note-panel how-panel"><p>The recurring data in this exercise are flower measurements. Spark fits a tree on the training rows, then applies it to flowers whose species labels are held back for scoring.</p>
+        <h3>On Spark’s working set</h3>
         <figure><blockquote cite="https://www.usenix.org/legacy/event/hotcloud10/tech/full_papers/Zaharia.pdf">“reuse a working set of data across multiple parallel operations.”</blockquote>
-        <figcaption>Zaharia and colleagues</figcaption></figure><p>The recurring data in this exercise are flower measurements. Spark fits a tree on the training rows, then applies it to flowers whose species labels are held back for scoring.</p>
-        <section class="research-refs"><h3>References</h3><ul><li><a href="https://www.usenix.org/legacy/event/hotcloud10/tech/full_papers/Zaharia.pdf">Spark: Cluster Computing with Working Sets</a><span>Matei Zaharia, Mosharaf Chowdhury, Michael J. Franklin, Scott Shenker and Ion Stoica. <cite>USENIX HotCloud</cite>, 2010.</span></li></ul></section></div></aside></div></article></main></body></html>
+        <figcaption>Zaharia and colleagues</figcaption></figure></div>
+        <div class="note-panel research-refs"><h3>References</h3><ul><li><a href="https://www.usenix.org/legacy/event/hotcloud10/tech/full_papers/Zaharia.pdf">Spark: Cluster Computing with Working Sets</a><span>Matei Zaharia, Mosharaf Chowdhury, Michael J. Franklin, Scott Shenker and Ion Stoica. <cite>USENIX HotCloud</cite>, 2010.</span></li></ul></div></div></aside></div></article></main></body></html>

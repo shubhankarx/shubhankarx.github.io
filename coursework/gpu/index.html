@@ -13,7 +13,14 @@
         <div class="evidence"><section><h2>What I compared</h2><dl><dt>Reference</dt><dd>Multi-head attention, positional encodings and layer normalization in PyTorch.</dd><dt>CUDA kernels</dt><dd>Custom implementations for studying memory access and kernel fusion.</dd><dt>Profiling</dt><dd>Shared memory, occupancy and work within each warp.</dd></dl></section></div>
         <aside><h2>Project notes</h2><p>On small GPT-style models, I examined how the kernels used shared memory and how much work the GPU could keep active at once. The project summary records the components and profiling approach.</p>
         <div class="sources"><a class="source" href="/Shubhankar_CV_CBS.pdf#page=2">Project summary in CV →</a></div>
-        <div class="source-note"><h3>On writing a CUDA kernel</h3>
+        <div class="source-note">
+        <div class="note-actions" hidden>
+        <button type="button" class="how-trigger">How does it work?<span aria-hidden="true">›</span></button>
+        <button type="button" class="refs-trigger" aria-label="References, 2 research papers">
+        <span class="ref-star" aria-hidden="true">✦</span>References
+        <span class="ref-count" aria-hidden="true">2</span></button></div>
+        <div class="note-panel how-panel"><p>One thread does a small piece of the calculation. I wrote that piece for several transformer operations and profiled how neighboring threads shared memory.</p>
+        <h3>On writing a CUDA kernel</h3>
         <figure><blockquote cite="https://saulius-grazulis.lt/~saulius/paskaitos/VU/kompiuteri%C5%B3-architekt%C5%ABra/skaidr%C4%97s/bibliography/PDF/2008_Nickolls_40.pdf">“A kernel is simply C code for one thread of the hierarchy.”</blockquote>
-        <figcaption>Nickolls and colleagues</figcaption></figure><p>One thread does a small piece of the calculation. I wrote that piece for several transformer operations and profiled how neighboring threads shared memory.</p>
-        <section class="research-refs"><h3>References</h3><ul><li><a href="https://saulius-grazulis.lt/~saulius/paskaitos/VU/kompiuteri%C5%B3-architekt%C5%ABra/skaidr%C4%97s/bibliography/PDF/2008_Nickolls_40.pdf">Scalable Parallel Programming with CUDA</a><span>John Nickolls, Ian Buck, Michael Garland and Kevin Skadron. <cite>ACM Queue</cite>, 2008.</span></li><li><a href="https://proceedings.neurips.cc/paper/2022/hash/67d57c32e20fd0a7a302cb81d36e40d5-Abstract-Conference.html">FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</a><span>Tri Dao, Daniel Y. Fu, Stefano Ermon, Atri Rudra and Christopher Ré. <cite>NeurIPS</cite>, 2022.</span></li></ul></section></div></aside></div></article></main></body></html>
+        <figcaption>Nickolls and colleagues</figcaption></figure></div>
+        <div class="note-panel research-refs"><h3>References</h3><ul><li><a href="https://saulius-grazulis.lt/~saulius/paskaitos/VU/kompiuteri%C5%B3-architekt%C5%ABra/skaidr%C4%97s/bibliography/PDF/2008_Nickolls_40.pdf">Scalable Parallel Programming with CUDA</a><span>John Nickolls, Ian Buck, Michael Garland and Kevin Skadron. <cite>ACM Queue</cite>, 2008.</span></li><li><a href="https://proceedings.neurips.cc/paper/2022/hash/67d57c32e20fd0a7a302cb81d36e40d5-Abstract-Conference.html">FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</a><span>Tri Dao, Daniel Y. Fu, Stefano Ermon, Atri Rudra and Christopher Ré. <cite>NeurIPS</cite>, 2022.</span></li></ul></div></div></aside></div></article></main></body></html>
