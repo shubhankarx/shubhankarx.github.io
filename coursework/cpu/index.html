@@ -12,4 +12,8 @@
         <div class="poster-face art-cpu" aria-hidden="true"><span>SIMD</span></div></header><div class="case-body">
         <div class="evidence"><section><h2>Inside the implementation</h2><dl><dt>Across cores</dt><dd>Schedule independent tasks with Pthreads.</dd><dt>Inside a core</dt><dd>Use SIMD instructions for data-level parallelism.</dd><dt>Observe</dt><dd>Profile cache misses and test memory layout and thread affinity.</dd></dl></section></div>
         <aside><h2>Project notes</h2><p>I used Linux perf to track cache misses while changing the memory layout, task scheduling and which cores the threads ran on.</p>
-        <div class="sources"><a class="source" href="/Shubhankar_CV_CBS.pdf#page=2">Project summary in CV →</a></div></aside></div></article></main></body></html>
+        <div class="sources"><a class="source" href="/Shubhankar_CV_CBS.pdf#page=2">Project summary in CV →</a></div>
+        <div class="source-note"><h3>On SIMD</h3>
+        <figure><blockquote cite="https://public.callutheran.edu/~reinhart/CSC521/Week3/FlynnTaxonomies.pdf">“use a single operation to perform many actions.”</blockquote>
+        <figcaption>Flynn and Rudd</figcaption></figure><p>Each CPU core could apply one instruction to several numbers. I also divided the numerical routine among threads and measured how often the cores missed the cache.</p>
+        <section class="research-refs"><h3>References</h3><ul><li><a href="https://public.callutheran.edu/~reinhart/CSC521/Week3/FlynnTaxonomies.pdf">Parallel Architectures</a><span>Michael J. Flynn and Kevin W. Rudd. <cite>ACM Computing Surveys</cite>, 1996.</span></li></ul></section></div></aside></div></article></main></body></html>

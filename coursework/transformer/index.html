@@ -12,4 +12,8 @@
         <div class="poster-face art-transformer" aria-hidden="true"><span>Attention</span></div></header><div class="case-body">
         <div class="evidence"><section><h2>Read the encoder in order</h2><dl><dt>Input</dt><dd>Token embeddings and positional information.</dd><dt>Attention</dt><dd>Per-head projections combine information across the sequence.</dd><dt>Encoder</dt><dd>Follow the residual connections and feed-forward block inside the encoder.</dd></dl></section></div>
         <aside><h2>Project notes</h2><p>The notebook exposes where each block feeds the next. Its saved execution stops at a syntax error, so the artifact documents the implementation and the point where the run stopped.</p>
-        <div class="sources"><a class="source" href="https://github.com/shubhankarx/Transformer/blob/HEAD/Transformer.ipynb">Open the notebook →</a></div></aside></div></article></main></body></html>
+        <div class="sources"><a class="source" href="https://github.com/shubhankarx/Transformer/blob/HEAD/Transformer.ipynb">Open the notebook →</a></div>
+        <div class="source-note"><h3>On the Transformer</h3>
+        <figure><blockquote cite="https://arxiv.org/abs/1706.03762">“based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.”</blockquote>
+        <figcaption>Vaswani and colleagues</figcaption></figure><p>In my encoder, each word can draw information from other words in the same input. Different attention heads learn different ways of weighting those connections.</p>
+        <section class="research-refs"><h3>References</h3><ul><li><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a><span>Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Łukasz Kaiser and Illia Polosukhin. <cite>NeurIPS</cite>, 2017.</span></li></ul></section></div></aside></div></article></main></body></html>

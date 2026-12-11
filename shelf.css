@@ -98,6 +98,16 @@ html[data-portfolio-view="classic"] #whats-new{display:none}
 .bar-row .track{background:#29343c}.track i{display:block;height:9px;background:var(--mint)}.bar-row b{font-weight:550}
 .core-picker{display:flex;align-items:center;gap:13px;font-weight:600;margin:10px 0 16px}.core-picker select{padding:7px 16px;background:var(--night);color:var(--ink);border:1px solid var(--line);font:inherit;border-radius:4px}
 .case-body dl{margin:0}.case-body dt{font-weight:650;margin-top:13px}.case-body dd{margin:4px 0;color:#d1d6d8}
+.source-note{margin:1.35rem 0;overflow-wrap:anywhere;line-height:1.5}
+.source-note h3,.source-note h4{margin:0 0 .55rem;font-family:inherit;font-size:1rem;line-height:1.35;font-weight:650}
+.source-note figure{margin:0 0 .8rem;padding-left:.85rem;border-left:2px solid var(--mint,var(--accent))}
+.source-note blockquote{margin:0;font:1.12rem/1.45 Georgia,serif}
+.source-note figcaption{margin:.3rem 0 0;color:var(--muted);font-size:.8rem}
+.source-note p{margin:0;font-size:.94rem}
+.source-note a{text-decoration:underline;text-underline-offset:.15em;color:inherit}
+.research-refs{margin-top:1rem}.research-refs ul{margin:0;padding:0;list-style:none}
+.research-refs li+li{margin-top:.5rem}.research-refs a{font-size:.88rem;font-weight:600}
+.research-refs li span{display:block;color:var(--muted);font-size:.8rem;line-height:1.5}
 @media(max-width:700px){
  .billboard{min-height:350px;background-position:60% center}.billboard-copy{padding-bottom:24px}
  .billboard:not(.feature-parallel){grid-template-columns:1fr;align-content:center}
