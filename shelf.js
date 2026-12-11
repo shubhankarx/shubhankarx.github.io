@@ -1,5 +1,19 @@
 // Project shelves use ordinary links for coursework and the existing project cards for previews.
 (() => {
+  const chooser = document.querySelector('.feature-choices');
+  if (chooser) {
+    const buttons = [...chooser.querySelectorAll('button[aria-controls]')];
+    for (const choice of buttons) {
+      choice.addEventListener('click', () => {
+        for (const button of buttons) {
+          const selected = button === choice;
+          document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
+          button.setAttribute('aria-pressed', String(selected));
+        }
+      });
+    }
+    chooser.hidden = false;
+  }
   const rail = document.getElementById('portfolio-rail');
   if (rail) {
     new IntersectionObserver(([entry]) => {
@@ -49,7 +63,10 @@
       heading.textContent = title;
       const caption = document.createElement('small');
       caption.textContent = date;
-      button.append(cover, heading, caption);
+      const description = document.createElement('span');
+      description.className = 'shelf-description';
+      description.textContent = card.querySelector('.project-desc')?.textContent.trim() || '';
+      button.append(cover, heading, caption, description);
       button.addEventListener('click', () => {
         const detail = card.cloneNode(true);
         detail.removeAttribute('id');

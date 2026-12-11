@@ -8,8 +8,8 @@
       <main id="content"><article class="case-page"><header class="case-hero">
         <div><a class="back-link" href="/coursework/">← All coursework</a>
         <p class="overline">Neural networks · Lab notebook</p>
-        <h1>Checking the parts of an image captioner</h1><p class="case-intro">The saved captioning lab tests the recurrent layer and word embeddings before checking the assembled model.</p></div>
+        <h1>Checking the parts of an image captioner</h1><p class="case-intro">The captioner’s individual layers passed their numerical checks. The full model returned a loss of zero when the test expected 9.83.</p></div>
         <div class="poster-face art-rnn" aria-hidden="true"><span>hₜ₋₁ → hₜ</span></div></header><div class="case-body">
-        <section class="evidence"><h2>What the notebook recorded</h2><dl><dt>Single recurrent step</dt><dd>Relative error of 6.29 × 10⁻⁹ for the next hidden state.</dd><dt>Word embedding gradient</dt><dd>Relative error of 3.28 × 10⁻¹² for the embedding weights.</dd><dt>Captioning loss</dt><dd>The full-model check returned 0.0 against an expected 9.8324. This checkpoint is unresolved.</dd></dl></section>
-        <aside><h2>Project notes</h2><p>These values come from the saved outputs in RNN_Captioning.ipynb. The component checks and the full-model check describe different stages of the lab.</p>
+        <div class="evidence"><section><h2>What the notebook recorded</h2><dl><dt>Single recurrent step</dt><dd>Relative error of 6.29 × 10⁻⁹ for the next hidden state.</dd><dt>Word embedding gradient</dt><dd>Relative error of 3.28 × 10⁻¹² for the embedding weights.</dd><dt>Captioning loss</dt><dd>The full-model check returned 0.0 against an expected 9.8324. This checkpoint is unresolved.</dd></dl></section></div>
+        <aside><h2>Project notes</h2><p>I tested the recurrent step and word embeddings separately before checking the assembled model. The saved lab records relative errors below 10⁻⁸ for those two checks. The end-to-end loss discrepancy remains open.</p>
         <div class="sources"></div></aside></div></article></main></body></html>

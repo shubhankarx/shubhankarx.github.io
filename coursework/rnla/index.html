@@ -8,8 +8,8 @@
       <main id="content"><article class="case-page"><header class="case-hero">
         <div><a class="back-link" href="/coursework/">← All coursework</a>
         <p class="overline">Randomized linear algebra · Numerical experiment</p>
-        <h1>When is a low-rank approximation accurate?</h1><p class="case-intro">I explored randomized SVD with different singular-value decay patterns and tracked the approximation error.</p></div>
+        <h1>When is a low-rank approximation accurate?</h1><p class="case-intro">I tested how many directions a low-rank approximation needed to capture two matrices to the same accuracy.</p></div>
         <div class="poster-face art-rnla"><img loading="lazy" alt="" src="/images/course-rnla.png"></div></header><div class="case-body">
-        <section class="evidence"><h2>Fast and slow spectral decay</h2><figure><img class="course-figure" src="/images/course-rnla.png" alt="Singular-value decay for the two test matrices."><figcaption>Singular-value decay for the two test matrices.</figcaption></figure></section>
-        <aside><h2>Project notes</h2><p>The notebook and its plots document the SVD experiment. The accompanying presentation covers a related paper on randomized block Krylov methods.</p>
+        <div class="evidence"><section><h2>Fast and slow spectral decay</h2><figure><img class="course-figure" src="/images/course-rnla.png" alt="Singular-value decay for the two test matrices."><figcaption>Singular-value decay for the two test matrices.</figcaption></figure></section></div>
+        <aside><h2>Project notes</h2><p>I increased the rank in steps of five. For a 10% relative-error target, the saved experiment first met the target at rank 5 for rapidly decaying singular values and rank 105 for slowly decaying ones.</p>
         <div class="sources"><a class="source" href="https://github.com/shubhankarx/RNLA">SVD notebook and plots →</a><a class="source" href="/papers/rnla-randomized-linear-algebra.pdf">Paper presentation →</a></div></aside></div></article></main></body></html>
