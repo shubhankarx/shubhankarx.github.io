@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>Attention on the GPU · Shubhankar Singh</title><link rel="stylesheet" href="/shelf.css">
+      <script src="/shelf.js" defer></script></head><body class="course-body">
+      <a class="course-skip" href="#content">Skip to content</a><nav class="course-nav" aria-label="Portfolio">
+      <a class="signature" href="/">Shubhankar</a><a href="/#whats-new">Projects</a>
+      <a href="/coursework/">AI &amp; HPC coursework</a></nav>
+      <main id="content"><article class="case-page"><header class="case-hero">
+        <div><a class="back-link" href="/coursework/">← All coursework</a>
+        <p class="overline">GPU programming · Implementation study</p>
+        <h1>Attention on the GPU</h1><p class="case-intro">I ported transformer components to CUDA and compared their execution with a PyTorch reference.</p></div>
+        <div class="poster-face art-gpu" aria-hidden="true"><span>Q × Kᵀ</span></div></header><div class="case-body">
+        <section class="evidence"><h2>What I compared</h2><dl><dt>Reference</dt><dd>Multi-head attention, positional encodings and layer normalization in PyTorch.</dd><dt>CUDA kernels</dt><dd>Custom implementations for studying memory access and kernel fusion.</dd><dt>Profiling</dt><dd>Shared memory, occupancy and work within each warp.</dd></dl></section>
+        <aside><h2>Project notes</h2><p>I used small GPT-style workloads to examine shared-memory use, occupancy and warp-level behavior against the PyTorch reference.</p>
+        <div class="sources"><a class="source" href="/Shubhankar_CV_CBS.pdf#page=2">Project summary in CV →</a></div></aside></div></article></main></body></html>

@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>Two levels of CPU parallelism · Shubhankar Singh</title><link rel="stylesheet" href="/shelf.css">
+      <script src="/shelf.js" defer></script></head><body class="course-body">
+      <a class="course-skip" href="#content">Skip to content</a><nav class="course-nav" aria-label="Portfolio">
+      <a class="signature" href="/">Shubhankar</a><a href="/#whats-new">Projects</a>
+      <a href="/coursework/">AI &amp; HPC coursework</a></nav>
+      <main id="content"><article class="case-page"><header class="case-hero">
+        <div><a class="back-link" href="/coursework/">← All coursework</a>
+        <p class="overline">CPU performance · Implementation study</p>
+        <h1>Two levels of CPU parallelism</h1><p class="case-intro">I used threads to divide a numerical workload, then vectorized work within each thread.</p></div>
+        <div class="poster-face art-cpu" aria-hidden="true"><span>SIMD</span></div></header><div class="case-body">
+        <section class="evidence"><h2>Inside the implementation</h2><dl><dt>Across cores</dt><dd>Schedule independent tasks with Pthreads.</dd><dt>Inside a core</dt><dd>Use SIMD instructions for data-level parallelism.</dd><dt>Observe</dt><dd>Profile cache misses and test memory layout and thread affinity.</dd></dl></section>
+        <aside><h2>Project notes</h2><p>I used Linux perf to inspect cache misses while varying task scheduling, memory layout and thread affinity.</p>
+        <div class="sources"><a class="source" href="/Shubhankar_CV_CBS.pdf#page=2">Project summary in CV →</a></div></aside></div></article></main></body></html>
