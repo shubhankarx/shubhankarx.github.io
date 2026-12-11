@@ -13,6 +13,7 @@ function createFlock(canvas, {count = 96, worldHeight = 340, tick = 1000 / 30} =
   let steps = 0;
 
   function resetFlock() {
+    resize();
     let seed = 2025;
     function random() {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -125,7 +126,6 @@ function createFlock(canvas, {count = 96, worldHeight = 340, tick = 1000 / 30} =
     updatePlayback();
   }
 
-  resize();
   resetFlock();
   new ResizeObserver(resize).observe(canvas);
   document.addEventListener('visibilitychange', updatePlayback);
