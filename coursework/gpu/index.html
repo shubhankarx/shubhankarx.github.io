@@ -13,7 +13,7 @@
         <div class="evidence"><section><h2>What I compared</h2><dl><dt>Reference</dt><dd>Multi-head attention, positional encodings and layer normalization in PyTorch.</dd><dt>CUDA kernels</dt><dd>Custom implementations for studying memory access and kernel fusion.</dd><dt>Profiling</dt><dd>Shared memory, occupancy and work within each warp.</dd></dl></section></div>
         <aside><h2>Project notes</h2><p>On small GPT-style models, I examined how the kernels used shared memory and how much work the GPU could keep active at once. The project summary records the components and profiling approach.</p>
         <div class="sources"><a class="source" href="/Shubhankar_CV_CBS.pdf#page=2">Project summary in CV →</a></div>
-        <div class="source-note">
+        <div class="source-note" data-project="gpu">
         <div class="note-actions" hidden>
         <button type="button" class="how-trigger">How does it work?<span aria-hidden="true">›</span></button>
         <button type="button" class="refs-trigger" aria-label="References, 2 research papers">

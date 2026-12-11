@@ -13,7 +13,7 @@
         <div class="evidence"><section><h2>Inside the implementation</h2><dl><dt>Across cores</dt><dd>Schedule independent tasks with Pthreads.</dd><dt>Inside a core</dt><dd>Use SIMD instructions for data-level parallelism.</dd><dt>Observe</dt><dd>Profile cache misses and test memory layout and thread affinity.</dd></dl></section></div>
         <aside><h2>Project notes</h2><p>I used Linux perf to track cache misses while changing the memory layout, task scheduling and which cores the threads ran on.</p>
         <div class="sources"><a class="source" href="/Shubhankar_CV_CBS.pdf#page=2">Project summary in CV →</a></div>
-        <div class="source-note">
+        <div class="source-note" data-project="cpu">
         <div class="note-actions" hidden>
         <button type="button" class="how-trigger">How does it work?<span aria-hidden="true">›</span></button>
         <button type="button" class="refs-trigger" aria-label="References, 1 research paper">
