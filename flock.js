@@ -1,9 +1,121 @@
 // Adapted from AlignmentLaw, SeparationLaw, CohesionLaw and Bird::computeLaws
 // in Life of Boids (Apache 2.0). Changes for this browser version include
 // a wraparound field, omnidirectional neighbors, adjustable weights and canvas rendering.
-function createFlock(canvas, {count = 96, worldHeight = 340, tick = 1000 / 30} = {}) {
+const birdShapes = {
+  classic: null,
+  swallow: new Path2D('M5 0 Q3 -1.6 1 -1.3 L-5 -8 Q-4 -3 -1.9 -1.1 L-7 -2.6 L-4.1 0 L-7 2.6 L-1.9 1.1 Q-4 3 -5 8 L1 1.3 Q3 1.6 5 0Z'),
+  gull: new Path2D('M5.6 0 Q4 -1.4 2 -1.4 Q1 -4.7 -1.2 -6.2 L-5.8 -9 Q-4.8 -6.4 -2.8 -4.7 Q-2 -2.5 -2.6 -1 L-5.6 -1.4 L-5.2 1.4 L-2.6 1 Q-2 2.5 -2.8 4.7 Q-4.8 6.4 -5.8 9 L-1.2 6.2 Q1 4.7 2 1.4 Q4 1.4 5.6 0Z'),
+  crane: new Path2D('M9 0 L7.1 -.7 Q6 -1.1 5.4 -.5 L2 -.7 Q.1 -4 -2.6 -7.7 L-3.8 -8.2 L-3.6 -6.9 L-5.2 -7.7 L-4.7 -6.1 L-6 -6.5 Q-5 -3 -2.6 -1.1 L-8.7 -1 L-8.7 -.4 L-3 0 L-8.7 .5 L-8.7 1.2 L-2.6 1.1 Q-5 3 -6 6.5 L-4.7 6.1 L-5.2 7.7 L-3.6 6.9 L-3.8 8.2 L-2.6 7.7 Q.1 4 2 .7 L5.4 .5 Q6 1.1 7.1 .7Z')
+};
+const birdStyles = Object.keys(birdShapes);
+const birdPalettes = {
+  ink: ['#243f49'],
+  lagoon: ['#19798c', '#2350a0', '#319d96', '#6283bb'],
+  sunset: ['#d04e36', '#ec9750', '#9e4876', '#c57049'],
+  wildflower: ['#7850a7', '#d06a9d', '#477d5f', '#c6a031']
+};
+const defaultBirds = {style: 'classic', palette: 'ink', color: '#267ab1'};
+
+function validBirds(value) {
+  return {
+    style: value?.style === 'mixed' || birdStyles.includes(value?.style) ? value.style : defaultBirds.style,
+    palette: value?.palette === 'custom' || Object.hasOwn(birdPalettes, value?.palette) ? value.palette : defaultBirds.palette,
+    color: /^#[0-9a-f]{6}$/i.test(value?.color) ? value.color : defaultBirds.color
+  };
+}
+
+function birdInks(appearance) {
+  const colors = appearance.palette === 'custom' ? [appearance.color] : birdPalettes[appearance.palette];
+  return colors.map(fill => {
+    const rgb = parseInt(fill.slice(1), 16);
+    const brightness = .299 * (rgb >> 16) + .587 * (rgb >> 8 & 255) + .114 * (rgb & 255);
+    return {fill, edge: brightness > 145 ? '#28343c' : '#f3ece0'};
+  });
+}
+
+// All silhouettes face right. The flock and the enlarged options sample share this drawing.
+function paintBird(ctx, appearance, inks, index, beat) {
+  const style = appearance.style === 'mixed' ? birdStyles[index % birdStyles.length] : appearance.style;
+  const ink = inks[(index + Math.floor(index / birdStyles.length)) % inks.length];
+  ctx.fillStyle = ink.fill;
+  const shape = birdShapes[style];
+  if (shape) {
+    ctx.scale(1, .90 + .15 * beat);
+  } else {
+    const wing = 4.8 + 1.4 * beat;
+    ctx.beginPath();
+    ctx.moveTo(4, 0);
+    ctx.quadraticCurveTo(1.6, -1.3, -2.8, -wing);
+    ctx.quadraticCurveTo(-2.5, -2.4, -0.8, -0.6);
+    ctx.lineTo(-3.6, 0);
+    ctx.lineTo(-0.8, 0.6);
+    ctx.quadraticCurveTo(-2.5, 2.4, -2.8, wing);
+    ctx.quadraticCurveTo(1.6, 1.3, 4, 0);
+  }
+  if (appearance.palette !== 'ink') {
+    ctx.strokeStyle = ink.edge;
+    ctx.lineWidth = .7;
+    ctx.lineJoin = 'round';
+    if (shape) ctx.stroke(shape); else ctx.stroke();
+  }
+  if (shape) ctx.fill(shape); else ctx.fill();
+}
+
+function mountBirdOptions(host, onChange) {
+  const key = 'flock-appearance';
+  let value = {...defaultBirds};
+  try { value = validBirds(JSON.parse(localStorage.getItem(key))); } catch {}
+  host.innerHTML = '<legend>Bird appearance</legend><div class="bird-options-grid">' +
+    '<canvas class="bird-sample" width="480" height="100" aria-label="Bird appearance preview" role="img"></canvas>' +
+    '<label>Bird style<select name="bird-style"></select></label><label>Color palette<select name="bird-palette"></select></label>' +
+    '<label class="bird-custom" hidden>Custom color<input type="color" name="bird-color"></label></div>';
+  const [style, palette] = host.querySelectorAll('select');
+  const picker = host.querySelector('input');
+  const sample = host.querySelector('canvas');
+  for (const name of [...birdStyles, 'mixed']) {
+    style.add(new Option(name === 'mixed' ? 'Mixed flock' : name[0].toUpperCase() + name.slice(1), name));
+  }
+  for (const name of [...Object.keys(birdPalettes), 'custom']) {
+    palette.add(new Option(name === 'custom' ? 'Custom color' : name[0].toUpperCase() + name.slice(1), name));
+  }
+  function display() {
+    style.value = value.style;
+    palette.value = value.palette;
+    picker.value = value.color;
+    picker.parentElement.hidden = value.palette !== 'custom';
+    const ctx = sample.getContext('2d');
+    ctx.clearRect(0, 0, sample.width, sample.height);
+    const inks = birdInks(value);
+    for (let i = 0; i < 4; i++) {
+      ctx.save();
+      ctx.translate(60 + i * 120, 52);
+      ctx.rotate(-.55 + i * .09);
+      ctx.scale(4.7, 4.7);
+      paintBird(ctx, value, inks, i, .4);
+      ctx.restore();
+    }
+    onChange(value);
+  }
+  function apply(next) {
+    value = validBirds(next);
+    display();
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+  }
+  function edit() { apply({style: style.value, palette: palette.value, color: picker.value}); }
+  style.addEventListener('change', edit);
+  palette.addEventListener('change', edit);
+  picker.addEventListener('input', edit);
+  display();
+  host.hidden = false;
+  return {get value() { return value; }, reset() { apply(defaultBirds); }};
+}
+
+function createFlock(canvas, {count = 96, worldHeight = 340, tick = 1000 / 30, appearance = defaultBirds} = {}) {
   const ctx = canvas.getContext('2d');
   const weights = {alignment: 0.18, separation: 2.5, cohesion: 0.012};
+  let look = validBirds(appearance);
+  let inks = birdInks(look);
+  canvas.dataset.birdPalette = look.palette;
   let worldWidth = 800;
   let birds = [];
   let playing = false;
@@ -74,23 +186,21 @@ function createFlock(canvas, {count = 96, worldHeight = 340, tick = 1000 / 30} =
   function draw() {
     ctx.setTransform(canvas.width / worldWidth, 0, 0, canvas.height / worldHeight, 0, 0);
     ctx.clearRect(0, 0, worldWidth, worldHeight);
-    ctx.fillStyle = '#243f49';
-    for (const bird of birds) {
+    for (let i = 0; i < birds.length; i++) {
+      const bird = birds[i];
       ctx.save();
       ctx.translate(bird.x, bird.y);
       ctx.rotate(Math.atan2(bird.vy, bird.vx));
-      const wing = 4.8 + 1.4 * Math.sin(steps * 0.26 + bird.phase);
-      ctx.beginPath();
-      ctx.moveTo(4, 0);
-      ctx.quadraticCurveTo(1.6, -1.3, -2.8, -wing);
-      ctx.quadraticCurveTo(-2.5, -2.4, -0.8, -0.6);
-      ctx.lineTo(-3.6, 0);
-      ctx.lineTo(-0.8, 0.6);
-      ctx.quadraticCurveTo(-2.5, 2.4, -2.8, wing);
-      ctx.quadraticCurveTo(1.6, 1.3, 4, 0);
-      ctx.fill();
+      paintBird(ctx, look, inks, i, Math.sin(steps * .26 + bird.phase));
       ctx.restore();
     }
+  }
+
+  function setAppearance(next) {
+    look = validBirds(next);
+    inks = birdInks(look);
+    canvas.dataset.birdPalette = look.palette;
+    draw();
   }
 
   function resize() {
@@ -129,5 +239,5 @@ function createFlock(canvas, {count = 96, worldHeight = 340, tick = 1000 / 30} =
   resetFlock();
   new ResizeObserver(resize).observe(canvas);
   document.addEventListener('visibilitychange', updatePlayback);
-  return {weights, resetFlock, setPlaying};
+  return {weights, resetFlock, setPlaying, setAppearance};
 }

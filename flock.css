@@ -1,0 +1,17 @@
+.bird-options{min-width:0;margin:0 0 14px;padding:0;border:0;color:inherit}
+.bird-options legend{padding:0;margin:0 0 6px;font-weight:650}
+.bird-options-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;align-items:end}
+.bird-options .bird-sample{grid-column:1/-1;display:block;width:100%;height:52px;object-fit:contain;
+  background:linear-gradient(115deg,#9fbfc9,#d6dfd7 65%,#efd6b7);border-radius:5px}
+html.line .bird-options .bird-sample{filter:none}
+.bird-options .bird-options-grid label{display:grid;justify-content:stretch;gap:3px;font:inherit;font-size:.85rem}
+.bird-options .bird-options-grid [hidden]{display:none}
+.bird-options .bird-options-grid select,.bird-options .bird-options-grid input{box-sizing:border-box;width:100%;min-width:0;margin:0;
+  border:1px solid var(--border,var(--line));border-radius:5px;background:var(--bg,var(--paper));color:inherit;font:inherit}
+.bird-options .bird-options-grid select{min-height:36px;padding:3px 5px}
+.bird-options .bird-options-grid input{height:36px;padding:3px;cursor:pointer}
+.bird-custom{grid-column:1/-1}
+@media(min-width:660px){
+  #demo-birds .bird-options-grid{grid-template-columns:minmax(150px,250px) repeat(3,minmax(90px,145px));align-items:center}
+  #demo-birds .bird-sample,#demo-birds .bird-custom{grid-column:auto}
+}

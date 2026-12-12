@@ -11,7 +11,8 @@
 .cinema :focus-visible,.course-body :focus-visible,.project-dialog :focus-visible{outline:3px solid #91e4d1;outline-offset:3px}
 .cinema {padding:0 0 clamp(38px,7vw,90px);position:relative;isolation:isolate;scroll-margin-top:64px}
 body:not(.course-body) #whats-new{padding-top:var(--home-nav-height)}
-html:not([data-portfolio-view="classic"]) body.shelf-in-view #flock-sky:not([hidden]){z-index:2;filter:brightness(0) invert(1);opacity:.23}
+html:not([data-portfolio-view="classic"]) body.shelf-in-view #flock-sky:not([hidden]){z-index:2}
+html:not([data-portfolio-view="classic"]) body.shelf-in-view #flock-sky[data-bird-palette="ink"]{filter:brightness(0) invert(1);opacity:.23}
 html[data-portfolio-view="classic"] #whats-new{display:none}
 .cinema .browse-mast,.shelves,.course-nav,.case-page {
   --inset:clamp(17px,4.4vw,76px);width:min(100%,1600px);margin-inline:auto;padding-inline:var(--inset)
