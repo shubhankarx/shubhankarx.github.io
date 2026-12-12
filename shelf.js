@@ -1,5 +1,24 @@
 // Project shelves use ordinary links for coursework and the existing project cards for previews.
 (() => {
+  const index = document.querySelector('.section-index');
+  if (index) {
+    index.addEventListener('click', event => {
+      if (event.target.closest('a')) index.open = false;
+    });
+    index.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && index.open) {
+        index.open = false;
+        index.querySelector('summary').focus();
+      }
+    });
+    document.addEventListener('pointerdown', event => {
+      if (index.open && !index.contains(event.target)) index.open = false;
+    });
+    index.addEventListener('focusout', event => {
+      if (event.relatedTarget && !index.contains(event.relatedTarget)) index.open = false;
+    });
+  }
+
   const coverPickers = document.querySelectorAll('.cover-choice');
   if (coverPickers.length) {
     const coverKey = 'course-cover-style';

@@ -35,7 +35,7 @@ function linksFrom(selector, root=document) {
 }
 
 const shell=node('div','classic-deck');
-shell.innerHTML='<div class="deck-layout"><nav class="deck-chapters" aria-label="Sections"></nav><main class="deck-page" aria-label="Vertical portfolio">'+
+shell.innerHTML='<div class="deck-layout"><nav class="deck-chapters" aria-label="Sections"></nav><main class="deck-page" aria-label="Square portfolio">'+
   '<div class="deck-heading"><label class="chapter-picker">Section <select></select></label><a class="deck-back" href="?view=classic#research">← All projects</a><h1 tabindex="-1"></h1><nav class="deck-tabs" aria-label="Project details" hidden></nav></div>'+
   '<div class="deck-window"><div class="deck-flow"></div></div></main></div>'+
   '<div class="deck-status"><span class="deck-counter" aria-live="polite" aria-atomic="true"></span>'+
