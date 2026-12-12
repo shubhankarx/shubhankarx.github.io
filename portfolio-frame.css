@@ -253,7 +253,8 @@ html.line, html.line[data-theme="dark"] {
   --nav-bg:rgba(0,0,0,.82); --nav-bg-solid:rgba(0,0,0,.97);
   color-scheme: dark;
 }
-/* Courses supports light paper in Line mode, including while it scrolls into view. */
+/* Use light paper on Lab and Courses, including when the course shelf scrolls into view. */
+html.line[data-theme="light"]:has(.lab-page),
 html.line[data-theme="light"]:has(.nav [data-view="coursework"][aria-current]),
 html.line[data-theme="light"] .course-catalog {
   --bg:#fafafa; --fg:#171717; --accent:#202020; --accent-soft:#ededed; --muted:#5d5d5d; --course-caption:#5d5d5d;

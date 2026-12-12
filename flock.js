@@ -203,6 +203,25 @@ function createFlock(canvas, {count = 96, worldHeight = 340, tick = 1000 / 30, a
     draw();
   }
 
+  // A tap in the Lab preview gives nearby birds an outward kick. Paint the
+  // first step immediately so a paused or reduced-motion flock responds too.
+  function scatter(xFraction, yFraction) {
+    const radius = worldHeight * .72;
+    for (const bird of birds) {
+      const dx = bird.x - xFraction * worldWidth;
+      const dy = bird.y - yFraction * worldHeight;
+      const distance = Math.hypot(dx, dy);
+      if (distance >= radius) continue;
+      const angle = distance ? Math.atan2(dy, dx) : bird.phase;
+      const strength = 1 - distance / radius;
+      bird.vx = Math.cos(angle) * (2 + 3 * strength);
+      bird.vy = Math.sin(angle) * (2 + 3 * strength);
+      bird.x = (worldWidth + bird.x + 4 * strength * bird.vx) % worldWidth;
+      bird.y = (worldHeight + bird.y + 4 * strength * bird.vy) % worldHeight;
+    }
+    draw();
+  }
+
   function resize() {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
@@ -239,5 +258,5 @@ function createFlock(canvas, {count = 96, worldHeight = 340, tick = 1000 / 30, a
   resetFlock();
   new ResizeObserver(resize).observe(canvas);
   document.addEventListener('visibilitychange', updatePlayback);
-  return {weights, resetFlock, setPlaying, setAppearance};
+  return {weights, resetFlock, setPlaying, setAppearance, scatter};
 }
