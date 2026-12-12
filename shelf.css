@@ -16,12 +16,10 @@ html[data-portfolio-view="classic"] #whats-new{display:none}
 .cinema .browse-mast,.shelves,.course-nav,.case-page {
   --inset:clamp(17px,4.4vw,76px);width:min(100%,1600px);margin-inline:auto;padding-inline:var(--inset)
 }
-.browse-mast{display:flex;align-items:center;justify-content:space-between;gap:15px;padding-block:16px}
+.browse-mast{padding-block:16px}
 .cinema .browse-mast h1{font:600 clamp(17px,1.6vw,23px)/1.25 var(--display);letter-spacing:-.03em}
-.browse-mast>div,.actions,.sources{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
-.browse-mast a,.course-nav a:not(.signature){font-size:14px;font-weight:550}
-.browse-mast a:hover,.course-nav a:hover,.back-link:hover,.source:hover{text-decoration:underline;text-underline-offset:4px}
-.browse-mast .action.more{padding:5px 10px;min-height:34px;font-size:13px}
+.actions,.sources{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.course-nav a:hover,.back-link:hover,.source:hover{text-decoration:underline;text-underline-offset:4px}
 .billboard{position:relative;display:grid;align-items:end;min-height:clamp(310px,30vw,480px);max-width:1600px;margin:auto;
   background:linear-gradient(90deg,rgba(9,15,24,.97) 0%,rgba(9,15,24,.72) 35%,rgba(9,15,24,.1) 74%),linear-gradient(0deg,#101318,transparent 30%),url('/images/course-flock.jpg') center 52%/cover no-repeat}
 .billboard-copy{padding:clamp(26px,3vw,55px) clamp(17px,4.4vw,76px);max-width:760px}
@@ -57,6 +55,14 @@ html[data-portfolio-view="classic"] #whats-new{display:none}
 .shelf-card :is(strong,small){display:block}.shelf-card strong{font-size:clamp(15px,1.15vw,19px);line-height:1.2;margin:9px 0 3px;font-weight:600}
 .shelf-card small{font-size:13px;color:var(--muted);line-height:1.3}
 .shelf-card{align-self:flex-start}
+.shelf-item{position:relative;flex:0 0 clamp(200px,22.5%,330px);min-width:0;scroll-snap-align:start}
+.shelf-item>.shelf-card{width:100%}
+.shelf-card .poster-face>.motion-clip{position:absolute;inset:0;display:grid;align-content:center;gap:5px;
+  padding:8px;background:var(--panel);color:var(--ink);font:500 12px/1.25 var(--display);text-align:center;letter-spacing:normal;text-shadow:none;pointer-events:none}
+.motion-clip canvas{display:block;width:100%;height:auto;max-height:70px;object-fit:contain}
+.touch-preview{display:none}
+@media (any-pointer:coarse){.shelf-item .touch-preview{display:block;position:absolute;top:4px;right:4px;
+  padding:5px 9px;min-height:32px;border:1px solid var(--line);border-radius:5px;background:var(--night);color:var(--ink);font:500 12px var(--display)}}
 .shelf-description{display:block;margin-top:6px;font:400 14px/1.4 var(--display);color:#d6dcdf;text-wrap:pretty}
 .shelf-card:is(:hover,:focus-visible) .poster-face{transform:translateY(-2px);filter:brightness(1.09)}
 .poster-face>span{font:650 clamp(23px,3.3vw,56px)/1 var(--display);color:#fff;letter-spacing:-.065em;text-shadow:0 2px 8px #0004}
@@ -137,8 +143,8 @@ html[data-portfolio-view="classic"] #whats-new{display:none}
  .cinema .billboard figure{margin:0 17px 20px}
  .cinema .feature-time figure img{width:auto;max-width:100%;max-height:150px}
  .feature-choices button{min-height:44px}
- .shelf-card{flex-basis:clamp(174px,46%,250px)}.case-hero,.case-body{grid-template-columns:1fr}.case-hero{gap:16px}.case-hero .poster-face{max-height:180px}
- .browse-mast{flex-wrap:wrap;gap:6px 14px}.browse-mast>div{gap:10px}.course-nav{gap:12px;flex-wrap:wrap}.course-nav .signature{font-size:20px}
+ .shelf-item,.shelf-card{flex-basis:clamp(174px,46%,250px)}.case-hero,.case-body{grid-template-columns:1fr}.case-hero{gap:16px}.case-hero .poster-face{max-height:180px}
+ .course-nav{gap:12px;flex-wrap:wrap}.course-nav .signature{font-size:20px}
 }
-@media(pointer:coarse){.rail-tools button,.browse-mast a,.course-nav a{min-height:44px}.browse-mast a,.course-nav a{display:inline-flex;align-items:center}.rail-tools button{width:44px}}
+@media(pointer:coarse){.rail-tools button,.course-nav a{min-height:44px}.course-nav a{display:inline-flex;align-items:center}.rail-tools button{width:44px}}
 @media(prefers-reduced-motion:reduce){.poster-face{transition:none}}

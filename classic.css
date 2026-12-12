@@ -11,7 +11,6 @@
 .deck-top{min-height:60px;border-bottom:1px solid var(--border)}
 .deck-brand{font:1.65rem var(--serif);letter-spacing:-.035em}
 .deck-tools{display:flex;align-items:center;gap:clamp(10px,2.3vw,34px)}
-.deck-tools>a{font-size:.86rem;text-decoration:underline;text-underline-offset:.2em}
 .deck-layout{display:grid;grid-template-columns:clamp(135px,15vw,220px) minmax(0,1fr);min-height:0;max-width:1640px;width:100%;margin:auto;align-self:stretch;height:100%}
 .deck-chapters{display:flex;flex-direction:column;align-self:center;gap:2px;padding-inline-start:clamp(18px,4vw,70px)}
 .deck-chapters a{border-left:2px solid var(--border);padding:7px 12px;font-size:.9rem;color:var(--muted)}
@@ -67,7 +66,10 @@
 .deck-reading ul{padding-left:1.05rem}
 .deck-status{position:relative;min-height:60px;border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom);font-size:.85rem}
 .deck-counter{color:var(--muted);font-variant-numeric:tabular-nums}
-.deck-status select{display:none}
+.deck-status>select{display:none}
+.deck-status{flex-wrap:wrap;row-gap:0}
+.deck-status .flock-dock{position:relative;inset:auto;margin-left:auto}
+.deck-status .flock-panel{max-height:calc(100dvh - 110px)}
 .deck-arrows{display:flex;gap:8px}
 .deck-arrows button{min-height:40px;min-width:44px;padding:2px 15px;color:var(--fg);background:var(--card-bg);border:1px solid var(--border);border-radius:20px;font:600 .83rem var(--sans);cursor:pointer}
 .deck-arrows button:disabled{opacity:.34;cursor:default}
@@ -87,12 +89,12 @@
 @keyframes scene-arrive{from{transform:scale(1.06) translateX(-1%)}to{transform:none}}
 @media(max-width:800px),(max-height:585px){
  .deck-layout{grid-template-columns:minmax(0,1fr)}.deck-chapters{display:none}
- .deck-status select{display:block;max-width:40%;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:5px;min-height:36px;font:inherit}
+ .deck-status>select{display:block;max-width:40%;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:5px;min-height:36px;font:inherit}
  .deck-top,.deck-status{min-height:48px}.deck-page{padding-block:clamp(10px,2vh,22px)}
 }
 @media(max-width:600px){
  .deck-heading h1{font-size:clamp(1.85rem,7.5vw,2.6rem)}
- .deck-top,.deck-status{padding-inline:14px}.deck-tools{gap:9px}.deck-tools>a{font-size:.76rem}.deck-tools .line-switch{padding:0}
+ .deck-top,.deck-status{padding-inline:14px}.deck-tools{gap:9px}.deck-tools .line-switch{padding:0}
  .deck-tools .line-switch{gap:3px;font-size:.6rem}
  .deck-top .theme-toggle{width:30px;height:30px}.deck-brand{font-size:1.23rem}
  .deck-status{gap:5px}.deck-counter{font-size:.7rem}.deck-arrows{gap:4px}.deck-arrows span{display:none}.deck-arrows button{padding:0;min-width:37px}

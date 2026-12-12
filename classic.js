@@ -35,7 +35,7 @@ function linksFrom(selector, root=document) {
 }
 
 const shell=node('div','classic-deck');
-shell.innerHTML='<div class="deck-top"><a class="deck-brand" href="?view=classic#main">Shubhankar</a><div class="deck-tools"><a href="/#whats-new">Project browser ↗</a></div></div>'+
+shell.innerHTML='<div class="deck-top"><a class="deck-brand portfolio-identity" href="?view=classic#main">Shubhankar</a><div class="deck-tools"></div></div>'+
   '<div class="deck-layout"><nav class="deck-chapters" aria-label="Sections"></nav><main class="deck-page" aria-label="Classic portfolio">'+
   '<div class="deck-heading"><a class="deck-back" href="?view=classic#research">← All projects</a><h1 tabindex="-1"></h1><nav class="deck-tabs" aria-label="Project details" hidden></nav></div>'+
   '<div class="deck-window"><div class="deck-flow"></div></div></main></div>'+
@@ -48,7 +48,11 @@ const frame=shell.querySelector('.deck-window'), flow=shell.querySelector('.deck
 const counter=shell.querySelector('.deck-counter'), progress=shell.querySelector('progress');
 const [previous,next]=shell.querySelectorAll('.deck-arrows button');
 const tools=shell.querySelector('.deck-tools');
-for(const control of all('.nav .line-switch,.nav .theme-toggle')) tools.append(control);
+for(const control of all('.nav .portfolio-nav,.nav .line-switch,.nav .theme-toggle')) tools.append(control);
+tools.querySelector('.portfolio-nav [aria-current]')?.removeAttribute('aria-current');
+tools.querySelector('.portfolio-nav [data-view="classic"]')?.setAttribute('aria-current','true');
+shell.prepend(document.getElementById('flock-sky'));
+shell.querySelector('.deck-status').append(document.getElementById('flock-dock'));
 for(const [id,label] of chapters) {
   rail.append(link(label,route(id)));picker.add(new Option(label,id));
 }
@@ -141,6 +145,7 @@ function chapterContent(id) {
   if(id==='research') return currentProject ? projectDetail(currentProject,tab) : projectIndex();
   if(id==='main') {
     const intro=node('div','deck-intro');
+    intro.append(document.querySelector('.hero-inner .intro-portrait').cloneNode(true));
     const bio=text('.hero-desc');
     intro.append(node('p','deck-byline',text('.hero-label')),node('p','deck-bio',bio));
     const brief=node('div','deck-brief');brief.append(node('p','',bio.split('. ')[0]+'.'),link('Full introduction →',route('main/bio')));intro.append(brief);
@@ -254,7 +259,7 @@ function move(direction) {
 previous.onclick=()=>move(-1);next.onclick=()=>move(1);
 picker.onchange=()=>go(picker.value);
 addEventListener('keydown',event=>{
-  if(event.altKey||event.metaKey||event.ctrlKey||event.shiftKey||event.target.closest('select,input,textarea')) return;
+  if(event.defaultPrevented||event.altKey||event.metaKey||event.ctrlKey||event.shiftKey||event.target.closest('select,input,textarea,#flock-dock,.portfolio-nav')) return;
   if(event.key==='ArrowRight'||event.key==='ArrowLeft') {event.preventDefault();move(event.key==='ArrowRight'?1:-1);}
   if(event.key==='Escape'&&currentProject) {
     event.preventDefault();clearTimeout(previewTimer);

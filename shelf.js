@@ -115,6 +115,7 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'shelf-card';
+      button.dataset.motion = card.querySelector('.source-note').dataset.project;
       button.setAttribute('aria-haspopup', 'dialog');
       const heading = document.createElement('strong');
       heading.textContent = title;
@@ -139,6 +140,47 @@
     }
     rail.hidden = !cards.length;
   }
+  let activeTile, hoverTimer, clip;
+  function stopPreview() {
+    clearTimeout(hoverTimer);
+    clip?.remove();
+    clip = activeTile = null;
+  }
+  function preview(tile, delay = 0) {
+    if (activeTile === tile) return;
+    stopPreview();
+    activeTile = tile;
+    const request = setTimeout(async () => {
+      try {
+        const {projectClip} = await import('/project-motion.js');
+        if (tile !== activeTile || request !== hoverTimer) return;
+        clip = projectClip(tile.dataset.motion);
+        tile.querySelector('.poster-face').append(clip);
+      } catch { if (tile === activeTile && request === hoverTimer) stopPreview(); }
+    }, delay);
+    hoverTimer = request;
+  }
+  for (const tile of document.querySelectorAll('.shelf-card[data-motion]')) {
+    const item = document.createElement('div');
+    item.className = 'shelf-item';
+    tile.replaceWith(item);
+    item.append(tile);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'touch-preview';
+    button.textContent = 'Preview';
+    button.setAttribute('aria-label', 'Preview ' + tile.querySelector('strong').textContent);
+    item.append(button);
+    item.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') preview(tile, 200); });
+    item.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && tile === activeTile) stopPreview(); });
+    tile.addEventListener('focus', () => { if (tile.matches(':focus-visible')) preview(tile); });
+    item.addEventListener('focusout', e => { if (tile === activeTile && !item.contains(e.relatedTarget)) stopPreview(); });
+    tile.addEventListener('click', stopPreview);
+    button.addEventListener('click', () => { stopPreview(); preview(tile); });
+  }
+  document.addEventListener('pointerdown', e => { if (activeTile && !activeTile.parentElement.contains(e.target)) stopPreview(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && activeTile) stopPreview(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopPreview(); });
   for (const row of document.querySelectorAll('.project-rail')) {
     const list = row.querySelector('.shelf-list');
     const tools = row.querySelector('.rail-tools');

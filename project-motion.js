@@ -5,9 +5,17 @@ const captions = {
   nomads: 'Two people find a shared workspace', bmw: 'A driver approaches the braking point',
   dream: 'A pursuer finds a route around obstacles', vr: 'Riding the elevator up the launch tower',
   mining: 'Following a split in a decision tree', gamma: 'Recovering a distribution from observations',
-  design: 'Aligning the elements of a layout'
+  design: 'Aligning the elements of a layout',
+  deep: 'Eleven decoded steps from T-shirt to sneaker',
+  parallel: 'Neighboring birds turn together', solver: 'Solver time on one, four and eight processes',
+  cpu: 'Processing four values in parallel', ml: 'Counting predictions for each class',
+  transformer: 'One token gathers context from the sequence', rnn: 'Passing a hidden state to the next word',
+  rnla: 'Adding directions to a low-rank approximation', convex: 'Taking steps toward a minimum',
+  spark: 'Classifying a flower through a decision tree', prob: 'Sampling a Gamma distribution',
+  time: 'Extending the series into a forecast'
 };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let hybridFrames;
 
 function draw(ctx, key, t) {
   ctx.clearRect(0, 0, 320, 96);
@@ -30,7 +38,51 @@ function draw(ctx, key, t) {
   function box(x,y,w,h,color=soft) {ctx.strokeStyle=color;ctx.strokeRect(x,y,w,h);}
   const range = (n, fn) => Array.from({length:n}, (_, i) => fn(i));
   const progress = Math.min(1, t*1.25);
-  if (key === 'tune') {
+  if (key === 'deep') {
+    if (hybridFrames?.naturalWidth) {
+      const size=hybridFrames.naturalHeight, index=Math.round(t*10);
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(hybridFrames,index*size,0,size,size,119,5,82,82);
+    }
+  } else if(key==='parallel') {
+    for(let i=0;i<15;i++) {
+      const x=26+(i%5)*35+65*t, y=25+Math.floor(i/5)*22+Math.sin(i+t*3)*(1-progress)*13;
+      ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(i)*(1-progress));
+      path([[-7,-5],[2,0],[-7,5]],i%3?white:ink);ctx.restore();
+    }
+  } else if(key==='solver') {
+    const times=[30.484,3.513,12.391];
+    ctx.font='12px system-ui';ctx.fillStyle=white;
+    times.forEach((ms,i)=>{
+      const y=20+27*i;
+      ctx.fillText(['1 MPI','4 MPI','8 MPI'][i],14,y+4);
+      path([[62,y],[62+ms*5.4*progress,y]],ink);
+      ctx.fillText(ms+' ms',70+ms*5.4,y+4);
+    });
+  } else if(key==='cpu'||key==='transformer'||key==='rnn') {
+    const n=key==='cpu'?4:6;
+    for(let i=0;i<n;i++) {
+      const x=28+i*43, active=key==='cpu'?progress>.28:i<=progress*(n-1);
+      box(x,43,25,20,active?ink:soft);
+      if(key==='cpu') path([[x+12,12],[x+12,35]],white,progress);
+      if(key==='rnn'&&i<n-1) path([[x+26,53],[x+43,53]],soft,Math.max(0,progress*n-i));
+      if(key==='transformer') path([[40,36],[40,28-i*3],[x+12,28-i*3],[x+12,40]],soft,Math.max(0,progress*n-i));
+    }
+  } else if(key==='rnla') {
+    [[44,-48],[75,-22],[86,-5],[76,11],[51,30]].forEach(([x,y],i)=>{
+      path([[125,60],[125+x,60+y]],i===0?ink:soft,Math.max(0,progress*5-i));
+    });
+  } else if(key==='convex') {
+    const bowl=range(41,i=>[38+6*i,75-Math.pow((i-20)/20,2)*61]);
+    path(bowl,soft);const k=Math.round(20*progress);
+    path(bowl.slice(0,k+1),ink);dot(...bowl[k]);
+  } else if(key==='ml') {
+    for(let i=0;i<4;i++) {
+      const x=111+(i%2)*44,y=9+Math.floor(i/2)*40;
+      box(x,y,42,38);
+      for(let j=0;j<Math.floor(progress*[7,2,3,6][i]);j++) dot(x+9+(j%3)*10,y+8+Math.floor(j/3)*10,2.5,i===0||i===3?ink:soft);
+    }
+  } else if (key === 'tune') {
     // Wind the finger back, touch the pad, then let the sound travel across it.
     const touch = Math.min(1,Math.max(0,(t-.16)/.20));
     const lift = t<.16 ? -5*Math.sin(Math.PI*t/.32) : -5+16*touch;
@@ -70,11 +122,11 @@ function draw(ctx, key, t) {
     path([[142,77],[142,21],[158,9],[173,21],[173,77]],white);
     for(let y=25;y<80;y+=13)path([[184,y],[208,y+10],[184,y+13]],soft);
     path([[184,76],[184,14],[208,14],[208,77]],soft);box(192,64-45*progress,19,11,ink);path([[82,79],[258,79]]);
-  } else if(key === 'mining') {
+  } else if(key === 'mining'||key==='spark') {
     const branches=[[[160,14],[96,43],[58,76]],[[96,43],[134,76]],[[160,14],[224,43],[188,76]],[[224,43],[262,76]]];
     branches.forEach(p=>path(p));path(branches[2],ink,progress);
     for(const [x,y] of [[160,14],[96,43],[224,43],[58,76],[134,76],[188,76],[262,76]])dot(x,y,4,white);
-  } else if(key === 'gamma') {
+  } else if(key === 'gamma'||key==='prob') {
     path([[22,12],[22,78],[299,78]]);
     path(range(105,i=>[24+i*2.58,76-157*(i/20)*Math.exp(-i/20)]),ink,progress);
     for(const x of [40,59,66,73,85,103,128,160,209]) dot(x,78,2.5,white);
@@ -85,6 +137,41 @@ function draw(ctx, key, t) {
     const series=range(16,i=>[22+i*18,51+15*Math.sin(i*.79)+8*Math.cos(i*1.6)]);
     path(series.slice(0,11),white);ctx.setLineDash([4,5]);path(series.slice(10),ink,progress);ctx.setLineDash([]);
   }
+}
+
+function animation(key) {
+  const canvas=document.createElement('canvas');canvas.width=640;canvas.height=192;
+  canvas.setAttribute('aria-hidden','true');
+  const ctx=canvas.getContext('2d');
+  if(!ctx) return {canvas};
+  ctx.scale(2,2);
+  let frame=0;
+  function play() {
+    cancelAnimationFrame(frame);
+    const start=performance.now();
+    function tick(now) {
+      if(!canvas.isConnected) return;
+      const t=reduced.matches?1:Math.max(0,Math.min(1,(now-start)/1800));
+      draw(ctx,key,t);
+      if(t<1) frame=requestAnimationFrame(tick);
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  if(key==='deep'&&!hybridFrames) {
+    hybridFrames=new Image();hybridFrames.src='/images/course-hybrid.png';
+  }
+  if(key==='deep'&&!hybridFrames.complete) hybridFrames.addEventListener('load',play,{once:true});
+  draw(ctx,key,reduced.matches?1:0);
+  play();
+  return {canvas,play};
+}
+
+export function projectClip(key) {
+  const clip=document.createElement('span');
+  clip.className='motion-clip';clip.setAttribute('aria-hidden','true');
+  const caption=document.createElement('span');caption.textContent=captions[key];
+  clip.append(animation(key).canvas,caption);
+  return clip;
 }
 
 export function projectScene(card, key) {
@@ -98,29 +185,12 @@ export function projectScene(card, key) {
     scene.append(image);
   }
   const strip=document.createElement('div');strip.className='scene-strip';
-  const canvas=document.createElement('canvas');canvas.width=640;canvas.height=192;
-  canvas.setAttribute('aria-hidden','true');
+  const {canvas,play}=animation(key);
   const caption=document.createElement('figcaption');caption.textContent=captions[key];
   const replay=document.createElement('button');replay.type='button';replay.textContent='Replay';
   replay.setAttribute('aria-label','Replay project animation');
   strip.append(canvas,caption,replay);scene.append(strip);
-  const ctx=canvas.getContext('2d');
-  if(!ctx) {replay.hidden=true;return scene;}
-  ctx.scale(2,2);
-  let frame=0;
-  function play() {
-    cancelAnimationFrame(frame);
-    if(reduced.matches) {draw(ctx,key,1);return;}
-    const start=performance.now();
-    function tick(now) {
-      if(!scene.isConnected) return;
-      const t=reduced.matches?1:Math.max(0,Math.min(1,(now-start)/1800));
-      draw(ctx,key,t);
-      if(t<1) frame=requestAnimationFrame(tick);
-    }
-    frame=requestAnimationFrame(tick);
-  }
-  replay.addEventListener('click',play);
-  draw(ctx,key,reduced.matches?1:0);play();
+  replay.hidden=!play;
+  if(play) replay.addEventListener('click',play);
   return scene;
 }
