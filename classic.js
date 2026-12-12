@@ -35,11 +35,10 @@ function linksFrom(selector, root=document) {
 }
 
 const shell=node('div','classic-deck');
-shell.innerHTML='<div class="deck-top portfolio-bar"><a class="deck-brand portfolio-identity" href="?view=classic#main">Shubhankar</a><div class="deck-tools"></div></div>'+
-  '<div class="deck-layout"><nav class="deck-chapters" aria-label="Sections"></nav><main class="deck-page" aria-label="Classic portfolio">'+
-  '<div class="deck-heading"><a class="deck-back" href="?view=classic#research">← All projects</a><h1 tabindex="-1"></h1><nav class="deck-tabs" aria-label="Project details" hidden></nav></div>'+
+shell.innerHTML='<div class="deck-layout"><nav class="deck-chapters" aria-label="Sections"></nav><main class="deck-page" aria-label="Vertical portfolio">'+
+  '<div class="deck-heading"><label class="chapter-picker">Section <select></select></label><a class="deck-back" href="?view=classic#research">← All projects</a><h1 tabindex="-1"></h1><nav class="deck-tabs" aria-label="Project details" hidden></nav></div>'+
   '<div class="deck-window"><div class="deck-flow"></div></div></main></div>'+
-  '<div class="deck-status"><select aria-label="Jump to section"></select><span class="deck-counter" aria-live="polite" aria-atomic="true"></span>'+
+  '<div class="deck-status"><span class="deck-counter" aria-live="polite" aria-atomic="true"></span>'+
   '<div class="deck-arrows"><button type="button" aria-label="Previous page">← <span>Previous</span></button><button type="button" aria-label="Next page"><span>Next</span> →</button></div>'+
   '<progress aria-label="Section progress"></progress></div>';
 const rail=shell.querySelector('.deck-chapters'), picker=shell.querySelector('select');
@@ -47,13 +46,10 @@ const title=shell.querySelector('h1'), back=shell.querySelector('.deck-back');
 const frame=shell.querySelector('.deck-window'), flow=shell.querySelector('.deck-flow');
 const counter=shell.querySelector('.deck-counter'), progress=shell.querySelector('progress');
 const [previous,next]=shell.querySelectorAll('.deck-arrows button');
-const tools=shell.querySelector('.deck-tools');
-const views=document.querySelector('.portfolio-nav');
-tools.before(views);
-views.querySelector('[data-view="coursework"]').href="/#coursework";
-views.querySelector('[aria-current]').removeAttribute('aria-current');
-views.querySelector('[data-view="classic"]').setAttribute('aria-current','true');
-for(const control of all('.nav .line-switch,.nav .theme-toggle')) tools.append(control);
+const header=document.querySelector('header.nav');
+shell.prepend(header);
+header.querySelector('[aria-current]').removeAttribute('aria-current');
+header.querySelector('[data-view="classic"]').setAttribute('aria-current','page');
 shell.prepend(document.getElementById('flock-sky'));
 shell.querySelector('.deck-status').append(document.getElementById('flock-dock'));
 for(const [id,label] of chapters) {

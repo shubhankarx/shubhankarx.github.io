@@ -48,19 +48,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const nav = document.querySelector('.nav');
   const courses = document.documentElement.dataset.portfolioView === 'classic'
     ? null : document.getElementById('coursework');
-  const tabs = nav.querySelector('.portfolio-nav');
   let scheduled = false;
   function updateNav() {
     scheduled = false;
     if (courses) {
       const bounds = courses.getBoundingClientRect();
       const readingLine = nav.offsetHeight + 32;
-      const view = bounds.top <= readingLine && bounds.bottom > readingLine ? 'coursework' : 'browser';
-      const current = tabs.querySelector('[aria-current]');
-      if (current.dataset.view !== view) {
-        current.removeAttribute('aria-current');
-        tabs.querySelector('[data-view="' + view + '"]').setAttribute('aria-current', 'true');
-      }
+      document.documentElement.classList.toggle('in-coursework',
+        bounds.top <= readingLine && bounds.bottom > readingLine);
     }
     nav.classList.toggle('scrolled', window.scrollY > 20);
   }
@@ -75,19 +70,15 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('pageshow', scheduleNav);
   updateNav();
 
-  // Mobile nav toggle
-  const toggle = document.querySelector('.nav-toggle');
-  const links = document.querySelector('.nav-links');
-  toggle.addEventListener('click', () => {
-    const open = links.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', open);
+  const appearance = nav.querySelector('.appearance');
+  document.addEventListener('pointerdown', event => {
+    if (appearance.open && !appearance.contains(event.target)) appearance.open = false;
   });
-  // Close mobile nav on link click
-  nav.querySelectorAll('a').forEach(a => {
-    a.addEventListener('click', () => {
-      links.classList.remove('open');
-      toggle.setAttribute('aria-expanded', 'false');
-    });
+  appearance.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      appearance.open = false;
+      appearance.querySelector('summary').focus();
+    }
   });
 
   const tab = document.getElementById('flock-tab');
