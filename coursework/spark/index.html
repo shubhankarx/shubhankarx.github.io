@@ -5,8 +5,8 @@
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
       <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Outfit:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
       <script src="/portfolio-frame.js"></script><script src="/flock.js?v=appearance" defer></script>
-      <link rel="stylesheet" href="/portfolio-frame.css"><link rel="stylesheet" href="/shelf.css">
-      <link rel="stylesheet" href="/portfolio-nav.css"><link rel="stylesheet" href="/flock.css"><script src="/shelf.js" defer></script></head>
+      <link rel="stylesheet" href="/portfolio-frame.css"><link rel="stylesheet" href="/shelf.css?v=course-covers">
+      <link rel="stylesheet" href="/portfolio-nav.css"><link rel="stylesheet" href="/flock.css"><script src="/shelf.js?v=course-covers" defer></script></head>
       <body class="course-route"><a href="#content" class="skip-link">Skip to content</a>
 <canvas id="flock-sky" aria-hidden="true" hidden></canvas>
 <div class="flock-dock" id="flock-dock" hidden>
@@ -75,7 +75,10 @@
         <div><a class="back-link" href="/#coursework">← All coursework</a>
         <p class="overline">Big data with Spark · Code walkthrough</p>
         <h1>A decision tree in Spark</h1><p class="case-intro">I worked through a Spark decision tree that predicts an iris species from four flower measurements.</p></div>
-        <div class="poster-face art-spark" aria-hidden="true"><span>PySpark</span></div></header><div class="case-body">
+        <div class="case-cover"><div class="poster-face art-spark" data-lab-cover="/images/lab-cover-spark.jpg" aria-hidden="true"><span>PySpark</span></div><div class="cover-choice" role="group" aria-label="Course covers" hidden>
+    <span aria-hidden="true">Course covers</span>
+    <button type="button" data-covers="original" aria-pressed="true">Original</button>
+    <button type="button" data-covers="lab" aria-pressed="false">Lab</button></div></div></header><div class="case-body">
         <div class="evidence"><section><h2>What the course exercises contain</h2><dl><dt>Iris classifier</dt><dd>The script trains a depth-four decision tree and groups held-out predictions by actual and predicted species.</dd><dt>Image-processing scaffold</dt><dd>The script partitions an image into eight strips. Implementing the filter and assembling the output remain open exercises.</dd></dl></section></div>
         <aside><h2>Project notes</h2><p>The course script splits the Iris data into training and test sets, fits a depth-four tree and counts its predictions against the known species. A separate image exercise divides a noisy image into eight strips. The course scaffold leaves median filtering and stitching the strips back together unfinished.</p>
         <div class="sources"><a class="source" href="/Shubhankar_CV_CBS.pdf#page=2">Project context in CV →</a></div>

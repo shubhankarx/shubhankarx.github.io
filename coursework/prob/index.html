@@ -5,8 +5,8 @@
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
       <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Outfit:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
       <script src="/portfolio-frame.js"></script><script src="/flock.js?v=appearance" defer></script>
-      <link rel="stylesheet" href="/portfolio-frame.css"><link rel="stylesheet" href="/shelf.css">
-      <link rel="stylesheet" href="/portfolio-nav.css"><link rel="stylesheet" href="/flock.css"><script src="/shelf.js" defer></script></head>
+      <link rel="stylesheet" href="/portfolio-frame.css"><link rel="stylesheet" href="/shelf.css?v=course-covers">
+      <link rel="stylesheet" href="/portfolio-nav.css"><link rel="stylesheet" href="/flock.css"><script src="/shelf.js?v=course-covers" defer></script></head>
       <body class="course-route"><a href="#content" class="skip-link">Skip to content</a>
 <canvas id="flock-sky" aria-hidden="true" hidden></canvas>
 <div class="flock-dock" id="flock-dock" hidden>
@@ -75,7 +75,10 @@
         <div><a class="back-link" href="/#coursework">← All coursework</a>
         <p class="overline">Probability · Statistical inference</p>
         <h1>Recovering the shape and rate of a Gamma distribution</h1><p class="case-intro">I sampled a Gamma distribution with known parameters, then tested how closely I could recover them from the sample.</p></div>
-        <div class="poster-face art-prob"><img loading="lazy" alt="" src="/images/course-prob.png"></div></header><div class="case-body">
+        <div class="case-cover"><div class="poster-face art-prob" data-lab-cover="/images/lab-cover-prob.jpg"><img loading="lazy" alt="" src="/images/course-prob.png"></div><div class="cover-choice" role="group" aria-label="Course covers" hidden>
+    <span aria-hidden="true">Course covers</span>
+    <button type="button" data-covers="original" aria-pressed="true">Original</button>
+    <button type="button" data-covers="lab" aria-pressed="false">Lab</button></div></div></header><div class="case-body">
         <div class="evidence"><section><h2>Posterior samples for shape and rate</h2><figure><img class="course-figure" src="/images/course-prob.png" alt="Posterior samples for Gamma shape and rate."><figcaption>Posterior samples for Gamma shape and rate.</figcaption></figure></section></div>
         <aside><h2>Project notes</h2><p>The generating shape and rate were both 2. In one sample, the posterior mean was 1.81 for shape and 1.92 for rate. The plot shows the pairs of parameter values supported by that sample.</p>
         <div class="sources"><a class="source" href="/papers/probability-project.pdf#page=15">Analysis, page 15 →</a><a class="source" href="https://github.com/shubhankarx/Probability">Notebook and figures →</a></div>

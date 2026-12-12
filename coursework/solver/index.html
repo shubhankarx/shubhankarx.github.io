@@ -5,8 +5,8 @@
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
       <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Outfit:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
       <script src="/portfolio-frame.js"></script><script src="/flock.js?v=appearance" defer></script>
-      <link rel="stylesheet" href="/portfolio-frame.css"><link rel="stylesheet" href="/shelf.css">
-      <link rel="stylesheet" href="/portfolio-nav.css"><link rel="stylesheet" href="/flock.css"><script src="/shelf.js" defer></script></head>
+      <link rel="stylesheet" href="/portfolio-frame.css"><link rel="stylesheet" href="/shelf.css?v=course-covers">
+      <link rel="stylesheet" href="/portfolio-nav.css"><link rel="stylesheet" href="/flock.css"><script src="/shelf.js?v=course-covers" defer></script></head>
       <body class="course-route"><a href="#content" class="skip-link">Skip to content</a>
 <canvas id="flock-sky" aria-hidden="true" hidden></canvas>
 <div class="flock-dock" id="flock-dock" hidden>
@@ -75,7 +75,10 @@
         <div><a class="back-link" href="/#coursework">← All coursework</a>
         <p class="overline">Distributed linear algebra · Strong and weak scaling</p>
         <h1>When do more MPI processes help?</h1><p class="case-intro">My solver took 3.51 ms on four MPI processes and 12.39 ms on eight for the same 100 × 100 grid.</p></div>
-        <div class="poster-face art-solver" aria-hidden="true"><span>1 · 2 · 4 · 8</span></div></header><div class="case-body">
+        <div class="case-cover"><div class="poster-face art-solver" data-lab-cover="/images/lab-cover-solver.jpg" aria-hidden="true"><span>1 · 2 · 4 · 8</span></div><div class="cover-choice" role="group" aria-label="Course covers" hidden>
+    <span aria-hidden="true">Course covers</span>
+    <button type="button" data-covers="original" aria-pressed="true">Original</button>
+    <button type="button" data-covers="lab" aria-pressed="false">Lab</button></div></div></header><div class="case-body">
         <div class="evidence"><section><h2>Fixed grid · strong scaling</h2><div class="bar-row"><span>1 MPI</span><span class="track"><i style="width:100.000%"></i></span><b>30.484 ms</b></div><div class="bar-row"><span>2 MPI</span><span class="track"><i style="width:13.870%"></i></span><b>4.228 ms</b></div><div class="bar-row"><span>4 MPI</span><span class="track"><i style="width:11.524%"></i></span><b>3.513 ms</b></div><div class="bar-row"><span>8 MPI</span><span class="track"><i style="width:40.648%"></i></span><b>12.391 ms</b></div><p class="note">10,000 unknowns · one recorded time per configuration.</p></section><section class="comparison" id="weak-scaling"><h2>Growing grid · weak scaling</h2><p>I grew the grid to keep roughly 2,500 unknowns per process. Going from one to eight processes increased the recorded time from 1.887 to 28.392 ms. Each bar is one recorded value for that configuration.</p><div class="bar-row"><span>1 MPI</span><span class="track"><i style="width:6.646%"></i></span><b>1.887 ms</b></div><div class="bar-row"><span>2 MPI</span><span class="track"><i style="width:8.900%"></i></span><b>2.527 ms</b></div><div class="bar-row"><span>4 MPI</span><span class="track"><i style="width:16.321%"></i></span><b>4.634 ms</b></div><div class="bar-row"><span>8 MPI</span><span class="track"><i style="width:100.000%"></i></span><b>28.392 ms</b></div><a class="source" href="https://github.com/shubhankarx/Distributed-Linear-Algebra/blob/HEAD/benchmark_results/weak_scaling_20251006_224948.csv">Weak-scaling measurements →</a></section></div>
         <aside><h2>Project notes</h2><p>I ran preconditioned conjugate gradient on a 100 × 100 grid. The recorded wall times at one, four and eight processes were 30.484, 3.513 and 12.391 ms. I also increased the grid size with the process count to see what happened when each process kept roughly the same amount of work.</p>
         <div class="sources"><a class="source" href="https://github.com/shubhankarx/Distributed-Linear-Algebra/blob/HEAD/benchmark_results/strong_scaling_20251006_224948.csv">Strong-scaling CSV →</a><a class="source" href="https://github.com/shubhankarx/Distributed-Linear-Algebra/blob/HEAD/benchmark_results/weak_scaling_20251006_224948.csv">Weak-scaling CSV →</a><a class="source" href="https://github.com/shubhankarx/Distributed-Linear-Algebra">Solver code →</a></div>

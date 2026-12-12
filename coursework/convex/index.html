@@ -5,8 +5,8 @@
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
       <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Outfit:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
       <script src="/portfolio-frame.js"></script><script src="/flock.js?v=appearance" defer></script>
-      <link rel="stylesheet" href="/portfolio-frame.css"><link rel="stylesheet" href="/shelf.css">
-      <link rel="stylesheet" href="/portfolio-nav.css"><link rel="stylesheet" href="/flock.css"><script src="/shelf.js" defer></script></head>
+      <link rel="stylesheet" href="/portfolio-frame.css"><link rel="stylesheet" href="/shelf.css?v=course-covers">
+      <link rel="stylesheet" href="/portfolio-nav.css"><link rel="stylesheet" href="/flock.css"><script src="/shelf.js?v=course-covers" defer></script></head>
       <body class="course-route"><a href="#content" class="skip-link">Skip to content</a>
 <canvas id="flock-sky" aria-hidden="true" hidden></canvas>
 <div class="flock-dock" id="flock-dock" hidden>
@@ -75,7 +75,10 @@
         <div><a class="back-link" href="/#coursework">← All coursework</a>
         <p class="overline">Convex optimization · Convergence study</p>
         <h1>Changing the optimizer on MNIST</h1><p class="case-intro">Five optimizers learned from the same handwritten digits. I compared their loss curves to see how they reached their final test scores.</p></div>
-        <div class="poster-face art-convex"><img loading="lazy" alt="" src="/images/course-convex.png"></div></header><div class="case-body">
+        <div class="case-cover"><div class="poster-face art-convex" data-lab-cover="/images/lab-cover-convex.jpg"><img loading="lazy" alt="" src="/images/course-convex.png"></div><div class="cover-choice" role="group" aria-label="Course covers" hidden>
+    <span aria-hidden="true">Course covers</span>
+    <button type="button" data-covers="original" aria-pressed="true">Original</button>
+    <button type="button" data-covers="lab" aria-pressed="false">Lab</button></div></div></header><div class="case-body">
         <div class="evidence"><section><h2>Training loss and test accuracy</h2><figure><img class="course-figure" src="/images/course-convex.png" alt="Training loss by epoch and final test accuracy by optimizer."><figcaption>Training loss by epoch and final test accuracy by optimizer.</figcaption></figure></section></div>
         <aside><h2>Project notes</h2><p>In the saved 15-epoch MNIST comparison, Adam reached 97.02% test accuracy and RMSprop reached 96.94%. The loss curves show how they arrived at those nearly identical final scores.</p>
         <div class="sources"><a class="source" href="https://github.com/shubhankarx/ConvexOptimization/blob/HEAD/ConvOptimProject-2025_YM.ipynb">Comparison notebook →</a></div>

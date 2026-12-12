@@ -5,8 +5,8 @@
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
       <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Outfit:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
       <script src="/portfolio-frame.js"></script><script src="/flock.js?v=appearance" defer></script>
-      <link rel="stylesheet" href="/portfolio-frame.css"><link rel="stylesheet" href="/shelf.css">
-      <link rel="stylesheet" href="/portfolio-nav.css"><link rel="stylesheet" href="/flock.css"><script src="/shelf.js" defer></script></head>
+      <link rel="stylesheet" href="/portfolio-frame.css"><link rel="stylesheet" href="/shelf.css?v=course-covers">
+      <link rel="stylesheet" href="/portfolio-nav.css"><link rel="stylesheet" href="/flock.css"><script src="/shelf.js?v=course-covers" defer></script></head>
       <body class="course-route"><a href="#content" class="skip-link">Skip to content</a>
 <canvas id="flock-sky" aria-hidden="true" hidden></canvas>
 <div class="flock-dock" id="flock-dock" hidden>
@@ -75,7 +75,10 @@
         <div><a class="back-link" href="/#coursework">← All coursework</a>
         <p class="overline">Neural networks · Lab notebook</p>
         <h1>Checking the parts of an image captioner</h1><p class="case-intro">The captioner’s individual layers passed their numerical checks. The full model returned a loss of zero when the test expected 9.83.</p></div>
-        <div class="poster-face art-rnn" aria-hidden="true"><span>hₜ₋₁ → hₜ</span></div></header><div class="case-body">
+        <div class="case-cover"><div class="poster-face art-rnn" data-lab-cover="/images/lab-cover-rnn.jpg" aria-hidden="true"><span>hₜ₋₁ → hₜ</span></div><div class="cover-choice" role="group" aria-label="Course covers" hidden>
+    <span aria-hidden="true">Course covers</span>
+    <button type="button" data-covers="original" aria-pressed="true">Original</button>
+    <button type="button" data-covers="lab" aria-pressed="false">Lab</button></div></div></header><div class="case-body">
         <div class="evidence"><section><h2>What the notebook recorded</h2><dl><dt>Single recurrent step</dt><dd>Relative error of 6.29 × 10⁻⁹ for the next hidden state.</dd><dt>Word embedding gradient</dt><dd>Relative error of 3.28 × 10⁻¹² for the embedding weights.</dd><dt>Captioning loss</dt><dd>The full-model check returned 0.0 against an expected 9.8324. This checkpoint is unresolved.</dd></dl></section></div>
         <aside><h2>Project notes</h2><p>I tested the recurrent step and word embeddings separately before checking the assembled model. The saved lab records relative errors below 10⁻⁸ for those two checks. The end-to-end loss discrepancy remains open.</p>
         <div class="sources"></div>

@@ -5,8 +5,8 @@
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
       <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Outfit:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
       <script src="/portfolio-frame.js"></script><script src="/flock.js?v=appearance" defer></script>
-      <link rel="stylesheet" href="/portfolio-frame.css"><link rel="stylesheet" href="/shelf.css">
-      <link rel="stylesheet" href="/portfolio-nav.css"><link rel="stylesheet" href="/flock.css"><script src="/shelf.js" defer></script></head>
+      <link rel="stylesheet" href="/portfolio-frame.css"><link rel="stylesheet" href="/shelf.css?v=course-covers">
+      <link rel="stylesheet" href="/portfolio-nav.css"><link rel="stylesheet" href="/flock.css"><script src="/shelf.js?v=course-covers" defer></script></head>
       <body class="course-route"><a href="#content" class="skip-link">Skip to content</a>
 <canvas id="flock-sky" aria-hidden="true" hidden></canvas>
 <div class="flock-dock" id="flock-dock" hidden>
@@ -75,7 +75,10 @@
         <div><a class="back-link" href="/#coursework">← All coursework</a>
         <p class="overline">Parallel programming · Simulation and benchmark</p>
         <h1>How do a flock and a sparse matrix scale?</h1><p class="case-intro">I timed a flock on shared CPU cores and a sparse matrix calculation across MPI processes.</p></div>
-        <div class="poster-face art-parallel"><img loading="lazy" alt="" src="/images/course-flock.jpg"></div></header><div class="case-body">
+        <div class="case-cover"><div class="poster-face art-parallel" data-lab-cover="/images/lab-cover-parallel.jpg"><img loading="lazy" alt="" src="/images/course-flock.jpg"></div><div class="cover-choice" role="group" aria-label="Course covers" hidden>
+    <span aria-hidden="true">Course covers</span>
+    <button type="button" data-covers="original" aria-pressed="true">Original</button>
+    <button type="button" data-covers="lab" aria-pressed="false">Lab</button></div></div></header><div class="case-body">
         <div class="evidence"><section><h2>Flocking on shared CPU cores</h2><label class="core-picker" hidden>Parallel cores <select><option value="1" data-omp="254" data-tbb="240">1</option><option value="2" data-omp="224" data-tbb="216">2</option><option value="4" data-omp="254" data-tbb="235">4</option><option value="8" data-omp="240" data-tbb="207" selected>8</option><option value="12" data-omp="289" data-tbb="211">12</option><option value="16" data-omp="293" data-tbb="239">16</option><option value="24" data-omp="245" data-tbb="241">24</option></select></label>
             <div class="boids-plot" aria-live="polite"><div class="bar-row"><span>Sequential</span><span class="track"><i style="width:83.667%"></i></span><b>251 ms</b></div><div class="bar-row"><span>OpenMP</span><span class="track"><i style="width:80.000%"></i></span><b>240 ms</b></div><div class="bar-row"><span>TBB</span><span class="track"><i style="width:69.000%"></i></span><b>207 ms</b></div></div>
             <p class="note">Single-core sequential reference, 251 ms. Shorter is faster.</p>

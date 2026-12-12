@@ -5,8 +5,8 @@
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
       <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Outfit:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
       <script src="/portfolio-frame.js"></script><script src="/flock.js?v=appearance" defer></script>
-      <link rel="stylesheet" href="/portfolio-frame.css"><link rel="stylesheet" href="/shelf.css">
-      <link rel="stylesheet" href="/portfolio-nav.css"><link rel="stylesheet" href="/flock.css"><script src="/shelf.js" defer></script></head>
+      <link rel="stylesheet" href="/portfolio-frame.css"><link rel="stylesheet" href="/shelf.css?v=course-covers">
+      <link rel="stylesheet" href="/portfolio-nav.css"><link rel="stylesheet" href="/flock.css"><script src="/shelf.js?v=course-covers" defer></script></head>
       <body class="course-route"><a href="#content" class="skip-link">Skip to content</a>
 <canvas id="flock-sky" aria-hidden="true" hidden></canvas>
 <div class="flock-dock" id="flock-dock" hidden>
@@ -75,7 +75,10 @@
         <div><a class="back-link" href="/#coursework">← All coursework</a>
         <p class="overline">Introduction to machine learning · Model evaluation</p>
         <h1>Measuring performance across unequal classes</h1><p class="case-intro">I compared classifiers with balanced accuracy so that errors on the smaller class counted as much as errors on the larger one.</p></div>
-        <div class="poster-face art-ml" aria-hidden="true"><span>0.658 → 0.786</span></div></header><div class="case-body">
+        <div class="case-cover"><div class="poster-face art-ml" data-lab-cover="/images/lab-cover-ml.jpg" aria-hidden="true"><span>0.658 → 0.786</span></div><div class="cover-choice" role="group" aria-label="Course covers" hidden>
+    <span aria-hidden="true">Course covers</span>
+    <button type="button" data-covers="original" aria-pressed="true">Original</button>
+    <button type="button" data-covers="lab" aria-pressed="false">Lab</button></div></div></header><div class="case-body">
         <div class="evidence"><section><h2>Balanced accuracy in the report</h2><div class="bar-row"><span>Baseline</span><span class="track"><i style="width:65.800%"></i></span><b>0.658</b></div><div class="bar-row"><span>Final model</span><span class="track"><i style="width:78.600%"></i></span><b>0.786</b></div><p>Higher is better. Values are the mean balanced accuracies reported for these two evaluations.</p></section></div>
         <aside><h2>Project notes</h2><p>Across validation folds, the baseline averaged 0.658 balanced accuracy and the final model averaged 0.786. I also checked recall for the smaller class to see which examples the aggregate score could hide.</p>
         <div class="sources"></div>

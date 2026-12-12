@@ -1,5 +1,48 @@
 // Project shelves use ordinary links for coursework and the existing project cards for previews.
 (() => {
+  const coverPickers = document.querySelectorAll('.cover-choice');
+  if (coverPickers.length) {
+    const coverKey = 'course-cover-style';
+    function selectCovers(style) {
+      const lab = style === 'lab';
+      document.documentElement.dataset.courseCovers = lab ? 'lab' : 'original';
+      if (lab) {
+        for (const poster of document.querySelectorAll('[data-lab-cover]')) {
+          if (poster.querySelector('.lab-cover')) continue;
+          const image = new Image();
+          image.className = 'lab-cover';
+          image.alt = '';
+          image.loading = 'lazy';
+          image.addEventListener('load', () => image.classList.add('loaded'), {once:true});
+          image.addEventListener('error', () => image.remove(), {once:true});
+          poster.append(image);
+          image.src = poster.dataset.labCover;
+        }
+      }
+      for (const picker of coverPickers) {
+        for (const button of picker.querySelectorAll('button')) {
+          button.setAttribute('aria-pressed', String(button.dataset.covers === (lab ? 'lab' : 'original')));
+        }
+      }
+    }
+    function restoreCovers() {
+      let saved;
+      try { saved = localStorage.getItem(coverKey); } catch {}
+      selectCovers(saved);
+    }
+    restoreCovers();
+    for (const picker of coverPickers) {
+      picker.hidden = false;
+      picker.addEventListener('click', event => {
+        const button = event.target.closest('button[data-covers]');
+        if (!button) return;
+        selectCovers(button.dataset.covers);
+        try { localStorage.setItem(coverKey, button.dataset.covers); } catch {}
+      });
+    }
+    window.addEventListener('pageshow', event => { if (event.persisted) restoreCovers(); });
+    window.addEventListener('storage', event => { if (event.key === coverKey || event.key === null) restoreCovers(); });
+  }
   const dismissNotes = new WeakMap();
   let noteNumber = 0;
   function enableProjectNote(note) {

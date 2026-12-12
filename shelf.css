@@ -109,7 +109,20 @@ html:has(#coursework:target){scroll-padding-top:var(--home-nav-height)}
 :is(.course-catalog,.case-page) .poster-face>span{color:var(--fg);text-shadow:none;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
 html.line :is(.course-catalog,.case-page) .poster-face{filter:grayscale(1)}
 
-.course-collection>h1,.course-collection>h2{font:600 clamp(27px,3vw,44px)/1.14 var(--display);letter-spacing:-.026em}
+.course-collection .cover-heading :is(h1,h2){font:600 clamp(27px,3vw,44px)/1.14 var(--display);letter-spacing:-.026em}
+.cover-heading{display:flex;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap}
+.cover-choice{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;color:var(--ink);font:550 .82rem/1.15 var(--display,system-ui)}
+.cover-choice>span{margin-right:6px}
+.cover-choice button{cursor:pointer;color:inherit;background:transparent;border:1px solid var(--line);border-radius:20px;padding:5px 12px;min-height:36px;font:inherit}
+.cover-choice button[aria-pressed="true"]{color:var(--night);background:var(--ink);border-color:var(--ink)}
+.case-cover{min-width:0}.case-cover .cover-choice{margin-top:8px}
+html:not([data-course-covers="lab"]) .poster-face .lab-cover{display:none}
+.poster-face img.lab-cover{object-fit:cover;object-position:center}
+.poster-face img.lab-cover:not(.loaded){opacity:0}
+.poster-face>.motion-clip{z-index:1}
+html[data-course-covers="lab"] :is(.course-catalog,.case-page) .poster-face:has(>.lab-cover.loaded){border:0}
+html.line .poster-face>.lab-cover{filter:grayscale(1)}
+@media(pointer:coarse){.cover-choice button{min-height:44px}}
 .course-route .cinema{min-height:calc(100vh - var(--home-nav-height))}
 .course-body :focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .case-page .bar-row .track{background:var(--line)}
