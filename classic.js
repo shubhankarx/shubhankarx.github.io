@@ -35,7 +35,7 @@ function linksFrom(selector, root=document) {
 }
 
 const shell=node('div','classic-deck');
-shell.innerHTML='<div class="deck-top"><a class="deck-brand portfolio-identity" href="?view=classic#main">Shubhankar</a><div class="deck-tools"></div></div>'+
+shell.innerHTML='<div class="deck-top portfolio-bar"><a class="deck-brand portfolio-identity" href="?view=classic#main">Shubhankar</a><div class="deck-tools"></div></div>'+
   '<div class="deck-layout"><nav class="deck-chapters" aria-label="Sections"></nav><main class="deck-page" aria-label="Classic portfolio">'+
   '<div class="deck-heading"><a class="deck-back" href="?view=classic#research">← All projects</a><h1 tabindex="-1"></h1><nav class="deck-tabs" aria-label="Project details" hidden></nav></div>'+
   '<div class="deck-window"><div class="deck-flow"></div></div></main></div>'+
@@ -48,9 +48,11 @@ const frame=shell.querySelector('.deck-window'), flow=shell.querySelector('.deck
 const counter=shell.querySelector('.deck-counter'), progress=shell.querySelector('progress');
 const [previous,next]=shell.querySelectorAll('.deck-arrows button');
 const tools=shell.querySelector('.deck-tools');
-for(const control of all('.nav .portfolio-nav,.nav .line-switch,.nav .theme-toggle')) tools.append(control);
-tools.querySelector('.portfolio-nav [aria-current]')?.removeAttribute('aria-current');
-tools.querySelector('.portfolio-nav [data-view="classic"]')?.setAttribute('aria-current','true');
+const views=document.querySelector('.portfolio-nav');
+tools.before(views);
+views.querySelector('[aria-current]').removeAttribute('aria-current');
+views.querySelector('[data-view="classic"]').setAttribute('aria-current','true');
+for(const control of all('.nav .line-switch,.nav .theme-toggle')) tools.append(control);
 shell.prepend(document.getElementById('flock-sky'));
 shell.querySelector('.deck-status').append(document.getElementById('flock-dock'));
 for(const [id,label] of chapters) {

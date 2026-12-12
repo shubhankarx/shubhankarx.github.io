@@ -1,4 +1,5 @@
 :root {
+  --portfolio-link-height: 44px;
   --portfolio-photo: url('/images/shubhankar-profile.jpg') center 78% / 180% auto no-repeat;
   --portfolio-outline: url('/images/shubhankar-line.png') center / contain no-repeat;
 }
@@ -22,80 +23,32 @@ html.line .portfolio-identity::before {
   -webkit-mask: var(--portfolio-outline);
   mask: var(--portfolio-outline);
 }
-@media (max-width: 420px) {
-  :is(.nav-logo, .deck-brand).portfolio-identity {
-    flex-direction: column;
-    gap: 0;
-    font-size: .85rem;
-    line-height: 1;
-  }
-  :is(.nav-logo, .deck-brand).portfolio-identity::before { width: 32px; }
-}
 .portfolio-nav {
-  --menu-ink: var(--fg, var(--ink, CanvasText));
-  --menu-paper: var(--bg, var(--paper, var(--panel, Canvas)));
-  --menu-line: var(--border, var(--line, GrayText));
-  position: relative;
-  flex: none;
-  color: var(--menu-ink);
+  flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 0 clamp(4px, 1.2vw, 20px);
+  color: var(--fg, var(--ink, CanvasText));
   font: 550 14px/1.3 var(--sans, system-ui, sans-serif);
 }
-.portfolio-nav[open] { z-index: 5; }
-.portfolio-nav summary {
-  display: flex;
+.portfolio-nav a {
+  display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  padding-inline: 4px;
-  cursor: pointer;
-  list-style: none;
-}
-.portfolio-nav summary::-webkit-details-marker { display: none; }
-.portfolio-nav summary::after {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  transform: translateY(-2px) rotate(45deg);
-}
-.portfolio-nav[open] summary::after { transform: translateY(2px) rotate(225deg); }
-.portfolio-destinations {
-  position: absolute;
-  inset: 100% 0 auto auto;
-  width: max-content;
-  min-width: 12rem;
-  max-height: min(70vh, 24rem);
-  overflow: auto;
-  padding: 4px;
-  background: var(--menu-paper);
-  border: 1px solid var(--menu-line);
-  border-radius: 8px;
-  box-shadow: 0 8px 22px #0002;
-}
-.portfolio-nav .portfolio-destinations a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 44px;
-  padding: 0 10px;
-  border-radius: 4px;
+  justify-content: center;
+  min-width: 44px;
+  min-height: var(--portfolio-link-height);
+  padding-inline: 6px;
   color: inherit;
-  font: inherit;
   text-decoration: none;
 }
-.portfolio-nav a[aria-current]::after {
-  content: '';
-  width: 5px;
-  height: 9px;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-.portfolio-nav a:is(:hover, :focus-visible) { background: color-mix(in srgb, currentColor 10%, transparent); }
-.portfolio-nav :is(summary, a):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
-.nav-back + .portfolio-nav { margin-inline: auto 16px; }
-@media (max-width: 1120px) {
-  .nav-right .portfolio-destinations { inset-inline: 0 auto; }
+.portfolio-nav a[aria-current] { box-shadow: inset 0 -2px currentColor; }
+.portfolio-nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.portfolio-nav a:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+@media (max-width: 800px) {
+  .portfolio-bar { flex-wrap: wrap; row-gap: 0; }
+  .portfolio-bar > .portfolio-nav { order: 1; flex-basis: 100%; }
+  .portfolio-nav { gap: 0; justify-content: space-between; }
+  .portfolio-nav a { flex: 1 1 auto; padding-inline: 2px; }
 }
