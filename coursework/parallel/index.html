@@ -1,11 +1,78 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
-      <title>How do a flock and a sparse matrix scale? · Shubhankar Singh</title><link rel="stylesheet" href="/shelf.css">
-      <script src="/shelf.js" defer></script><link rel="stylesheet" href="/portfolio-nav.css"></head><body class="course-body">
-      <a class="course-skip" href="#content">Skip to content</a><header class="course-nav portfolio-bar">
-      <a class="signature portfolio-identity" href="/">Shubhankar</a><nav class="portfolio-nav" aria-label="Portfolio views"><a data-view="browser" href="/#whats-new">Projects</a><a data-view="classic" href="/?view=classic#main">Classic</a><a data-view="coursework" href="/coursework/" aria-current="true">Courses</a><a data-view="lab" href="/lab.html">Lab</a><a data-view="private" href="/private.html">Private</a></nav></header>
-      <main id="content"><article class="case-page"><header class="case-hero">
-        <div><a class="back-link" href="/coursework/">← All coursework</a>
+      <title>How do a flock and a sparse matrix scale? · Shubhankar Singh</title>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Outfit:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+      <script src="/portfolio-frame.js"></script><script src="/flock.js?v=appearance" defer></script>
+      <link rel="stylesheet" href="/portfolio-frame.css"><link rel="stylesheet" href="/shelf.css">
+      <link rel="stylesheet" href="/portfolio-nav.css"><link rel="stylesheet" href="/flock.css"><script src="/shelf.js" defer></script></head>
+      <body class="course-route"><a href="#content" class="skip-link">Skip to content</a>
+<canvas id="flock-sky" aria-hidden="true" hidden></canvas>
+<div class="flock-dock" id="flock-dock" hidden>
+  <button class="flock-tab" id="flock-tab" type="button" aria-pressed="false" aria-controls="flock-sky">
+    Flock background <span class="flock-state" aria-hidden="true">Off</span>
+  </button>
+  <details class="flock-options" id="flock-options">
+    <summary aria-label="Flock options">Options</summary>
+    <div class="flock-panel">
+      <p class="flock-off-hint" id="flock-off-hint">Background is off. <button type="button" id="flock-enable">Turn it on</button></p>
+      <fieldset class="bird-options" id="background-birds" hidden></fieldset>
+      <label for="flock-mode">Flight mode</label>
+      <select id="flock-mode">
+        <option value="manual">Use my settings</option>
+        <option value="auto">Vary the rules automatically</option>
+        <option value="still">Pause flight</option>
+      </select>
+      <small class="flock-motion-hint">Your device’s reduced-motion setting keeps the birds still.</small>
+      <div class="flock-rule">
+        <label for="flock-alignment">Alignment <span aria-hidden="true">0.18</span></label>
+        <small id="flock-alignment-help">Match the direction of nearby birds.</small>
+        <input id="flock-alignment" name="alignment" type="range" min="0" max="0.60" step="0.01" value="0.18" aria-describedby="flock-alignment-help">
+      </div>
+      <div class="flock-rule">
+        <label for="flock-separation">Separation <span aria-hidden="true">2.5</span></label>
+        <small id="flock-separation-help">Give neighbors more room.</small>
+        <input id="flock-separation" name="separation" type="range" min="0" max="10" step="0.1" value="2.5" aria-describedby="flock-separation-help">
+      </div>
+      <div class="flock-rule">
+        <label for="flock-cohesion">Cohesion <span aria-hidden="true">0.012</span></label>
+        <small id="flock-cohesion-help">Steer back toward the group.</small>
+        <input id="flock-cohesion" name="cohesion" type="range" min="0" max="0.060" step="0.001" value="0.012" aria-describedby="flock-cohesion-help">
+      </div>
+      <button class="flock-reset" id="flock-reset" type="button">Restore defaults</button>
+    </div>
+  </details>
+</div>
+
+<!-- ——— Nav ——— -->
+<nav class="nav" aria-label="Primary navigation">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo portfolio-identity">Shubhankar</a>
+    <div class="nav-right">
+      <ul class="nav-links" role="list">
+        <li><a href="/#research">Research</a></li>
+        <li><a href="/#publications">Publications</a></li>
+        <li><a href="/#education">Education</a></li>
+        <li><a href="/#cv">Experience</a></li>
+        <li><a href="/#skills">Skills</a></li>
+        <li><a href="/#contact">Contact</a></li>
+      </ul>
+      <button class="line-switch" type="button" role="switch" aria-checked="true" aria-label="Line mode"><span>Line</span><i></i></button>
+      <button class="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <button class="nav-toggle" aria-label="Page sections" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <nav class="portfolio-nav" aria-label="Portfolio views"><a data-view="browser" href="/#whats-new">Projects</a><a data-view="classic" href="/?view=classic#main">Classic</a><a data-view="coursework" href="/#coursework" aria-current="true">Courses</a><a data-view="lab" href="/lab.html">Lab</a><a data-view="private" href="/private.html">Private</a></nav>
+</nav>
+
+      <main id="content" class="course-body" tabindex="-1"><article class="case-page"><header class="case-hero">
+        <div><a class="back-link" href="/#coursework">← All coursework</a>
         <p class="overline">Parallel programming · Simulation and benchmark</p>
         <h1>How do a flock and a sparse matrix scale?</h1><p class="case-intro">I timed a flock on shared CPU cores and a sparse matrix calculation across MPI processes.</p></div>
         <div class="poster-face art-parallel"><img loading="lazy" alt="" src="/images/course-flock.jpg"></div></header><div class="case-body">

@@ -50,6 +50,7 @@ const [previous,next]=shell.querySelectorAll('.deck-arrows button');
 const tools=shell.querySelector('.deck-tools');
 const views=document.querySelector('.portfolio-nav');
 tools.before(views);
+views.querySelector('[data-view="coursework"]').href="/#coursework";
 views.querySelector('[aria-current]').removeAttribute('aria-current');
 views.querySelector('[data-view="classic"]').setAttribute('aria-current','true');
 for(const control of all('.nav .line-switch,.nav .theme-toggle')) tools.append(control);
@@ -155,6 +156,7 @@ function chapterContent(id) {
     for(const a of links.children) {
       if(a.hash==='#tune-crafter') a.href=route('research/tune');
       if(a.hash==='#contact') a.href=route('contact');
+      if(a.hash==='#coursework') a.href='/#coursework';
     }
     intro.append(links);return intro;
   }
