@@ -172,4 +172,6 @@ html.line[data-theme="light"] .course-catalog {
 }
 html.line .skip-link { background:var(--fg); color:var(--bg); }
 html.line img, html.line video, html.line canvas { filter: grayscale(1) contrast(1.1); }
+/* Line mode is black and white for everything: CSS colours, SVG, gradients, iframes. The filter sits on the root on purpose: the spec exempts the root from filter's containing block, so the fixed nav still stays fixed; on body it would not. */
+html.line { filter: grayscale(1); }
 html { scroll-padding-top: calc(var(--home-nav-height) + 12px); }
