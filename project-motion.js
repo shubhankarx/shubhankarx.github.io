@@ -169,7 +169,6 @@ function animation(key) {
 export function projectClip(key) {
   const clip=document.createElement('span');
   clip.className='motion-clip';clip.setAttribute('aria-hidden','true');
-  if(!captions[key]) { clip.hidden=true; return clip; }
   const caption=document.createElement('span');caption.textContent=captions[key];
   clip.append(animation(key).canvas,caption);
   return clip;
@@ -185,7 +184,6 @@ export function projectScene(card, key) {
     image.alt=original?.alt || 'Driving simulator from the braking study';
     scene.append(image);
   }
-  if(!captions[key]) return scene;
   const strip=document.createElement('div');strip.className='scene-strip';
   const {canvas,play}=animation(key);
   const caption=document.createElement('figcaption');caption.textContent=captions[key];

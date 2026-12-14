@@ -8,7 +8,7 @@ const chapters = [
 const shortNames = {
   tune:'Tune Crafter',cockpit:'Cockpit trading',gpu:'GPU transformers',samsung:'Samsung apps',
   nomads:'Digital Nomads',bmw:'Autonomous braking',dream:'Dream Escape',vr:'Virtual reality',
-  mining:'Credit-card default',gamma:'Gamma inference',design:'Design & prototyping',naviband:'NaviBand',codesign:'Design workshop',rangoli:'Printed rangoli'
+  mining:'Credit-card default',gamma:'Gamma inference',design:'Design & prototyping'
 };
 const cards = new Map(Array.from(document.querySelectorAll('.projects-grid > article'),
   card => [card.querySelector('.source-note').dataset.project,card]));
@@ -228,8 +228,6 @@ function render(focus) {
   back.textContent=currentProject?'← All projects':'← '+label;
   tabs.hidden=!currentProject;
   if(currentProject) for(const a of tabs.children) {
-    const need={how:'.how-panel',references:'.research-refs'}[a.dataset.view];
-    a.hidden=!!need&&!cards.get(currentProject).querySelector(need);
     const view=a.dataset.view;a.href=route('research/'+currentProject+(view?'/'+view:''));
     if(view===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   }
