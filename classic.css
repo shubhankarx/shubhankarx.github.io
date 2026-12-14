@@ -105,7 +105,7 @@
  .deck-project-list,.deck-tight .deck-project-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
  .deck-project-list a,.deck-tight .deck-project-list a{min-height:42px}
  .deck-preview{display:none}.deck-art{margin-top:.5rem}.deck-art .project-scene>img{height:88px}
- .deck-entries{grid-template-columns:1fr;gap:.6rem}.deck-entry{padding-top:.35rem}.deck-entry p{font-size:.9rem}
+ .deck-entries{grid-template-columns:minmax(0,1fr);gap:.6rem}.deck-entry{padding-top:.35rem}.deck-entry p{font-size:.9rem}
  .deck-art .scene-strip canvas{height:48px}.deck-tabs,.deck-links{gap:.2rem .55rem}
  .deck-project-detail .deck-caption{font-size:.75rem}
  .deck-paged .deck-project-list{display:block}
