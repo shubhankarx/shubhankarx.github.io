@@ -1,0 +1,108 @@
+/* Guide layout is inert until guide.js adds .guide-active (classic pattern). */
+.guide-active #whats-new, .guide-active .highlights-band { display: none; }
+.guide-active #coursework { scroll-margin-top: 0; }
+.guide-active body { --rail-width: 13rem; padding-left: var(--rail-width); }
+.guide-active .guide-nav {
+  position: fixed;
+  z-index: 95;
+  top: calc(var(--home-nav-height) + 1px);
+  left: 0;
+  width: var(--rail-width);
+  max-height: calc(100dvh - var(--home-nav-height) - 1px);
+  overflow-y: auto;
+  padding: 20px 0 20px 16px;
+  background: var(--nav-bg-solid);
+}
+.guide-active .guide-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-left: 2px solid var(--border);
+}
+.guide-active .guide-nav a:hover, .guide-active .guide-nav a[aria-current] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.guide-active .guide-nav a[aria-current] { font-weight: 600; }
+.guide-active .guide-nav select { display: none; }
+.guide-active .guide-nav :focus-visible { outline-offset: -2px; }
+
+.guide-active .projects-grid { display: block; }
+.guide-active .projects-grid > h3 { margin: 32px 0 12px; }
+.guide-active .guide-row { border-top: 1px solid var(--border); }
+.guide-active .guide-row > summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 2px 14px;
+  min-height: 64px;
+  padding: 10px 0;
+  cursor: pointer;
+  line-height: 1.35;
+  list-style: none;
+}
+.guide-active .guide-row summary::-webkit-details-marker { display: none; }
+.guide-active .guide-row summary::after {
+  content: '+';
+  grid-area: 1 / 4 / 3;
+  color: var(--accent);
+  font-size: 1.4rem;
+}
+.guide-active .guide-row[open] summary::after { content: '−'; }
+.guide-active .guide-row .guide-thumb {
+  grid-area: 1 / 1 / 3;
+  width: 72px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.guide-active img.guide-thumb { background: #fff; }
+.guide-active .guide-title { grid-area: 1 / 2; font-weight: 600; overflow-wrap: anywhere; }
+.guide-active .guide-year { grid-area: 1 / 3; font: .78rem var(--mono); color: var(--accent); }
+.guide-active .guide-desc {
+  grid-area: 2 / 2 / 3 / 4;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-size: .9rem;
+}
+.guide-active #selected summary { padding-block: 20px; }
+.guide-active #selected .guide-thumb { width: 128px; height: 80px; object-fit: contain; }
+.guide-active #selected .guide-title { font: 1.4rem/1.25 var(--serif); }
+.guide-active #selected .guide-desc { font-size: 1rem; white-space: normal; }
+.guide-active .guide-row[open] > summary .guide-desc { visibility: hidden; height: 0; }
+.guide-active .guide-row .project-card { margin-bottom: 16px; overflow-wrap: anywhere; }
+.guide-active .project-link, .guide-active .project-link-video, .guide-active .repo-report { min-height: 40px; }
+.guide-active .rail-tools button, .guide-active .cover-choice button { min-width: 40px; min-height: 40px; }
+.guide-active .line-art { overflow: hidden; }
+
+@media (width < 900px) {
+  .guide-active body { padding-left: 0; }
+  .guide-active, .guide-active:has(#coursework:target) { scroll-padding-top: calc(var(--home-nav-height) + 60px); }
+  .guide-active .guide-nav {
+    position: sticky;
+    width: 100%;
+    padding: 4px var(--side-pad);
+    border-bottom: 1px solid var(--border);
+  }
+  .guide-active .guide-nav a { display: none; }
+  .guide-active .guide-nav select {
+    display: block;
+    width: 100%;
+    height: 40px;
+    font: inherit;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+}
+@media (max-width: 640px) {
+  .guide-active .guide-row > summary { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 8px; }
+  .guide-active .guide-row .guide-thumb { width: 48px; height: 40px; grid-row: 1 / 4; }
+  .guide-active #selected .guide-thumb { width: 64px; height: 56px; }
+  .guide-active .guide-year { grid-area: 2 / 2; }
+  .guide-active .guide-desc { grid-area: 3 / 2; }
+  .guide-active .guide-row summary::after { grid-area: 1 / 3 / 4; }
+}

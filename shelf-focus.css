@@ -1,0 +1,74 @@
+/* Netflix-style selected cover for Labs (?shelf=focus). Structural only. */
+html[data-shelf="focus"] .shelf-focus {
+  position: relative;
+  margin: 4px -5px 12px;
+  min-width: 0;
+  max-width: calc(100% + 10px);
+}
+html[data-shelf="focus"] .shelf-focus > .study-shelf { min-width: 0; }
+/* The page body is a flex column: without this the wider tiles stretch the whole page. */
+html[data-shelf="focus"] .lab-main { box-sizing: border-box; width: 100%; min-width: 0; }
+html[data-shelf="focus"] .study-shelf {
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  /* Block padding keeps the larger tile and :focus-visible ring inside the scrollport. */
+  padding-block: 18px;
+  padding-inline: 5px;
+  scroll-padding-inline: 5px;
+  /* Mandatory snap fights programmatic centre (Safari especially). */
+  scroll-snap-type: none;
+  scrollbar-width: thin;
+}
+html[data-shelf="focus"] .study-tile {
+  scroll-snap-align: center;
+  z-index: 0;
+}
+html[data-shelf="focus"] .study-tile[aria-current] {
+  flex-basis: clamp(288px, 33%, 390px);
+  z-index: 1;
+}
+html[data-shelf="focus"] .shelf-focus-step {
+  position: absolute;
+  inset-block: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  color: var(--fg);
+  font: 650 1.75rem/1 var(--sans);
+  cursor: pointer;
+}
+html[data-shelf="focus"] .shelf-focus-step:hover { color: var(--accent); }
+html[data-shelf="focus"] .shelf-focus-step:disabled {
+  opacity: .35;
+  cursor: default;
+  color: var(--fg);
+}
+html[data-shelf="focus"] .shelf-focus-prev { left: 0; }
+html[data-shelf="focus"] .shelf-focus-next { right: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-shelf="focus"] .study-tile {
+    transition: flex-basis .35s var(--ease-out), transform .22s var(--ease-out);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-shelf="focus"] .study-tile { transition: none; }
+}
+
+@media (max-width: 890px) {
+  html[data-shelf="focus"] .study-shelf { gap: 10px; }
+  /* Small screens: keep both neighbours large enough to tap. The arrows above the shelf still step. */
+  /* Viewport units: a percentage would shrink as the centring padding grows. */
+  html[data-shelf="focus"] .study-tile { flex-basis: 34vw; }
+  html[data-shelf="focus"] .study-tile[aria-current] { flex-basis: 54.4vw; }
+  html[data-shelf="focus"] .shelf-focus-step { display: none; }
+}
+@media (max-width: 460px) {
+  html[data-shelf="focus"] .shelf-focus { margin-inline: 0; max-width: 100%; }
+  html[data-shelf="focus"] .study-shelf { padding-block: 14px; }
+}
