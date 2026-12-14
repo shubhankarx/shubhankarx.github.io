@@ -139,3 +139,4 @@
  .deck-copy .deck-lead{font-size:1.02rem}
  .deck-copy>a,.deck-brief a{min-height:40px;display:inline-flex;align-items:center;margin-top:.4rem}
 }
+.deck-flow:has(.project-videos,.project-gallery){height:100%;overflow-y:auto}

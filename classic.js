@@ -9,7 +9,8 @@ const shortNames = {
   tune:'Tune Crafter',cockpit:'Cockpit trading',gpu:'GPU transformers',samsung:'Samsung apps',
   nomads:'Digital Nomads',bmw:'Autonomous braking',dream:'Dream Escape',vr:'Virtual reality',
   mining:'Credit-card default',gamma:'Gamma inference',design:'Design & prototyping',naviband:'NaviBand',codesign:'Design workshop',rangoli:'Printed rangoli',
-  flora:'Intelligent Flora',emoplay:'EmoPlay',nightscape:'NightScape Analytica'
+  flora:'Intelligent Flora',emoplay:'EmoPlay',nightscape:'NightScape Analytica',situated:'Situated Interaction',
+  cityevents:'City Events',teachme:'TEACHME',aicompass:'AI Compass',eitlife:'Seminar and student life'
 };
 const cards = new Map(Array.from(document.querySelectorAll('.projects-grid > article'),
   card => [card.querySelector('.source-note').dataset.project,card]));
@@ -139,7 +140,9 @@ function projectDetail(key,view) {
   const links=linksFrom('.project-links a',card);
   if(links.firstElementChild) copy.append(links.firstElementChild);
   const media=node('div','deck-art');media.append(projectScene(card,key));
-  spread.append(copy,media);group.append(spread);return group;
+  spread.append(copy,media);group.append(spread);
+  for(const media of all('.project-videos,.project-gallery',card)) group.append(media.cloneNode(true));
+  return group;
 }
 function chapterContent(id) {
   if(id==='research') return currentProject ? projectDetail(currentProject,tab) : projectIndex();
@@ -193,6 +196,7 @@ function layout() {
   if(!frame.clientWidth || !frame.clientHeight) return;
   flow.classList.remove('deck-tight','deck-paged');
   flow.style.transform='';
+  if(flow.querySelector('.project-videos,.project-gallery')) {page=0;pages=1;updateControls();return;}
   if(flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-tight');
   if(flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-paged');
   const step=frame.clientWidth+24;
@@ -235,7 +239,7 @@ function render(focus) {
     if(view===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   }
   shell.dataset.chapter=current;
-  flow.replaceChildren(content);
+  flow.replaceChildren(content);flow.scrollTop=0;
   layout();if(focus) title.focus({preventScroll:true});
 }
 function go(path) {location.hash=path;}
@@ -262,7 +266,7 @@ function move(direction) {
 previous.onclick=()=>move(-1);next.onclick=()=>move(1);
 picker.onchange=()=>go(picker.value);
 addEventListener('keydown',event=>{
-  if(event.defaultPrevented||event.altKey||event.metaKey||event.ctrlKey||event.shiftKey||event.target.closest('select,input,textarea,#flock-dock,.portfolio-nav')) return;
+  if(event.defaultPrevented||event.altKey||event.metaKey||event.ctrlKey||event.shiftKey||event.target.closest('select,input,textarea,video,.project-gallery,#flock-dock,.portfolio-nav')) return;
   if(event.key==='ArrowRight'||event.key==='ArrowLeft') {event.preventDefault();move(event.key==='ArrowRight'?1:-1);}
   if(event.key==='Escape'&&currentProject) {
     event.preventDefault();clearTimeout(previewTimer);
