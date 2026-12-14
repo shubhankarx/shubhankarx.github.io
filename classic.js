@@ -8,7 +8,8 @@ const chapters = [
 const shortNames = {
   tune:'Tune Crafter',cockpit:'Cockpit trading',gpu:'GPU transformers',samsung:'Samsung apps',
   nomads:'Digital Nomads',bmw:'Autonomous braking',dream:'Dream Escape',vr:'Virtual reality',
-  mining:'Credit-card default',gamma:'Gamma inference',design:'Design & prototyping',naviband:'NaviBand',codesign:'Design workshop',rangoli:'Printed rangoli'
+  mining:'Credit-card default',gamma:'Gamma inference',design:'Design & prototyping',naviband:'NaviBand',codesign:'Design workshop',rangoli:'Printed rangoli',
+  flora:'Intelligent Flora',emoplay:'EmoPlay',nightscape:'NightScape Analytica'
 };
 const cards = new Map(Array.from(document.querySelectorAll('.projects-grid > article'),
   card => [card.querySelector('.source-note').dataset.project,card]));

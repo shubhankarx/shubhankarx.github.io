@@ -94,6 +94,8 @@ img { display: block; max-width: 100%; }
   background: var(--card-bg); color: var(--fg); box-shadow: 0 6px 24px rgb(0 0 0 / .12);
   font: 500 .875rem/1.4 var(--sans);
 }
+/* Closed details can still report layout boxes; keep the panel out of hit-testing and metrics. */
+.flock-options:not([open]) .flock-panel { display: none; }
 .flock-panel label { display: flex; align-items: baseline; justify-content: space-between; }
 .flock-panel select { width: 100%; margin: 5px 0 12px; padding: 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--fg); font: inherit; }
 .flock-panel small { color: var(--muted); font-size: .78rem; font-weight: 400; }
@@ -106,6 +108,32 @@ img { display: block; max-width: 100%; }
 .flock-off-hint button { color: var(--accent); background: none; border: 0; font: inherit; text-decoration: underline; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .flock-motion-hint { display: block; margin-bottom: 10px; } }
 @media print { #flock-sky, .flock-dock { display: none; } }
+
+/* Phone: keep the flock dock in document flow so it does not cover page content. */
+@media (max-width: 700px) {
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+  .flock-dock {
+    position: relative;
+    inset: auto;
+    order: 100;
+    align-self: flex-end;
+    border-bottom: 1px solid var(--border);
+    border-radius: 9px 9px 0 0;
+  }
+  .flock-state { font-size: .75rem; }
+  .flock-panel select,
+  .flock-panel .flock-reset,
+  .flock-off-hint button {
+    min-height: 40px;
+  }
+  .flock-panel input[type="range"] {
+    height: 40px;
+  }
+  .skip-link { min-height: 40px; padding-block: 10px; }
+}
 
 /* ——— Skip Link ——— */
 .skip-link {
@@ -175,3 +203,7 @@ html.line img, html.line video, html.line canvas { filter: grayscale(1) contrast
 /* Line mode is black and white for everything: CSS colours, SVG, gradients, iframes. The filter sits on the root on purpose: the spec exempts the root from filter's containing block, so the fixed nav still stays fixed; on body it would not. */
 html.line { filter: grayscale(1); }
 html { scroll-padding-top: calc(var(--home-nav-height) + 12px); }
+
+/* Three pictures on a project card, linking to its case study */
+.case-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 20px}
+.case-strip img{width:100%;aspect-ratio:1;height:auto;object-fit:cover;border-radius:5px}

@@ -182,6 +182,7 @@ export function projectScene(card, key) {
   if(original || key==='bmw') {
     const image=document.createElement('img');
     image.src=original?.getAttribute('src') || '/images/bmw-braking.jpg';
+    if (original?.classList.contains('full-cover')) image.classList.add('full-cover');
     image.alt=original?.alt || 'Driving simulator from the braking study';
     scene.append(image);
   }

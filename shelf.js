@@ -165,6 +165,7 @@
       if (original || card.querySelector('.cover-bmw')) {
         const image = document.createElement('img');
         image.src = original?.getAttribute('src') || '/images/bmw-braking.jpg';
+        if (original?.classList.contains('full-cover')) image.classList.add('full-cover');
         image.loading = 'lazy';
         image.alt = '';
         cover.append(image);

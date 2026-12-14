@@ -132,7 +132,7 @@ html.line .portfolio-identity::before {
 .appearance-panel :is([aria-checked="true"], [aria-pressed="true"]) i::before { transform: translateX(10px); }
 @media (max-width: 610px) {
   .portfolio-bar > .portfolio-identity span { display: none; }
-  .portfolio-bar > .portfolio-identity { min-height: 44px; min-width: 36px; }
+  .portfolio-bar > .portfolio-identity { min-height: 44px; min-width: 40px; }
   .portfolio-nav a { gap: 5px; padding-inline: 10px; min-height: 44px; }
   .nav:has(.nav-inner) { padding-inline: 10px; }
 }
@@ -140,5 +140,5 @@ html.line .portfolio-identity::before {
   .portfolio-nav { font-size: .76rem; }
   .portfolio-nav a { gap: 3px; padding-inline: 5px; }
   .portfolio-nav a::before { width: 11px; height: 11px; }
-  .appearance summary { width: 36px; }
+  .appearance summary { width: 40px; height: 40px; }
 }

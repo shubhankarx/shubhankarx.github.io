@@ -10,6 +10,10 @@ html.line .bird-options .bird-sample{filter:none}
   border:1px solid var(--border,var(--line));border-radius:5px;background:var(--bg,var(--paper));color:inherit;font:inherit}
 .bird-options .bird-options-grid select{min-height:36px;padding:3px 5px}
 .bird-options .bird-options-grid input{height:36px;padding:3px;cursor:pointer}
+@media (max-width: 700px) {
+  .bird-options .bird-options-grid select{min-height:40px}
+  .bird-options .bird-options-grid input{height:40px}
+}
 .bird-custom{grid-column:1/-1}
 @media(min-width:660px){
   #demo-birds .bird-options-grid{grid-template-columns:minmax(150px,250px) repeat(3,minmax(90px,145px));align-items:center}
