@@ -35,3 +35,4 @@
   .case .fixes th,.case .fixes td{padding:10px 5px;overflow-wrap:anywhere}
   .case .fixes th{letter-spacing:normal}
 }
+.case section p+p{margin-top:1em}
