@@ -13,7 +13,9 @@
   }
   function restore() {
     try {
-      line = localStorage.getItem('line') !== 'off';
+      const palette = localStorage.getItem('line');
+      root.toggleAttribute('data-default-palette', palette === null);
+      line = palette !== 'off';
       theme = localStorage.getItem('theme') || 'light';
     } catch {}
     apply();
@@ -24,6 +26,7 @@
     themeButton = document.querySelector('.theme-toggle');
     lineButton.addEventListener('click', () => {
       line = !line;
+      root.removeAttribute('data-default-palette');
       try { localStorage.setItem('line', line ? 'on' : 'off'); } catch {}
       apply();
     });
