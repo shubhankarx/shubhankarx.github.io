@@ -1,13 +1,11 @@
 // The color palette (color or Line) and brightness (light or dark) are independent.
 (() => {
   const root = document.documentElement;
-  const systemTheme = matchMedia('(prefers-color-scheme: dark)');
   let line = true;
-  let chosenTheme = null;
+  let theme = 'light';
   let lineButton, themeButton;
 
   function apply() {
-    const theme = chosenTheme || (systemTheme.matches ? 'dark' : 'light');
     root.dataset.theme = theme;
     root.classList.toggle('line', line);
     lineButton?.setAttribute('aria-checked', String(line));
@@ -16,7 +14,7 @@
   function restore() {
     try {
       line = localStorage.getItem('line') !== 'off';
-      chosenTheme = localStorage.getItem('theme');
+      theme = localStorage.getItem('theme') || 'light';
     } catch {}
     apply();
   }
@@ -30,13 +28,12 @@
       apply();
     });
     themeButton.addEventListener('click', () => {
-      chosenTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem('theme', chosenTheme); } catch {}
+      theme = theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('theme', theme); } catch {}
       apply();
     });
     apply();
   });
-  systemTheme.addEventListener('change', apply);
   window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
   window.addEventListener('storage', event => {
     if (event.key === null || event.key === 'theme' || event.key === 'line') restore();
@@ -95,10 +92,19 @@ document.addEventListener('DOMContentLoaded', () => {
   let flock;
   const birdOptions = mountBirdOptions(document.getElementById('background-birds'),
     appearance => flock?.setAppearance(appearance));
-  let variationTimer;
+  let variationTimer, welcomeTimer;
   let enabled = false;
   try {
-    enabled = localStorage.getItem(preference) === 'on';
+    const choice = localStorage.getItem(preference);
+    enabled = choice === 'on';
+    // Until someone uses the switch, the birds fly for the first 15 seconds of their visit.
+    if (!choice && !reducedMotion.matches) {
+      const arrived = Number(sessionStorage.getItem('flock-welcome')) || Date.now();
+      sessionStorage.setItem('flock-welcome', arrived);
+      const left = arrived + 15000 - Date.now();
+      enabled = left > 0;
+      if (enabled) welcomeTimer = setTimeout(endWelcome, left);
+    }
     const saved = JSON.parse(localStorage.getItem(optionsKey));
     if ([...mode.options].some(option => option.value === saved?.mode)) mode.value = saved.mode;
     for (const slider of sliders) {
@@ -144,7 +150,16 @@ document.addEventListener('DOMContentLoaded', () => {
     tab.querySelector('.flock-state').textContent = enabled ? 'On' : 'Off';
   }
 
+  async function endWelcome() {
+    await sky.animate({opacity: 0}, 1000).finished;
+    enabled = false;
+    update();
+  }
+
+  // Someone trying the bird settings keeps the birds.
+  options.addEventListener('toggle', () => clearTimeout(welcomeTimer));
   tab.addEventListener('click', () => {
+    clearTimeout(welcomeTimer);
     enabled = !enabled;
     update();
     try { localStorage.setItem(preference, enabled ? 'on' : 'off'); } catch {}
