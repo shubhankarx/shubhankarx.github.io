@@ -156,7 +156,7 @@ function chapterContent(id) {
     for(const a of links.children) {
       if(a.hash==='#tune-crafter') a.href=route('research/tune');
       if(a.hash==='#contact') a.href=route('contact');
-      if(a.hash==='#coursework') a.href='/#coursework';
+      if(a.hash==='#coursework') a.href='/?view=vertical#coursework';
     }
     intro.append(links);return intro;
   }
