@@ -175,33 +175,41 @@
         cover.classList.add('art-gpu');
         cover.append(label);
       }
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'shelf-card';
-      button.dataset.motion = card.querySelector('.source-note').dataset.project;
-      button.setAttribute('aria-haspopup', 'dialog');
-      const heading = document.createElement('strong');
-      heading.textContent = title;
-      const caption = document.createElement('small');
-      caption.textContent = date;
-      const description = document.createElement('span');
-      description.className = 'shelf-description';
-      description.textContent = card.querySelector('.project-desc')?.textContent.trim() || '';
-      button.append(cover, heading, caption, description);
-      button.addEventListener('click', () => {
-        const detail = card.cloneNode(true);
-        detail.removeAttribute('id');
-        detail.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-        detail.querySelectorAll('.source-note').forEach(enableProjectNote);
-        detail.classList.remove('reveal', 'visible');
-        dialog.setAttribute('aria-label', title);
-        body.replaceChildren(detail);
-        dialog.showModal();
-        close.focus();
-      });
-      rail.querySelector('.shelf-list').append(button);
+      const makeTile = () => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'shelf-card';
+        button.dataset.motion = card.querySelector('.source-note').dataset.project;
+        button.setAttribute('aria-haspopup', 'dialog');
+        const heading = document.createElement('strong');
+        heading.textContent = title;
+        const caption = document.createElement('small');
+        caption.textContent = date;
+        const description = document.createElement('span');
+        description.className = 'shelf-description';
+        description.textContent = card.querySelector('.project-desc')?.textContent.trim() || '';
+        button.append(cover.cloneNode(true), heading, caption, description);
+        button.addEventListener('click', () => {
+          const detail = card.cloneNode(true);
+          detail.removeAttribute('id');
+          detail.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+          detail.querySelectorAll('.source-note').forEach(enableProjectNote);
+          detail.classList.remove('reveal', 'visible');
+          dialog.setAttribute('aria-label', title);
+          body.replaceChildren(detail);
+          dialog.showModal();
+          close.focus();
+        });
+        return button;
+      };
+      rail.querySelector('.shelf-list').append(makeTile());
+      const topic = card.dataset.shelf && document.getElementById(`rail-${card.dataset.shelf}`);
+      topic?.closest('.project-rail').querySelector('.shelf-list').append(makeTile());
     }
     rail.hidden = !cards.length;
+    for (const section of document.querySelectorAll('.topic-catalog')) {
+      section.hidden = !section.querySelector('.shelf-card');
+    }
   }
   let activeTile, hoverTimer, clip;
   function stopPreview() {

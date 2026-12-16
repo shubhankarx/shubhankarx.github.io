@@ -1,6 +1,7 @@
 // Project scenes are short, original illustrations of the mechanism in each study.
 const captions = {
   tune: 'A gesture starts the waveform', cockpit: 'Anticipating the next update',
+  pulse: 'The same trades, before and after costs',
   gpu: 'Parallel tiles combine into one output', samsung: 'Finding the crop inside a screenshot',
   nomads: 'Two people find a shared workspace', bmw: 'A driver approaches the braking point',
   dream: 'A pursuer finds a route around obstacles', vr: 'Riding the elevator up the launch tower',
@@ -82,6 +83,16 @@ function draw(ctx, key, t) {
       box(x,y,42,38);
       for(let j=0;j<Math.floor(progress*[7,2,3,6][i]);j++) dot(x+9+(j%3)*10,y+8+Math.floor(j/3)*10,2.5,i===0||i===3?ink:soft);
     }
+  } else if (key === 'pulse') {
+    // Illustration, not data: each trade widens the gap between gross and net.
+    const gross=range(13,i=>[22+i*23,44-i*1.7-5*Math.sin(i*1.3)]);
+    const net=gross.map(([x,y],i)=>[x,y+i*3.4]);
+    path([[22,44],[298,44]],'#526673');
+    for(let i=1;i<13;i++) if(i<=progress*12) path([gross[i],net[i]],'#526673');
+    path(gross,white,progress);path(net,ink,progress);
+    ctx.font='12px system-ui';
+    ctx.fillStyle=white;ctx.fillText('before costs',226,13);
+    ctx.fillStyle=ink;ctx.fillText('after costs',232,86);
   } else if (key === 'tune') {
     // Wind the finger back, touch the pad, then let the sound travel across it.
     const touch = Math.min(1,Math.max(0,(t-.16)/.20));
