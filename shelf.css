@@ -104,6 +104,12 @@ html[data-portfolio-view="classic"] #whats-new{display:none}
 .art-ml{background:linear-gradient(22deg,#3e3159,#705a92)}
 .art-transformer{background:repeating-linear-gradient(90deg,transparent 0 24px,#ffffff0c 24px 25px),linear-gradient(30deg,#2d3358,#525f96)}
 .art-rnn{background:linear-gradient(155deg,#224449,#367a75)}
+.art-mining{background:linear-gradient(145deg,#18364b,#386f7b 58%,#d49b4b)}
+.art-bmw{background:linear-gradient(145deg,#1b2831,#586d76 58%,#d4a34b)}
+.art-dream{background:linear-gradient(145deg,#111,#39404a 58%,#a6a6a6)}
+.art-steg{background:linear-gradient(145deg,#18242b,#52646d 58%,#d6c38a)}
+.art-ocr{background:linear-gradient(145deg,#26353a,#71887e 58%,#e5e0b8)}
+.art-password{background:linear-gradient(145deg,#1c3035,#547276 58%,#d7c27d)}
 .project-dialog{width:min(840px,calc(100vw - 32px));max-height:88vh;margin:auto;padding:15px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--fg)}
 .project-dialog::backdrop{background:#08090ccd}.project-dialog .project-card{opacity:1;transform:none;margin:0}
 .dialog-close{display:block;margin:0 0 12px auto;padding:9px 15px;border-radius:5px;border:1px solid var(--border);background:var(--card-bg);color:inherit;font:inherit;cursor:pointer}

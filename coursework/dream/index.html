@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>Dream Escape: an A* chase · Shubhankar Singh</title>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Outfit:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+      <script src="/portfolio-frame.js"></script><script src="/flock.js?v=appearance" defer></script>
+      <link rel="stylesheet" href="/portfolio-frame.css"><link rel="stylesheet" href="/shelf.css?v=course-covers">
+      <link rel="stylesheet" href="/portfolio-nav.css"><link rel="stylesheet" href="/flock.css"><script src="/shelf.js?v=course-covers" defer></script></head>
+      <body class="course-route"><a href="#content" class="skip-link">Skip to content</a>
+<canvas id="flock-sky" aria-hidden="true" hidden></canvas>
+<div class="flock-dock" id="flock-dock" hidden>
+  <a class="chat-open" href="/?chat" data-chat aria-label="Ask me about the work">
+    <svg class="chat-face" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="84" height="84" rx="26"/><g fill="currentColor" stroke="none"><ellipse cx="37" cy="45" rx="5.5" ry="8"/><ellipse cx="63" cy="45" rx="5.5" ry="8"/></g><path class="chat-mouth" d="M38 66 Q50 75 62 66"/></svg>
+    <span>Ask me</span>
+  </a>
+  <button class="flock-tab" id="flock-tab" type="button" aria-pressed="false" aria-controls="flock-sky">
+    Flock background <span class="flock-state" aria-hidden="true">Off</span>
+  </button>
+  <details class="flock-options" id="flock-options">
+    <summary aria-label="Flock options">Options</summary>
+    <div class="flock-panel">
+      <p class="flock-off-hint" id="flock-off-hint">Background is off. <button type="button" id="flock-enable">Turn it on</button></p>
+      <fieldset class="bird-options" id="background-birds" hidden></fieldset>
+      <label for="flock-mode">Flight mode</label>
+      <select id="flock-mode">
+        <option value="manual">Use my settings</option>
+        <option value="auto">Vary the rules automatically</option>
+        <option value="still">Pause flight</option>
+      </select>
+      <small class="flock-motion-hint">Your device’s reduced-motion setting keeps the birds still.</small>
+      <div class="flock-rule">
+        <label for="flock-alignment">Alignment <span aria-hidden="true">0.18</span></label>
+        <small id="flock-alignment-help">Match the direction of nearby birds.</small>
+        <input id="flock-alignment" name="alignment" type="range" min="0" max="0.60" step="0.01" value="0.18" aria-describedby="flock-alignment-help">
+      </div>
+      <div class="flock-rule">
+        <label for="flock-separation">Separation <span aria-hidden="true">2.5</span></label>
+        <small id="flock-separation-help">Give neighbors more room.</small>
+        <input id="flock-separation" name="separation" type="range" min="0" max="10" step="0.1" value="2.5" aria-describedby="flock-separation-help">
+      </div>
+      <div class="flock-rule">
+        <label for="flock-cohesion">Cohesion <span aria-hidden="true">0.012</span></label>
+        <small id="flock-cohesion-help">Steer back toward the group.</small>
+        <input id="flock-cohesion" name="cohesion" type="range" min="0" max="0.060" step="0.001" value="0.012" aria-describedby="flock-cohesion-help">
+      </div>
+      <button class="flock-reset" id="flock-reset" type="button">Restore defaults</button>
+    </div>
+  </details>
+</div>
+
+<!-- ——— Nav ——— -->
+<header class="nav">
+  <div class="nav-inner portfolio-bar">
+    <a href="/" class="nav-logo portfolio-identity" aria-label="Shubhankar, home"><span>Shubhankar</span></a>
+    <nav class="portfolio-nav" aria-label="Portfolio views"><a data-view="classic" href="/">Square</a><a data-view="lab" href="/lab.html">Labs</a><a data-view="browser" href="/?view=vertical#whats-new" aria-current="page">Vertical</a><a data-view="private" href="/private.html">Private</a></nav>
+    <details class="appearance">
+      <summary aria-label="Appearance" title="Appearance"></summary>
+      <div class="appearance-panel">
+        <button class="line-switch" type="button" role="switch" aria-checked="true"><span>Line mode</span><i aria-hidden="true"></i></button>
+        <button class="theme-toggle" type="button" aria-pressed="false"><span>Dark mode</span><i aria-hidden="true"></i></button>
+      </div>
+    </details>
+  </div>
+</header>
+
+      <main id="content" class="course-body" tabindex="-1"><article class="case-page"><header class="case-hero">
+        <div><a class="back-link" href="/?view=vertical#coursework">← All coursework</a>
+        <p class="overline">AI for computer games · Game re-creation</p>
+        <h1>Dream Escape: an A* chase</h1><p class="case-intro">I built a horror game in Unity where an enemy uses A* pathfinding to pursue the player.</p></div>
+        <div class="case-cover"><div class="poster-face art-dream" data-lab-cover="/images/lab-cover-dream.jpg" aria-hidden="true"><span>A* chase</span></div><div class="cover-choice" role="group" aria-label="Course covers" hidden>
+    <span aria-hidden="true">Course covers</span>
+    <button type="button" data-covers="original" aria-pressed="true">Original</button>
+    <button type="button" data-covers="lab" aria-pressed="false">Lab</button></div></div></header><div class="case-body">
+        <div class="evidence"><section><h2>What the game used</h2><dl><dt>Pursuit</dt><dd>An enemy that starts chasing when the player comes close.</dd><dt>Route</dt><dd>A* pathfinding around obstacles.</dd><dt>Warning</dt><dd>Sound cues and changing light.</dd><dt>Tuning</dt><dd>Playtested encounters to set the difficulty.</dd></dl></section></div>
+        <aside><h2>Project notes</h2><p>I built Dream Escape in Unity3D and C# at the University of Florida. The Lab panel re-creates the chase for the browser. It is not the original game.</p>
+        <div class="sources"><a class="source" href="https://www.youtube.com/watch?v=D7to_VWh4jQ">Watch the demo →</a></div>
+        <div class="source-note" data-project="dream">
+        <div class="note-actions" hidden>
+        <button type="button" class="how-trigger">How does it work?<span aria-hidden="true">›</span></button>
+        <button type="button" class="refs-trigger" aria-label="References, 1 research paper">
+        <span class="ref-star" aria-hidden="true">✦</span>References
+        <span class="ref-count" aria-hidden="true">1</span></button></div>
+        <div class="note-panel how-panel"><p>A* balances distance already covered with an estimate of what remains. In Dream Escape the goal is the player, and the pursuer needs a route around obstacles.</p>
+        <h3>On how A* chooses a route</h3>
+        <figure><blockquote cite="https://ai.stanford.edu/~nilsson/QAI/qai.pdf#page=220">“the sum of the distance traveled so far from the initial position plus my heuristic estimate of how far the robot had to go.”</blockquote>
+        <figcaption>Nils J. Nilsson · <a href="https://ai.stanford.edu/~nilsson/QAI/qai.pdf#page=220">The Quest for Artificial Intelligence, account of A*</a></figcaption></figure></div>
+        <div class="note-panel research-refs"><h3>References</h3><ul><li><a href="https://ai.stanford.edu/~nilsson/OnlinePubs-Nils/PublishedPapers/astar.pdf">A Formal Basis for the Heuristic Determination of Minimum Cost Paths</a><span>Peter E. Hart, Nils J. Nilsson and Bertram Raphael. <cite>IEEE Transactions on Systems Science and Cybernetics</cite>, 1968.</span></li></ul></div></div></aside></div></article></main></body></html>

@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>Detecting LSB matching steganography · Shubhankar Singh</title>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Outfit:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+      <script src="/portfolio-frame.js"></script><script src="/flock.js?v=appearance" defer></script>
+      <link rel="stylesheet" href="/portfolio-frame.css"><link rel="stylesheet" href="/shelf.css?v=course-covers">
+      <link rel="stylesheet" href="/portfolio-nav.css"><link rel="stylesheet" href="/flock.css"><script src="/shelf.js?v=course-covers" defer></script></head>
+      <body class="course-route"><a href="#content" class="skip-link">Skip to content</a>
+<canvas id="flock-sky" aria-hidden="true" hidden></canvas>
+<div class="flock-dock" id="flock-dock" hidden>
+  <a class="chat-open" href="/?chat" data-chat aria-label="Ask me about the work">
+    <svg class="chat-face" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="84" height="84" rx="26"/><g fill="currentColor" stroke="none"><ellipse cx="37" cy="45" rx="5.5" ry="8"/><ellipse cx="63" cy="45" rx="5.5" ry="8"/></g><path class="chat-mouth" d="M38 66 Q50 75 62 66"/></svg>
+    <span>Ask me</span>
+  </a>
+  <button class="flock-tab" id="flock-tab" type="button" aria-pressed="false" aria-controls="flock-sky">
+    Flock background <span class="flock-state" aria-hidden="true">Off</span>
+  </button>
+  <details class="flock-options" id="flock-options">
+    <summary aria-label="Flock options">Options</summary>
+    <div class="flock-panel">
+      <p class="flock-off-hint" id="flock-off-hint">Background is off. <button type="button" id="flock-enable">Turn it on</button></p>
+      <fieldset class="bird-options" id="background-birds" hidden></fieldset>
+      <label for="flock-mode">Flight mode</label>
+      <select id="flock-mode">
+        <option value="manual">Use my settings</option>
+        <option value="auto">Vary the rules automatically</option>
+        <option value="still">Pause flight</option>
+      </select>
+      <small class="flock-motion-hint">Your device’s reduced-motion setting keeps the birds still.</small>
+      <div class="flock-rule">
+        <label for="flock-alignment">Alignment <span aria-hidden="true">0.18</span></label>
+        <small id="flock-alignment-help">Match the direction of nearby birds.</small>
+        <input id="flock-alignment" name="alignment" type="range" min="0" max="0.60" step="0.01" value="0.18" aria-describedby="flock-alignment-help">
+      </div>
+      <div class="flock-rule">
+        <label for="flock-separation">Separation <span aria-hidden="true">2.5</span></label>
+        <small id="flock-separation-help">Give neighbors more room.</small>
+        <input id="flock-separation" name="separation" type="range" min="0" max="10" step="0.1" value="2.5" aria-describedby="flock-separation-help">
+      </div>
+      <div class="flock-rule">
+        <label for="flock-cohesion">Cohesion <span aria-hidden="true">0.012</span></label>
+        <small id="flock-cohesion-help">Steer back toward the group.</small>
+        <input id="flock-cohesion" name="cohesion" type="range" min="0" max="0.060" step="0.001" value="0.012" aria-describedby="flock-cohesion-help">
+      </div>
+      <button class="flock-reset" id="flock-reset" type="button">Restore defaults</button>
+    </div>
+  </details>
+</div>
+
+<!-- ——— Nav ——— -->
+<header class="nav">
+  <div class="nav-inner portfolio-bar">
+    <a href="/" class="nav-logo portfolio-identity" aria-label="Shubhankar, home"><span>Shubhankar</span></a>
+    <nav class="portfolio-nav" aria-label="Portfolio views"><a data-view="classic" href="/">Square</a><a data-view="lab" href="/lab.html">Labs</a><a data-view="browser" href="/?view=vertical#whats-new" aria-current="page">Vertical</a><a data-view="private" href="/private.html">Private</a></nav>
+    <details class="appearance">
+      <summary aria-label="Appearance" title="Appearance"></summary>
+      <div class="appearance-panel">
+        <button class="line-switch" type="button" role="switch" aria-checked="true"><span>Line mode</span><i aria-hidden="true"></i></button>
+        <button class="theme-toggle" type="button" aria-pressed="false"><span>Dark mode</span><i aria-hidden="true"></i></button>
+      </div>
+    </details>
+  </div>
+</header>
+
+      <main id="content" class="course-body" tabindex="-1"><article class="case-page"><header class="case-hero">
+        <div><a class="back-link" href="/?view=vertical#coursework">← All coursework</a>
+        <p class="overline">Steganalysis · Image analysis</p>
+        <h1>Detecting LSB matching steganography</h1><p class="case-intro">With Mohd Zaid Aslam, I tested a rule based on changes to uniform local grey-level patterns.</p></div>
+        <div class="case-cover"><div class="poster-face art-steg" data-lab-cover="/images/lab-cover-steg.jpg" aria-hidden="true"><span>kc &gt; ks · 86%</span></div><div class="cover-choice" role="group" aria-label="Course covers" hidden>
+    <span aria-hidden="true">Course covers</span>
+    <button type="button" data-covers="original" aria-pressed="true">Original</button>
+    <button type="button" data-covers="lab" aria-pressed="false">Lab</button></div></div></header><div class="case-body">
+        <div class="evidence"><section><h2>What the report measured</h2><dl><dt>Images</dt><dd>The report used 100 UCID images at 512×384 resolution (p. 2).</dd><dt>Neighbourhoods</dt><dd>I combined the least two bit-planes and counted uniform 3×3 neighbourhoods as T1 (p. 2).</dd><dt>Payloads</dt><dd>The stego sets used payloads of 25%, 50%, 75%, and 100%; the probe sequence had length 0.3 (p. 3).</dd><dt>Classification</dt><dd>For 100 cover and 100 stego images, the report gives 86%, accuracy 0.78, and threshold 0.0011 (p. 4).</dd></dl></section></div>
+        <aside><h2>Project notes</h2><p>I wrote MATLAB code for the alteration-rate calculation, LSB matching, and threshold-based ROC evaluation in a Media Security course at IIIT-Delhi. The method follows Huang, Li and Huang (ICIP 2007), the report’s first reference.</p>
+        <div class="sources"><a class="source" href="/papers/steg-lsb-matching.pdf">Report (PDF) →</a></div>
+        <div class="source-note" data-project="steg">
+        <div class="note-actions" hidden>
+        <button type="button" class="how-trigger">How does it work?<span aria-hidden="true">›</span></button>
+        <button type="button" class="refs-trigger" aria-label="References, 2 research papers">
+        <span class="ref-star" aria-hidden="true">✦</span>References
+        <span class="ref-count" aria-hidden="true">2</span></button></div>
+        <div class="note-panel how-panel"><p>LSB matching leaves no pairs of values to count, so the detector watches how a second, random embedding changes the image. My project tested the version that counts uniform neighbourhoods in the two lowest bit-planes.</p>
+        <h3>On LSB matching</h3>
+        <figure><blockquote cite="https://arxiv.org/pdf/1703.00817">“LSB matching, also known as ±1 embedding, is a variation of LSB replacement where the pixel value is increased or decreased randomly to match the bit of the message to be hidden”</blockquote>
+        <figcaption>Daniel Lerch-Hostalot and David Megías · <a href="https://arxiv.org/pdf/1703.00817">Preprint on arXiv, introduction</a></figcaption></figure></div>
+        <div class="note-panel research-refs"><h3>References</h3><ul><li><a href="https://doi.org/10.1109/ICIP.2007.4378976">Attack LSB Matching Steganography by Counting Alteration Rate of the Number of Neighbourhood Gray Levels</a><span>Fangjun Huang, Bin Li and Jiwu Huang. <cite>IEEE International Conference on Image Processing</cite>, 2007.</span></li><li><a href="https://doi.org/10.1016/j.cose.2012.11.005">LSB Matching Steganalysis Based on Patterns of Pixel Differences and Random Embedding</a><span>Daniel Lerch-Hostalot and David Megías. <cite>Computers &amp; Security</cite>, 2013.</span></li></ul></div></div></aside></div></article></main></body></html>
