@@ -204,7 +204,9 @@
       };
       rail.querySelector('.shelf-list').append(makeTile());
       const topic = card.dataset.shelf && document.getElementById(`rail-${card.dataset.shelf}`);
-      topic?.closest('.project-rail').querySelector('.shelf-list').append(makeTile());
+      // Numbered rails already hold coursework, so a project goes in front to stay visible.
+      const list = topic?.closest('.project-rail').querySelector('.shelf-list');
+      list?.[/^\d+$/.test(card.dataset.shelf) ? 'prepend' : 'append'](makeTile());
     }
     rail.hidden = !cards.length;
     for (const section of document.querySelectorAll('.topic-catalog')) {

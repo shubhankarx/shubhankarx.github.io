@@ -218,3 +218,4 @@ html.line .course-body .source-note{--star:var(--fg)}
 @media(pointer:coarse){.rail-tools button{min-height:44px;width:44px}}
 @media(prefers-reduced-motion:reduce){.poster-face{transition:none}}
 .topic-catalog .shelf-card .poster-face>.motion-clip{background:#171b1e;color:#fff}
+.course-catalog .shelf-card[data-motion="cockpit"] .poster-face>.motion-clip{background:#171b1e;color:#fff}
