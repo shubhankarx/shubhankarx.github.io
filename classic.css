@@ -30,6 +30,11 @@
 .deck-links,.deck-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:.42rem 1rem}
 .deck-links{margin:.7rem 0 0}
 .deck-intro .deck-links{max-width:670px;margin-top:1.3rem}
+.deck-intro .hero-photos{max-width:400px;margin-bottom:14px}
+.deck-tight .hero-photos figcaption{display:none}
+.deck-tight .deck-intro .hero-photos{margin-bottom:0}.deck-tight .deck-intro .deck-byline{margin-bottom:.35rem}
+/* Short, wide screens: photos sit beside the text so the full introduction still fits. */
+@media (min-width:1000px) and (max-height:899px){.deck-intro .hero-photos{float:right;clear:right;width:300px;margin:0 0 0 28px}}
 .deck-links a,.deck-reading a,.deck-entry a{text-decoration:underline;text-underline-offset:.2em;font-weight:550}
 .deck-links a{font-size:.88rem;padding-block:3px}
 .deck-entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2.2vh,24px) clamp(20px,3vw,50px)}
