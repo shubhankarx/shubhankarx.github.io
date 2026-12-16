@@ -77,6 +77,9 @@ html.line .portfolio-identity::before {
 .portfolio-nav [data-view="lab"]::before {
   clip-path: polygon(27% 0, 73% 0, 73% 12%, 65% 12%, 65% 42%, 96% 87%, 91% 100%, 9% 100%, 4% 87%, 35% 42%, 35% 12%, 27% 12%);
 }
+.portfolio-nav [data-view="private"]::before {
+  clip-path: polygon(22% 45%, 22% 22%, 36% 4%, 64% 4%, 78% 22%, 78% 45%, 92% 45%, 92% 100%, 8% 100%, 8% 45%, 36% 45%, 64% 45%, 64% 27%, 57% 18%, 43% 18%, 36% 27%, 36% 45%);
+}
 .portfolio-bar :focus-visible { outline: 2px solid var(--bar-ink); outline-offset: 2px; }
 .appearance { position: relative; }
 .appearance summary {
@@ -130,15 +133,21 @@ html.line .portfolio-identity::before {
   background: currentColor; border-radius: 50%;
 }
 .appearance-panel :is([aria-checked="true"], [aria-pressed="true"]) i::before { transform: translateX(10px); }
-@media (max-width: 610px) {
+/* Four views leave no room for the name in narrow bars; the picture stays. */
+.portfolio-bar:has(> .theme-toggle) > .portfolio-identity span { display: none; }
+@media (max-width: 780px) {
   .portfolio-bar > .portfolio-identity span { display: none; }
+}
+@media (max-width: 610px) {
   .portfolio-bar > .portfolio-identity { min-height: 44px; min-width: 40px; }
-  .portfolio-nav a { gap: 5px; padding-inline: 10px; min-height: 44px; }
+  .portfolio-nav a { gap: 5px; padding-inline: 8px; min-height: 44px; }
+  .portfolio-nav a::before { display: none; }
   .nav:has(.nav-inner) { padding-inline: 10px; }
 }
 @media (max-width: 380px) {
   .portfolio-nav { font-size: .76rem; }
-  .portfolio-nav a { gap: 3px; padding-inline: 5px; }
-  .portfolio-nav a::before { width: 11px; height: 11px; }
+  .portfolio-bar:has(> .theme-toggle) > .portfolio-identity { display: none; }
+  .portfolio-nav a { gap: 3px; padding-inline: 4px; }
+  .portfolio-bar { gap: 4px; }
   .appearance summary { width: 40px; height: 40px; }
 }
