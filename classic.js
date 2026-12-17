@@ -175,7 +175,7 @@ function chapterContent(id) {
       return el;
     }));return group;
   }
-  if(id==='publications') return summaryList(all('.pub-item'),item=>entry(text('.pub-year',item),text('h3',item),text('.pub-venue',item),linksFrom('a',item)));
+  if(id==='publications') return summaryList(all('.pub-item'),item=>entry(text('.pub-year',item),text('h3',item),[text('.pub-venue',item),text('.pub-brief',item)].filter(Boolean).join('. '),linksFrom('a',item)));
   if(id==='education'||id==='cv') return summaryList(all('#'+id+' .timeline-item'),item=>{
     const el=entry(text('.timeline-date',item),text('.timeline-role',item),[text('.timeline-org',item),text('.project-desc',item)].filter(Boolean).join('. '));
     for(const media of all('.project-gallery',item)) el.append(media.cloneNode(true));
