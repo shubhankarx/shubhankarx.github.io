@@ -204,7 +204,8 @@ function layout() {
   flow.classList.remove('deck-tight','deck-paged');
   flow.style.transform='';
   if(flow.querySelector('.project-videos,.project-gallery')) {page=0;pages=1;updateControls();return;}
-  if(flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-tight');
+  // Publications keep their briefs and page instead of shrinking to titles.
+  if(current!=='publications' && flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-tight');
   if(flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-paged');
   const step=frame.clientWidth+24;
   pages=Math.max(1,Math.ceil((flow.scrollWidth+24-1)/step));

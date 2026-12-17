@@ -1,49 +1,48 @@
-// Publications open here, on the same page, as page images.
+// One page per paper: the brief first, then the paper as page images.
 (() => {
-  let box, opener;
-  const close = () => { if (!box) return; box.remove(); box = null; document.documentElement.classList.remove('reading'); opener?.focus(); };
-  const leave = () => history.state?.reader ? history.back() : close();
-  // GoatCounter ignores localhost, so a local preview is never counted.
-  const logOpen = id => window.goatcounter?.count?.({ path: 'paper-open-' + id, title: 'Opened paper: ' + id, event: true });
+  const PAPERS = {
+    search: ['Which References Survive a New Search? Reading Lists from Titles and Abstracts', 'Unpublished working paper · 2026',
+      'Replays literature searches for 1,919 CHI papers, once from the title and once from the abstract, and measures which references stay on the list and which disappear.'],
+    sources: ['Asking for What Is Already There — A Paired Test of Source Use in a Writing Assistant', 'Unpublished working paper · 2026',
+      'Tests when a writing assistant should ask for missing evidence, by giving a small local model each request twice: with the second source present and with it removed.'],
+    owes: ['Who Owes the Next Move? Recovering Pending Decisions Across Coding Agents', 'Unpublished working paper · 2026',
+      'How can a developer running several coding agents tell which one is waiting for an answer?'],
+    tune: ['Tune Crafter: Gesture-Based Control for AI Music Generation', "Master's Thesis — Inria, Ex-Situ Lab, Université Paris-Saclay · 2024",
+      'Interviews with seven experienced musicians about their digital music tools, leading to five design implications and a prototype controlled by gestures.'],
+    fusion: ['Collaborative Fusion Design: AI-Assisted Shared Sketching', 'Course report with Karina — Université Paris-Saclay · 2023',
+      'A prototype shared sketching application in which AI helps people draw faster.'],
+    braking: ['Evaluating Driver Satisfaction with Autonomous Braking Behavior in Simulated Driving Conditions', 'University of Florida · 2016',
+      'A simulator study in Unity comparing where a person and an automated system start braking when stopping from 65 mph.'],
+  };
+  const id = new URLSearchParams(location.search).get('id');
+  if (!Object.hasOwn(PAPERS, id)) return location.replace('/?view=classic#publications');
+  const [title, venue, brief] = PAPERS[id];
+  const el = name => document.getElementById(name);
+  document.title = title;
+  el('title').textContent = title;
+  el('venue').textContent = venue;
+  el('brief').textContent = brief;
+  // Going back keeps the visitor's place in whichever view they came from.
+  if (document.referrer.startsWith(location.origin + '/')) el('back').onclick = e => { e.preventDefault(); history.back(); };
 
-  async function open(id, title) {
-    const pages = (await (await fetch('/reader-pages/index.json')).json())[id];
-    if (!pages || box) return;
-    box = document.createElement('div');
-    box.className = 'reader'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', title);
-    box.innerHTML = '<header><strong></strong><span></span><button type="button">Close</button></header><div class="reader-pages" tabindex="0"></div>';
-    box.querySelector('strong').textContent = title;
-    box.querySelector('span').textContent = pages + ' pages';
-    const list = box.querySelector('.reader-pages');
-    for (let n = 1; n <= pages; n++) {
+  const pages = el('pages');
+  fetch('/reader-pages/index.json').then(r => r.json()).then(counts => {
+    const total = counts[id];
+    if (!total) { pages.textContent = 'The full text is not posted yet.'; return; }
+    for (let n = 1; n <= total; n++) {
       const img = new Image();
       img.loading = 'lazy'; img.draggable = false; img.width = 992; img.height = 1403;
-      img.alt = `${title}, page ${n} of ${pages}`; img.src = `/reader-pages/${id}/${n}.jpg`;
-      list.append(img);
+      img.alt = `${title}, page ${n} of ${total}`; img.src = `/reader-pages/${id}/${n}.jpg`;
+      pages.append(img);
     }
-    box.querySelector('button').onclick = leave;
-    box.addEventListener('contextmenu', e => e.preventDefault());
-    box.addEventListener('dragstart', e => e.preventDefault());
-    document.body.append(box);
-    document.documentElement.classList.add('reading');
-    history.pushState({ reader: id }, '');
-    list.focus();
-    logOpen(id);
-  }
-
-  // Delegated, so links copied into other site views work too.
-  document.addEventListener('click', e => {
-    const link = e.target.closest('a[href^="#read-"]');
-    if (!link) return;
-    e.preventDefault(); e.stopPropagation(); opener = link;
-    const id = link.getAttribute('href').slice(6);
-    // Copied links lose data-title, so read it from the original.
-    open(id, document.querySelector(`a[href="#read-${id}"][data-title]`)?.dataset.title || 'Paper');
-  }, true);
-  addEventListener('popstate', close);
-  addEventListener('keydown', e => {
-    if (!box) return;
-    if (e.key === 'Escape') leave();
-    if ((e.ctrlKey || e.metaKey) && ['s', 'p', 'c', 'a'].includes(e.key.toLowerCase())) e.preventDefault();
   });
+  for (const type of ['contextmenu', 'dragstart']) pages.addEventListener(type, e => e.preventDefault());
+  addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && ['s', 'p', 'c', 'a'].includes(e.key.toLowerCase()) && !getSelection().toString()) e.preventDefault(); });
+
+  // GoatCounter loads late and ignores localhost, so wait for it briefly.
+  const logOpen = (tries = 20) => {
+    if (window.goatcounter?.count) window.goatcounter.count({ path: 'paper-open-' + id, title: 'Opened paper: ' + id, event: true });
+    else if (tries) setTimeout(() => logOpen(tries - 1), 500);
+  };
+  logOpen();
 })();
