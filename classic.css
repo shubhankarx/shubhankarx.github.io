@@ -1,6 +1,6 @@
 /* Classic is a sequence of viewport-sized pages. The original page also supplies its content. */
 .classic-active,.classic-active body{height:100%;overflow:clip;overscroll-behavior:none;scroll-behavior:auto}
-.classic-active body> :not(.classic-deck):not(.skip-link):not(.chat-window):not(.reader){display:none!important}
+.classic-active body> :not(.classic-deck):not(.skip-link):not(.chat-window):not(.reader):not(.galaxy){display:none!important}
 .classic-deck{position:fixed;inset:0;height:100vh;height:100dvh;box-sizing:border-box;background:var(--bg);color:var(--fg);
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;font:400 1rem/1.48 var(--sans);isolation:isolate}
 .classic-deck *{box-sizing:border-box}
