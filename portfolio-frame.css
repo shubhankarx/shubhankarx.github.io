@@ -80,7 +80,21 @@ img { display: block; max-width: 100%; }
 .flock-tab:hover, .flock-options summary:hover { color: var(--accent); }
 .chat-open { display: inline-flex; gap: 8px; align-items: center; padding: 0 13px env(safe-area-inset-bottom); border-right: 1px solid var(--border); font: 500 .82rem var(--sans); }
 .chat-face { width: 28px; height: 28px; flex: none; }
-.chat-open:is(:hover, :focus-visible) .chat-mouth { transform: scaleX(1.3); transform-origin: center; }
+/* The open chat lies above the page, out of Line mode's reach, so its faces keep their colours. */
+html.line .chat-window img { filter: none; }
+html[data-theme="dark"] :is(.chat-face, .chat-faces img, .chat-window__face svg) { filter: drop-shadow(0 0 1px #fff); }
+.chat-window__head { flex-wrap: wrap; }
+.chat-window__face { position: relative; width: 72px; height: 64px; padding: 0 12px 0 0; border: 0; background: none; color: inherit; cursor: pointer; perspective: 300px; }
+.chat-window__face::after { content: ''; position: absolute; right: 2px; top: 27px; width: 6px; height: 6px; border: solid; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.chat-window__face > * { display: block; width: 60px; height: 60px; overflow: visible; transform: rotateY(var(--turn, 0deg)) rotateX(var(--nod, 0deg)); transition: transform .15s ease-out; }
+.chat-window__face .face-eyes { animation: blink 5s infinite; }
+@keyframes blink { 0%, 96%, 100% { transform: none; } 98% { transform: scaleY(.08); } }
+.chat-faces:not([hidden]) { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 5px; }
+.chat-faces button { width: 44px; height: 44px; padding: 4px; border: 2px solid transparent; border-radius: 11px; background: none; cursor: pointer; }
+.chat-faces button:hover { background: var(--accent-soft); }
+.chat-faces button[aria-pressed="true"] { border-color: var(--fg); }
+.chat-faces img { width: 100%; height: 100%; }
+@media (prefers-reduced-motion: reduce) { .chat-window__face > *, .chat-window__face .face-eyes { animation: none; transform: none; transition: none; } }
 .flock-state { min-width: 2.3em; color: var(--muted); text-align: center; font: .72rem var(--mono); }
 .flock-tab[aria-pressed="true"] .flock-state { color: var(--accent); }
 .flock-options summary { border-left: 1px solid var(--border); list-style: none; }

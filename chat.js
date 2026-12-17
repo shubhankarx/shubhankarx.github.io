@@ -9,7 +9,10 @@
     cv: 'experience job worked career', publications: 'publication paper thesis', skills: 'skill',
     research: 'project', code: 'code github repo repository'
   };
-  let index, dialog, input, thread, starters, opener;
+  // Comic faces are drawn for this site; the glossy ones are Microsoft's, see faces/license.txt.
+  const faces = ['Robot', 'Fox', 'Panda', 'Cat', 'Monkey', 'Alien', 'Rabbit', 'Tiger', 'Pip', 'Dot', 'Biscuit', 'Inky', 'Simple'];
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let index, dialog, input, thread, starters, opener, face, faceButton, picker;
 
   // "Where did you study" asks about education; "user study" does not.
   const words = value => (value.toLowerCase().replace(/\b(did|you|he|she|they|shubhankar) study\b/g, 'studied').match(/[a-z0-9]+/g) || [])
@@ -76,7 +79,32 @@
     const cut = value.slice(0, 320), end = cut.search(/[.?!](?=\s[^.?!]*$)/);
     return end > 0 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(' ')) + '…';
   }
+  const picture = name => `/faces/${name.toLowerCase()}.svg`;
+  function move(selector, frames, duration, iterations) {
+    if (!still.matches) faceButton?.querySelector(selector)?.animate(frames, {duration, iterations});
+  }
+  function pick(opened) {
+    picker.hidden = !opened;
+    faceButton.setAttribute('aria-expanded', opened);
+    faceButton.focus();
+  }
+  function wear(name) {
+    face = name;
+    const shown = document.querySelector('.chat-open .chat-face');
+    shown.src = picture(name);
+    faceButton.replaceChildren(shown.cloneNode());
+    for (const button of picker.children) button.setAttribute('aria-pressed', button.title === name);
+  }
+  // Drawn into the page instead of shown as an image, so the eyes and mouth can move.
+  async function wake() {
+    const name = face;
+    try {
+      const reply = await fetch(picture(name)), drawing = await reply.text();
+      if (reply.ok && name === face) faceButton.innerHTML = drawing;
+    } catch {}
+  }
   function message(value, mine) {
+    if (!mine) move('.face-mouth', [{transform: 'none'}, {transform: 'scaleY(1.35)'}, {transform: 'none'}], 220, 5);
     const el = node('div', 'chat-message' + (mine ? ' chat-message--user' : ''), value);
     thread.append(el);
     return el;
@@ -118,23 +146,58 @@
 
   function open(source) {
     opener = source;
-    if (!dialog.open) dialog.show();
+    if (!dialog.matches(':popover-open')) dialog.showPopover();
     input.focus();
+    wake();
   }
   function close() {
-    dialog.close();
+    dialog.hidePopover();
     // Turning a page replaces the opener, so fall back to the new page's heading.
     (opener.isConnected ? opener : document.querySelector('.deck-heading h1')).focus({preventScroll: true});
   }
 
   function setup() {
     dialog = node('dialog', 'chat-window');
+    dialog.popover = 'manual';
     dialog.setAttribute('aria-label', 'Chat about this portfolio');
     const head = node('div', 'chat-window__head'), shut = node('button', 'chat-window__close', '×');
     shut.type = 'button';
     shut.setAttribute('aria-label', 'Close chat');
     shut.onclick = close;
-    head.append(document.querySelector('.chat-face').cloneNode(true), 'Ask about the work', shut);
+    faceButton = node('button', 'chat-window__face');
+    faceButton.type = 'button';
+    faceButton.setAttribute('aria-label', 'Choose a face');
+    faceButton.setAttribute('aria-expanded', false);
+    faceButton.onclick = () => pick(picker.hidden);
+    picker = node('div', 'chat-faces');
+    picker.hidden = true;
+    for (const name of faces) {
+      const button = node('button'), image = new Image();
+      button.type = 'button';
+      button.title = name;
+      image.alt = '';
+      // Not fetched until the row is opened.
+      image.loading = 'lazy';
+      image.src = picture(name);
+      button.append(image);
+      button.onclick = async () => {
+        wear(name);
+        pick(false);
+        try { localStorage.setItem('chat-face', name); } catch {}
+        await wake();
+        move('svg', [{translate: 0}, {translate: '0 -9px'}, {translate: 0}], 320, 1);
+      };
+      picker.append(button);
+    }
+    let saved;
+    try { saved = localStorage.getItem('chat-face'); } catch {}
+    wear(faces.includes(saved) ? saved : faces[0]);
+    dialog.addEventListener('pointermove', event => {
+      const box = faceButton.getBoundingClientRect();
+      faceButton.style.setProperty('--turn', (event.clientX - box.x - box.width / 2) / 14 + 'deg');
+      faceButton.style.setProperty('--nod', (box.y + box.height / 2 - event.clientY) / 22 + 'deg');
+    });
+    head.append(faceButton, 'Ask about the work', shut, picker);
 
     thread = node('div', 'chat-thread');
     thread.setAttribute('aria-live', 'polite');
@@ -148,7 +211,7 @@
     }
     thread.append(starters);
     thread.addEventListener('click', event => {
-      if (event.target.closest('a') && matchMedia('(max-width:600px)').matches) dialog.close();
+      if (event.target.closest('a') && matchMedia('(max-width:600px)').matches) dialog.hidePopover();
     });
 
     const form = node('form', 'chat-window__form');
@@ -164,7 +227,10 @@
     // The Square view turns pages on arrows and leaves a project on Escape; keys typed here are not for it.
     dialog.addEventListener('keydown', event => {
       event.stopPropagation();
-      if (event.key === 'Escape') { event.preventDefault(); close(); }
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      if (picker.hidden) close();
+      else pick(false);
     });
     document.body.append(dialog);
 
