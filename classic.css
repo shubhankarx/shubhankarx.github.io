@@ -145,3 +145,4 @@
  .deck-copy>a,.deck-brief a{min-height:40px;display:inline-flex;align-items:center;margin-top:.4rem}
 }
 .deck-flow:has(.project-videos,.project-gallery){height:100%;overflow-y:auto}
+.deck-tight .deck-index-entry>.deck-links:has(a[href^="#read-"],a[href$="Thesis.pdf"]){display:flex}

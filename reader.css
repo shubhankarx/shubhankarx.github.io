@@ -7,3 +7,9 @@
 html.reading { overflow: hidden; }
 .pub-brief { margin: 6px 0 0; max-width: 62ch; }
 @media print { .reader { display: none !important; } }
+.pub-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 auto; padding: 12px clamp(16px, 4.4vw, 64px); }
+.pub-top strong { margin-right: 6px; font-size: 1.05rem; }
+.pub-top a { padding: 6px 12px; border: 1px solid currentColor; border-radius: 999px; color: inherit; font-size: .88rem; text-decoration: none; }
+.deck-intro .pub-top { justify-content: flex-start; margin: 6px 0 10px; padding: 0; }
+body > .pub-top { margin-top: 64px; }
+body > .pub-top + .cinema { padding-top: 0; }

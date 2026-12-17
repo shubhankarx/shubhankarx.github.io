@@ -150,7 +150,7 @@ function chapterContent(id) {
     const intro=node('div','deck-intro');
     intro.append(document.querySelector('.hero-inner .intro-portrait').cloneNode(true));
     const bio=text('.hero-desc');
-    intro.append(node('p','deck-byline',text('.hero-label')),document.querySelector('.hero-photos').cloneNode(true),node('p','deck-bio',bio));
+    intro.append(node('p','deck-byline',text('.hero-label')),document.querySelector('.pub-top').cloneNode(true),document.querySelector('.hero-photos').cloneNode(true),node('p','deck-bio',bio));
     const brief=node('div','deck-brief');brief.append(node('p','',bio.split('. ')[0]+'.'),link('Full introduction →',route('main/bio')));intro.append(brief);
     const links=linksFrom('.hero-ctas a');
     for(const a of links.children) {
