@@ -1,8 +1,9 @@
 import { projectScene } from './project-motion.js';
+import { isOn as coverFlowOn, entries as writingEntries, toggleButton, buildCoverFlow, MIN_COVERS, lines } from './coverflow.js?v=letters';
 
 const chapters = [
   ['main','Introduction'],['highlights','Highlights'],['research','Projects'],
-  ['code','Code & demos'],['publications','Publications'],['education','Education'],
+  ['code','Code & demos'],['publications','Publications'],['writing','Letters for a Start'],['education','Education'],
   ['cv','Experience'],['skills','Skills'],['questions','Research questions'],['contact','Contact']
 ];
 const foundations = [
@@ -101,7 +102,11 @@ for(const [id,label] of chapters) {
 const skips=document.querySelector('.skip-link');
 title.id='classic-heading';skips.href='#classic-heading';
 skips.addEventListener('click',event=>{event.preventDefault();title.focus();});
-let current='', currentProject='', tab='', page=0, pages=1, entryIndex=-1, entryCount=0;
+const shelves=all('#writing .writing-shelf').map(el=>({el,id:el.dataset.shelf,title:el.querySelector('.shelf-title').firstChild.textContent,hint:text('.shelf-hint',el)}));
+const shelfTabs=node('nav','deck-tabs deck-shelves');shelfTabs.setAttribute('aria-label','Writing shelves');shelfTabs.hidden=true;
+for(const s of shelves) {const a=link(s.title,route('writing/'+s.id));a.dataset.shelf=s.id;shelfTabs.append(a);}
+shell.querySelector('.deck-tabs').after(shelfTabs);
+let current='', currentProject='', tab='', page=0, pages=1, entryIndex=-1, entryCount=0, shelf=shelves[0], base='';
 let lastProject=cards.keys().next().value;
 const tabs=shell.querySelector('.deck-tabs');
 let previewTab=null, previewTimer;
@@ -270,6 +275,25 @@ function chapterContent(id) {
     }));return group;
   }
   if(id==='publications') return summaryList(all('.pub-item'),item=>entry(text('.pub-year',item),text('h3',item),[text('.pub-venue',item),text('.pub-brief',item)].filter(Boolean).join('. '),linksFrom('a',item)));
+  if(id==='writing') {
+    const group=node('div','deck-writing'), items=all('.writing-item',shelf.el);
+    if(items.length>=MIN_COVERS&&coverFlowOn(shelf.id)) {group.append(buildCoverFlow(writingEntries(shelf.el),0,shelf.title.toLowerCase()));return group;}
+    group.append(node('p','deck-bio',shelf.hint));
+    if(shelf.id==='about') for(const [cls,value] of [['deck-verse',text('.writing-epigraph blockquote p')],['deck-credit',text('.writing-epigraph figcaption')],['',text('.writing-why')]]) if(value) group.append(node('p',cls,value));
+    group.append(summaryList(items,item=>{
+      const el=entry(text('.pub-year',item),text('h4',item),text('.pub-brief',item),linksFrom('.pub-content > a',item));
+      el.classList.add('deck-writing-'+shelf.id);
+      const songs=text('.tape-tracks summary',item);
+      if(songs) el.querySelector('.deck-links').before(node('p','deck-credit',songs+'. Switch on Cover Flow to play them.'));
+      const verse=lines(item.querySelector('.writing-verse')), credit=text('.writing-credit',item);
+      if(verse) el.querySelector('h2').after(node('p','deck-verse',verse));
+      if(credit) el.querySelector('.deck-links').before(node('p','deck-credit',credit));
+      const thumb=item.querySelector('.writing-thumb');
+      if(thumb) {el.classList.add('deck-has-thumb');el.append(thumb.cloneNode());}
+      return el;
+    }));
+    return group;
+  }
   if(id==='education'||id==='cv') {const list=summaryList(all('#'+id+' .timeline-item'),item=>{
     const el=entry(text('.timeline-date',item),text('.timeline-role',item),[text('.timeline-org',item),text('.project-desc',item)].filter(Boolean).join('. '));
     for(const media of all('.project-gallery',item)) el.append(media.cloneNode(true));
@@ -307,10 +331,10 @@ function layout() {
   if(!frame.clientWidth || !frame.clientHeight) return;
   flow.classList.remove('deck-tight','deck-paged');
   flow.style.transform='';
-  if(flow.querySelector('.project-videos,.project-gallery,.deck-questions')) {page=0;pages=1;updateControls();return;}
-  // Publications keep their briefs and page instead of shrinking to titles; so do
+  if(flow.querySelector('.project-videos,.project-gallery,.deck-questions,.coverflow')) {page=0;pages=1;updateControls();return;}
+  // Publications and the writing shelves keep their briefs and page instead of shrinking to titles; so do
   // Skills on wide screens, where the marks would vanish in the title list.
-  if(current!=='publications' && !(current==='skills' && innerWidth>=900) && flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-tight');
+  if(current!=='publications' && current!=='writing' && !(current==='skills' && innerWidth>=900) && flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-tight');
   if(flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-paged');
   const step=frame.clientWidth+24;
   pages=Math.max(1,Math.ceil((flow.scrollWidth+24-1)/step));
@@ -322,6 +346,9 @@ function render(focus) {
   const raw=location.hash.slice(1);
   const [section,key,sub]= (raw==='tune-crafter'?'research/tune':raw).split('/');
   current=chapters.some(([id])=>id===section)?section:'main';
+  let entryKey=key;
+  if(current==='writing') {const known=shelves.find(s=>s.id===key);shelf=known||shelves[0];entryKey=known?sub:key;}
+  base=current==='writing'?'writing/'+shelf.id:current;
   currentProject=current==='research'&&cards.has(key)?key:'';
   if(currentProject) lastProject=currentProject;
   tab=currentProject&&['notes','how','references'].includes(sub)?sub:'';
@@ -333,23 +360,28 @@ function render(focus) {
   const label=chapters[sectionIndex()][1], bio=current==='main'&&key==='bio';
   let content=chapterContent(current);
   const entries=all('.deck-entry',content);entryCount=entries.length;
-  entryIndex=key&&/^\d+$/.test(key)&&entries[Number(key)-1]?Number(key)-1:-1;
+  entryIndex=entryKey&&/^\d+$/.test(entryKey)&&entries[Number(entryKey)-1]?Number(entryKey)-1:-1;
   const entryTitle=el=>text('h2,strong',el);
   title.textContent=currentProject?text('.project-title',cards.get(currentProject)):entryIndex>=0?entryTitle(entries[entryIndex]):bio?'About my work':current==='main'?text('.hero-headline'):current==='contact'?text('.contact-headline'):label;
   if(entryIndex>=0) content=entries[entryIndex];
   else if(bio) content=node('p','deck-bio',text('.hero-desc'));
   else entries.forEach((el,i)=>{
-    const a=link(entryTitle(el),route(current+'/'+(i+1)));
+    const a=link(entryTitle(el),route(base+'/'+(i+1)));
     a.className='deck-entry-link';el.classList.add('deck-index-entry');el.prepend(a);
   });
-  back.hidden=!(currentProject||entryIndex>=0||bio);back.href=route(current);
-  back.textContent=currentProject?'← All projects':'← '+label;
+  back.hidden=!(currentProject||entryIndex>=0||bio);back.href=route(base);
+  back.textContent=currentProject?'← All projects':'← '+(current==='writing'?shelf.title:label);
   tabs.hidden=!currentProject;
   if(currentProject) for(const a of tabs.children) {
     const need={how:'.how-panel',references:'.research-refs'}[a.dataset.view];
     a.hidden=!!need&&!cards.get(currentProject).querySelector(need);
     const view=a.dataset.view;a.href=route('research/'+currentProject+(view?'/'+view:''));
     if(view===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  }
+  shelfTabs.hidden=!(current==='writing'&&entryIndex<0&&!bio);
+  if(!shelfTabs.hidden) {
+    for(const a of shelfTabs.children) {if(a.dataset.shelf===shelf.id) a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
+    if(all('.writing-item',shelf.el).length>=MIN_COVERS) title.append(toggleButton(shelf.id,()=>render(false)));
   }
   shell.dataset.chapter=current;
   flow.replaceChildren(content);flow.scrollTop=0;
@@ -368,11 +400,15 @@ function move(direction) {
   if(location.hash==='#main/bio'&&direction<0) {go('main');return;}
   if(entryIndex>=0) {
     const i=entryIndex+direction;
-    go(i<0||i>=entryCount?current:current+'/'+(i+1));return;
+    go(i<0||i>=entryCount?base:base+'/'+(i+1));return;
   }
   if(currentProject) {
     const keys=Array.from(cards.keys()), i=keys.indexOf(currentProject)+direction;
     go(i<0?'research':i>=keys.length?'code':'research/'+keys[i]);return;
+  }
+  if(current==='writing') {
+    const s=shelves[shelves.indexOf(shelf)+direction];
+    if(s) {go('writing/'+s.id);return;}
   }
   const dest=chapters[sectionIndex()+direction];if(dest) go(dest[0]);
 }
