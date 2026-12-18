@@ -33,11 +33,11 @@
 .deck-questions{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:clamp(1.75rem,4vw,4.5rem);align-items:start;padding:.4rem .4rem 1rem;line-height:1.5}
 .deck-questions :where(section){padding:0}
 .deck-questions a{font-weight:550;color:var(--fg);overflow-wrap:anywhere}
-.deck-questions summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:46px;padding:.75rem 0;font-weight:550;line-height:1.3}
-.deck-questions summary::-webkit-details-marker{display:none}
-.deck-questions summary::after{content:"";flex:none;width:1rem;height:1rem;background:linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat}
-.deck-questions details[open]>summary::after{background-size:100% 1.5px,0 0}
-.deck-questions summary:hover,.deck-questions summary:focus-visible{color:var(--accent)}
+:is(.deck-questions,.paper-list) summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:46px;padding:.75rem 0;font-weight:550;line-height:1.3}
+:is(.deck-questions,.paper-list) summary::-webkit-details-marker{display:none}
+:is(.deck-questions,.paper-list) summary::after{content:"";flex:none;width:1rem;height:1rem;background:linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat}
+:is(.deck-questions,.paper-list) details[open]>summary::after{background-size:100% 1.5px,0 0}
+:is(.deck-questions,.paper-list) summary:is(:hover,:focus-visible){color:var(--accent)}
 .deck-questions details+details,.question-pair>details:first-child{border-top:1px solid var(--border)}
 .question-pair>details:last-child{border-bottom:1px solid var(--border)}
 .question-pair>.research-aim>summary{padding-block:clamp(1rem,2.7vh,1.9rem);font:400 clamp(1.45rem,2.1vw,2.15rem)/1.12 var(--serif);letter-spacing:-.018em;text-wrap:balance}
@@ -215,7 +215,29 @@
  .deck-copy .deck-lead{font-size:1.02rem}
  .deck-copy>a,.deck-brief a{min-height:40px;display:inline-flex;align-items:center;margin-top:.4rem}
 }
-.deck-flow:has(.project-videos,.project-gallery,.deck-questions){height:100%;overflow-y:auto}
+.deck-flow:has(.project-videos,.project-gallery,.deck-questions,.paper-list){height:100%;overflow-y:auto}
+.deck-heading:has(.paper-switch:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.deck-heading .chapter-picker{grid-column:1/-1}
+.paper-switch{display:flex;align-items:center;gap:.6rem;min-height:40px;font:500 .86rem var(--sans);cursor:pointer}
+.paper-switch input{appearance:none;cursor:pointer;width:2.25rem;height:1.3rem;padding:.18rem;border:1px solid var(--muted);border-radius:1rem;background:var(--bg);color:var(--muted)}
+.paper-switch input::before{content:"";display:block;height:100%;aspect-ratio:1;border-radius:50%;background:currentColor}
+.paper-switch input:checked{border-color:var(--fg);background:var(--fg);color:var(--bg)}
+.paper-switch input:checked::before{margin-left:auto}
+.paper-list{--year:3.4rem;padding:0 .35rem .5rem}
+.paper-list details{border-top:1px solid var(--border)}
+.paper-list details:last-child{border-bottom:1px solid var(--border)}
+.paper-list summary{display:grid;grid-template-columns:var(--year) 1fr auto;gap:0;padding-block:clamp(.9rem,2.2vh,1.5rem);font-size:1.08rem}
+.paper-list .deck-date{margin:0}
+.paper-list summary::after{margin-left:1rem}
+.paper-list summary:focus-visible{outline-offset:-2px}
+.paper-list p,.paper-list .deck-links{max-width:68ch;margin-left:var(--year)}
+.paper-list .deck-links{margin-block:.45rem 1rem}
+@media(max-width:600px){
+ .paper-list{--year:2.7rem}
+ .paper-list summary{font-size:.95rem;padding-block:.85rem}
+ .paper-list summary::after{margin-left:.6rem}
+ .paper-list p,.paper-list .deck-links{margin-left:0;font-size:.93rem}
+}
 .deck-marks{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));grid-auto-rows:minmax(68px,auto);gap:4px 2px;list-style:none;margin:.6rem 0 .2rem;padding:0}
 .deck-marks li{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.45rem;padding-top:.3rem;text-align:center;color:var(--muted);transition:color .2s}
 .deck-marks li:hover{color:var(--fg)}

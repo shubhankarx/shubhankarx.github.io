@@ -99,6 +99,19 @@ const shelfTabs=node('nav','deck-tabs deck-shelves');shelfTabs.setAttribute('ari
 for(const s of shelves) {const a=link(s.title,route('writing/'+s.id));a.dataset.shelf=s.id;shelfTabs.append(a);}
 shell.querySelector('.deck-tabs').after(shelfTabs);
 let current='', currentProject='', tab='', page=0, pages=1, entryIndex=-1, entryCount=0, shelf=shelves[0], base='';
+const compactLabel=node('label','paper-switch','Compact view');
+const compactPapers=node('input');
+compactPapers.type='checkbox';
+compactPapers.setAttribute('role','switch');
+compactLabel.append(compactPapers);
+title.after(compactLabel);
+let paperPage=0;
+try {compactPapers.checked=localStorage.getItem('compact-papers')==='1';} catch {}
+compactPapers.onchange=()=>{
+  if(compactPapers.checked) paperPage=page;
+  try {localStorage.setItem('compact-papers',compactPapers.checked?'1':'0');} catch {}
+  render(false,compactPapers.checked?0:paperPage);
+};
 let lastProject=cards.keys().next().value;
 const tabs=shell.querySelector('.deck-tabs');
 let previewTab=null, previewTimer;
@@ -262,12 +275,26 @@ function citationGraph(container,works) {
   filter();
 }
 
-function researchLibrary(group) {
-  let library;
-  // Keep the summary in reach when a long note opens near the bottom of the deck.
+// Keep an opened note in reach near the bottom of the deck.
+function revealOpenNotes(group) {
   group.addEventListener('toggle',event=>{
     if(event.target.open) event.target.scrollIntoView({block:'nearest'});
   },true);
+}
+function compactPublications(entries) {
+  const list=node('div','paper-list');
+  for(const item of entries) {
+    const paper=node('details'), summary=node('summary');
+    summary.append(item.querySelector('.deck-date'),node('span','',text('h2',item)));
+    paper.append(summary,item.querySelector('p'),item.querySelector('.deck-links'));
+    list.append(paper);
+  }
+  revealOpenNotes(list);
+  return list;
+}
+function researchLibrary(group) {
+  let library;
+  revealOpenNotes(group);
   for(const panel of all('[data-library]',group)) {
     panel.addEventListener('toggle',async ()=>{
       if(!panel.open||panel.querySelector('.library-body')) return;
@@ -512,7 +539,7 @@ function layout() {
   if(!frame.clientWidth || !frame.clientHeight) return;
   flow.classList.remove('deck-tight','deck-paged');
   flow.style.transform='';
-  if(flow.querySelector('.project-videos,.project-gallery,.deck-questions,.coverflow')) {page=0;pages=1;updateControls();return;}
+  if(flow.querySelector('.project-videos,.project-gallery,.deck-questions,.paper-list,.coverflow')) {page=0;pages=1;updateControls();return;}
   // Publications and the writing shelves keep their briefs and page instead of shrinking to titles; so do
   // Skills on wide screens, where the marks would vanish in the title list.
   if(current!=='publications' && current!=='writing' && !(current==='skills' && innerWidth>=900) && flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-tight');
@@ -523,7 +550,7 @@ function layout() {
   if(page) flow.style.transform='translateX('+(-page*step)+'px)';
   updateControls();
 }
-function render(focus) {
+function render(focus,startPage=0) {
   const raw=location.hash.slice(1);
   const [section,key,sub]= (raw==='tune-crafter'?'research/tune':raw).split('/');
   current=chapters.some(([id])=>id===section)?section:'main';
@@ -534,7 +561,7 @@ function render(focus) {
   if(currentProject) lastProject=currentProject;
   tab=currentProject&&['notes','how','references'].includes(sub)?sub:'';
   clearTimeout(previewTimer);previewTab=null;
-  picker.value=current;page=0;
+  picker.value=current;page=startPage;
   for(const a of rail.children) {
     if(a.hash==='#'+current) a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   }
@@ -544,7 +571,9 @@ function render(focus) {
   entryIndex=entryKey&&/^\d+$/.test(entryKey)&&entries[Number(entryKey)-1]?Number(entryKey)-1:-1;
   const entryTitle=el=>text('h2,strong',el);
   title.textContent=currentProject?text('.project-title',cards.get(currentProject)):entryIndex>=0?entryTitle(entries[entryIndex]):bio?'About my work':current==='main'?text('.hero-headline'):current==='contact'?text('.contact-headline'):label;
+  compactLabel.hidden=current!=='publications'||entryIndex>=0;
   if(entryIndex>=0) content=entries[entryIndex];
+  else if(!compactLabel.hidden&&compactPapers.checked) content=compactPublications(entries);
   else if(bio) content=node('p','deck-bio',text('.hero-desc'));
   else entries.forEach((el,i)=>{
     const a=link(entryTitle(el),route(base+'/'+(i+1)));
