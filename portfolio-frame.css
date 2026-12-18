@@ -80,7 +80,7 @@ img { display: block; max-width: 100%; }
 .flock-tab:hover, .flock-options summary:hover { color: var(--accent); }
 .chat-open { display: inline-flex; gap: 8px; align-items: center; padding: 0 13px env(safe-area-inset-bottom); border-right: 1px solid var(--border); font: 500 .82rem var(--sans); }
 .chat-face { width: 28px; height: 28px; flex: none; }
-/* The open chat lies above the page, out of Line mode's reach, so its faces keep their colours. */
+/* The open chat lies above the page, out of B&W mode's reach, so its faces keep their colours. */
 html.line .chat-window img { filter: none; }
 html[data-theme="dark"] :is(.chat-face, .chat-faces img, .chat-window__face svg) { filter: drop-shadow(0 0 1px #fff); }
 .chat-window__head { flex-wrap: wrap; }
@@ -216,7 +216,7 @@ html.line[data-theme="light"] .course-catalog {
 }
 html.line .skip-link { background:var(--fg); color:var(--bg); }
 html.line img, html.line video, html.line canvas { filter: grayscale(1) contrast(1.1); }
-/* Line mode is black and white for everything: CSS colours, SVG, gradients, iframes. The filter sits on the root on purpose: the spec exempts the root from filter's containing block, so the fixed nav still stays fixed; on body it would not. */
+/* B&W mode is black and white for everything: CSS colours, SVG, gradients, iframes. The filter sits on the root on purpose: the spec exempts the root from filter's containing block, so the fixed nav still stays fixed; on body it would not. */
 html.line { filter: grayscale(1); }
 html { scroll-padding-top: calc(var(--home-nav-height) + 12px); }
 

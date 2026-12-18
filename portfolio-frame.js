@@ -1,4 +1,6 @@
-// The color palette (color or Line) and brightness (light or dark) are independent.
+// The color palette (color or B&W) and brightness (light or dark) are independent.
+// With no saved choice, Square starts black and white; Vertical and Labs start in colour.
+// A visitor's own choice is saved on their device and wins everywhere.
 (() => {
   const root = document.documentElement;
   let line = true;
@@ -11,11 +13,13 @@
     lineButton?.setAttribute('aria-checked', String(line));
     themeButton?.setAttribute('aria-pressed', String(theme === 'dark'));
   }
+  const view = new URLSearchParams(location.search).get('view') || 'classic';
+  const colourFirst = /\/lab(\.html)?$/.test(location.pathname) ||
+    (/\/(index\.html)?$/.test(location.pathname) && view !== 'classic' && view !== 'guide');
   function restore() {
     try {
       const palette = localStorage.getItem('line');
-      root.toggleAttribute('data-default-palette', palette === null);
-      line = palette !== 'off';
+      line = palette === null ? !colourFirst : palette === 'on';
       theme = localStorage.getItem('theme') || 'light';
     } catch {}
     apply();
@@ -26,7 +30,6 @@
     themeButton = document.querySelector('.theme-toggle');
     lineButton.addEventListener('click', () => {
       line = !line;
-      root.removeAttribute('data-default-palette');
       try { localStorage.setItem('line', line ? 'on' : 'off'); } catch {}
       apply();
     });
