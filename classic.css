@@ -48,8 +48,15 @@
 .question-side section{border:1px solid var(--border);background:var(--card-bg);padding:1.1rem clamp(1rem,1.6vw,1.7rem) .45rem;border-radius:8px;min-width:0}
 .question-side h2{font:400 clamp(1.35rem,1.7vw,1.8rem)/1.12 var(--serif);letter-spacing:-.02em;margin-bottom:.35rem;text-wrap:balance}
 .question-side summary::after,.research-note summary::after{width:.8rem;height:.8rem}
+.school[open]>summary{color:var(--accent)}
+.researcher{margin-left:.85rem;border-top:1px solid var(--border)}
+.researcher>.research-note>a:first-child{font-size:.9rem}
+.research-interest{border-left:2px solid var(--accent);padding-left:.8rem}
+.research-interest small{margin-bottom:.3rem}
+.researcher .study-chart th{overflow-wrap:anywhere}
 .research-note{font-size:.96rem;line-height:1.53;max-width:64ch;padding-bottom:1.1rem}
 .research-note p+*,.research-note table+p{margin-top:.85rem}
+.research-note>a+p{margin-top:.85rem}
 .research-note p+a{display:inline-block}
 .research-note .coauthors{margin-top:.2rem}
 .coauthors summary{font-size:.85rem;justify-content:start;min-height:44px}

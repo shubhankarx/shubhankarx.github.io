@@ -216,6 +216,19 @@ function workBranch(work,topic) {
     edges.append(item);
   }
   body.append(edges,node('p','',work.note),link('Read the work · '+work.work,work.url));
+  if(topic==='Co-adaptation') {
+    body.insertAdjacentHTML('beforeend',`
+      <p><small>In Mackay’s words</small>“The most common on-going customization occurs when the user becomes aware of a commonly-repeated pattern of behavior and encodes it as a customization.”</p>
+      <a href="https://dspace.mit.edu/entities/publication/6486ac13-8044-476e-ae06-0cbfc29508e1">Mackay · MIT thesis, 1990 · abstract, finding 3g</a>
+      ${readingList([
+        ['Sharing customizations · Mackay, 1990','Patterns of Sharing Customizable Software','https://doi.org/10.1145/99332.99356'],
+        ['Learning gestures · Bau & Mackay, 2008','OctoPocus','https://doi.org/10.1145/1449715.1449724'],
+        ['Defining interactions on paper · Tsandilas & Mackay, 2010','Knotty Gestures','https://doi.org/10.1145/1842993.1843020']
+      ])}
+      <p><small>From my thesis</small>“How do we know if musicians are learning the system or finding it complicated? When is customization important, and when should the software adapt itself?”</p>
+      <a href="${paperURL('tune',9)}">Tune Crafter · reader p. 9</a>
+      <p class="research-interest"><small>My research question</small>In <em>Tune Crafter</em>, the prototype I built, musicians could use gestures I had defined or teach the system their own by demonstrating them to a camera. Which parts of an instrument should musicians be able to change for themselves?</p>`);
+  }
   if(work.citations.some(c=>c.paper==='tune'&&c.ref===18)) {
     body.insertAdjacentHTML('beforeend',`
       ${comparison('Mean movement time in seconds · one-handed gestures',['Linear','Circular'],15,
@@ -330,16 +343,35 @@ function researchLibrary(group) {
   }
 }
 
-// Keep each value in a real table cell. The bars share one scale per figure.
+// A qualitative comparison has no numeric scale or bars.
 function comparison(caption,series,max,rows,decimals=0) {
   const columns=series.map(name=>'<th scope="col">'+name+'</th>').join('');
   const format=new Intl.NumberFormat('en-US',{minimumFractionDigits:decimals});
   const lines=rows.map(([label,...values])=>{
-    const cells=values.map(value=>'<td style="--value:'+value/max*100+'%">'+format.format(value)+'</td>').join('');
+    const cells=values.map(value=>max===null ? '<td>'+value+'</td>' :
+      '<td style="--value:'+value/max*100+'%">'+format.format(value)+'</td>').join('');
     return '<tr><th scope="row">'+label+'</th>'+cells+'</tr>';
   });
-  return '<table class="study-chart"><caption>'+caption+'</caption><thead><tr><td></td>'+columns+
+  return '<table class="study-chart'+(max===null?' rank-trace':'')+'"><caption>'+caption+'</caption><thead><tr><td></td>'+columns+
     '</tr></thead><tbody>'+lines.join('')+'</tbody></table>';
+}
+
+function readingList(works) {
+  const items=works.map(([byline,title,url])=>
+    `<li><small>${byline}</small><a href="${url}">${title}</a></li>`);
+  return '<ul class="citing-papers">'+items.join('')+'</ul>';
+}
+
+function researcher(name,area,profile,works,interest,results='') {
+  return `<details class="researcher">
+    <summary><span>${name}<small>${area}</small></span></summary>
+    <div class="research-note">
+      <a href="${profile}" aria-label="${name} · research profile">Research profile</a>
+      ${readingList(works)}
+      ${results}
+      <p class="research-interest"><small>My research interest</small>${interest}</p>
+    </div>
+  </details>`;
 }
 
 function researchQuestions() {
@@ -417,25 +449,97 @@ function researchQuestions() {
       </section>
       <section>
         <h2>Researchers I’d like to collaborate with</h2>
-        <details>
-          <summary><span>Lydia B. Chilton <small>Columbia University</small></span></summary>
-          <div class="research-note">
-            <p><a href="https://www.cs.columbia.edu/~chilton/chilton.html">Chilton</a> and her colleagues developed <em>AngleKindling</em> to help journalists develop competing interpretations of a press release. Twelve professional journalists compared it with INJECT.</p>
-            ${comparison('Mean ratings on a seven-point scale',['AngleKindling','INJECT'],7,[['Helpfulness',6.17,3.92],['Willingness to pursue',6.33,4.5],['Mental demand',1.83,3.42]],2)}
-            <p>Journalists rated AngleKindling more helpful and less demanding. The difference in willingness to pursue an angle was inconclusive (<i>p</i> = .058).</p>
-            <p>I would like to work with Chilton on the gap between generating an alternative and acting on it. Could a rival prediction, linked to a specific passage, prompt a researcher to change a planned comparison? Independent readers would assess the justification for each revision.</p>
-            <a href="https://doi.org/10.1145/3544548.3580907">Petridis et al. · CHI 2023</a> · <a href="https://www.cs.columbia.edu/~chilton/web/my_publications/Petridis_AngleKindling_CHI_2023.pdf#page=9">Table 2, p. 9</a>
-          </div>
+        <details class="school">
+          <summary>MIT Media Lab</summary>
+          ${researcher('Pat Pataranutaporn','False memories','https://www.media.mit.edu/people/patpat/overview/',[
+            ['Chan et al. · 2024 · Fig. 4','False Memories in Witness Interviews','https://arxiv.org/pdf/2408.04681#page=5'],
+            ['Pataranutaporn et al. · 2024','Synthetic Human Memories','https://arxiv.org/abs/2409.08895']
+          ],'Can a model that knows my past predict how I will feel about something new better than I can? I want to study how such predictions change what people believe about themselves.',
+            comparison('Immediate false memories · 5 items, 200 participants',['Mean'],5,[['Control',0.54],['Survey',1.08],['Scripted chatbot',1.34],['Generative chatbot',1.82]],2))}
+          ${researcher('Karrie Karahalios','Folk theories of social feeds','https://www.media.mit.edu/people/kkarahal/overview/',[
+            ['Eslami et al. · 2015','Reasoning about Invisible Algorithms in News Feeds','https://doi.org/10.1145/2702123.2702556'],
+            ['Eslami et al. · 2016','First I “like” it, then I hide it','https://doi.org/10.1145/2858036.2858494']
+          ],'I want to study how people choose when a tool has gathered the evidence for them.',
+            comparison('Awareness of Facebook feed filtering · Eslami et al., 2015',['Out of 40'],40,[['Unaware',25],['Aware',15]]))}
+          ${researcher('Paul Pu Liang','Multimodal interactions','https://www.mit.edu/~ppliang/',[
+            ['Liang et al. · 2021 · Table 2','MultiBench','https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/37693cfc748049e45d87b8c7d8b9aacd-Paper-round1.pdf#page=7'],
+            ['Liang et al. · 2023','Quantifying & Modeling Multimodal Interactions','https://papers.neurips.cc/paper_files/paper/2023/hash/575286a73f238b6516ce0467d67eadb2-Abstract-Conference.html']
+          ],'I want to study how people decide when to trust a model.',
+            comparison('Best accuracy (%) by origin of method · MultiBench',['In-domain','Out-of-domain'],100,[['MUStARD',66.3,71.8],['CMU-MOSI',83,75.5]],1))}
         </details>
-        <details>
-          <summary><span>Haijun Xia <small>UC San Diego</small></span></summary>
-          <div class="research-note">
-            <p>In <em>WaitGPT</em>, <a href="https://haijunxia.ucsd.edu/">Xia</a> and colleagues represent generated analysis code as a sequence of operations that people can inspect and edit. Twelve participants evaluated the system.</p>
-            ${comparison('Correct judgments · six people per condition per task',['Diagram','No diagram'],6,[['A1 · Incorrect sort',5,2],['A2 · Missing grouping rule',3,3],['A3 · Correct code',6,6],['A4 · Missing filter',4,5],['A5 · Duplicates kept',3,3],['A6 · Correct code',6,6]])}
-            <p>More participants detected the sorting error with WaitGPT. The direction reversed for the missing filter. The small groups make these task-level differences descriptive.</p>
-            <p>I would like to work with Xia on which search operations a writer needs to see. A trace could expose a filtering error yet offer little help when a source simply falls in rank. I would measure diagnostic accuracy separately for each cause.</p>
-            <a href="https://arxiv.org/pdf/2408.01703#page=10">Xie et al. · UIST 2024, Table 2, tasks A1–A6</a>
-          </div>
+        <details class="school">
+          <summary>Carnegie Mellon University</summary>
+          ${researcher('Aniket Kittur','Scholarly synthesis','https://www.hcii.cmu.edu/people/aniket-kittur',[
+            ['Kang et al. · 2022','Threddy','https://doi.org/10.1145/3526113.3545660'],
+            ['Kang et al. · 2023 · Fig. 8','Synergi','https://arxiv.org/pdf/2308.07517#page=9']
+          ],'How do researchers use the papers they cite? Which papers prompt someone to add a control, change what they measure or rethink a hypothesis?',
+            comparison('Mean expert ratings of outline helpfulness · Synergi',['Out of 7'],7,[['Baseline',3],['GPT-4',4],['Synergi',5.6]],1))}
+          ${researcher('Sherry Tongshuang Wu','Underspecification in LLM prompts','https://www.hcii.cmu.edu/people/sherry-tongshuang-wu',[
+            ['Kang et al. · 2023','Synergi','https://doi.org/10.1145/3586183.3606759'],
+            ['Yang et al. · 2026 · Fig. 3','What Prompts Don’t Say','https://aclanthology.org/2026.findings-acl.441/']
+          ],'I want to study when researchers accept, revise, or reject a suggested connection and what evidence they consult to make that judgment.',
+            comparison('Requirements with an accuracy drop over 20 percentage points after a model update',['Percent'],10,[['Specified',3],['Unspecified',5.9]],1))}
+        </details>
+        <details class="school">
+          <summary>Georgia Tech</summary>
+          ${researcher('Alex Endert','Conversational goals','https://va.gatech.edu/endert/',[
+            ['Endert et al. · 2012','Semantic Interaction for Sensemaking','https://doi.org/10.1109/TVCG.2012.260'],
+            ['Coscia et al. · 2025 · §5.2.1','OnGoal','https://va.gatech.edu/endert/files/OnGoalCoscia2025.pdf#page=10']
+          ],'Decisions made under an earlier goal · chronological transcript versus a view organized by goal',
+            comparison('Mean time reviewing the conversation after the task · 20 participants',['Seconds'],30,[['Baseline',16.8],['OnGoal',30]],1))}
+          ${researcher('Christopher MacLellan','Interactive task learning','https://tail.cc.gatech.edu/people.html',[
+            ['Lawley & MacLellan · 2024','VAL','https://doi.org/10.1145/3613904.3641915'],
+            ['Zhou et al. · 2026 · §7.1','When Should Users Check?','https://arxiv.org/pdf/2510.05307#page=11']
+          ],'Revising instructions after a change of goal · intervention before the next dependent action',
+            comparison('Mean task time by confirmation schedule · 48 participants',['Seconds'],300,[['End only',264.7],['Intermediate',228.86]],2))}
+          ${researcher('Matthew Gombolay','Decision-making authority','https://peopletech.gatech.edu/people/matthew-gombolay',[
+            ['Gombolay et al. · 2014 · Fig. 3','Decision-Making Authority, Team Efficiency and Human Worker Satisfaction','https://people.csail.mit.edu/gombolay/Publications/Gombolay_RSS_2014.pdf#page=6'],
+            ['Gombolay et al. · 2017','Computational Design of Mixed-Initiative Human–Robot Teaming','https://doi.org/10.1177/0278364916688255']
+          ],'Supervision when a system’s actions have physical consequences · decision-making authority after a change of goal',
+            comparison('Mean rescheduling time · 24 participants, 2014',['Seconds'],315,[['Manual',315],['Semi-autonomous',108],['Autonomous',30]]))}
+        </details>
+        <details class="school">
+          <summary>UC San Diego</summary>
+          ${researcher('Haijun Xia','Interactive diagrams','https://haijunxia.ucsd.edu/',[
+            ['Jiang et al. · 2023','Graphologue','https://arxiv.org/abs/2305.11473'],
+            ['Xie et al. · 2024 · Table 2, tasks A1–A6','WaitGPT','https://arxiv.org/pdf/2408.01703#page=10']
+          ],'I would like to work with Xia on which search operations a writer needs to see. A trace could expose a filtering error yet offer little help when a source simply falls in rank. I would measure diagnostic accuracy separately for each cause.',
+            `<p>In <em>WaitGPT</em>, Xia and colleagues represent generated analysis code as a sequence of operations that people can inspect and edit. Twelve participants evaluated the system.</p>`+
+            comparison('Correct judgments · six people per condition per task',['Diagram','No diagram'],6,[['A1 · Incorrect sort',5,2],['A2 · Missing grouping rule',3,3],['A3 · Correct code',6,6],['A4 · Missing filter',4,5],['A5 · Duplicates kept',3,3],['A6 · Correct code',6,6]])+
+            `<p>More participants detected the sorting error with WaitGPT. The direction reversed for the missing filter. The small groups make these task-level differences descriptive.</p>`)}
+          ${researcher('Philip J. Guo','Tacit expert knowledge','https://pg.ucsd.edu/',[
+            ['Drosos & Guo · 2021 · §§IV.C, V.A','Streamers Teaching Programming, Art, and Gaming','https://pg.ucsd.edu/publications/livestreaming-cognitive-apprenticeship_VLHCC-2021.pdf#page=3'],
+            ['Hou et al. · 2026','Beyond the Desk','https://arxiv.org/abs/2603.19504']
+          ],'In <em>Beyond the Desk</em>, Irene Hou, Professor Philip Guo and their colleagues describe how much laboratory work depends on tacit knowledge. With Professor Guo, I’d like to study how a novice watching a demonstration learns what an expert pays attention to. Could a system demonstrate two slightly different finger movements on a violin so a learner could hear the difference and reproduce it?',
+            comparison('Drosos & Guo · One data science stream (D1)',['Observation'],null,[['Outlier','13–0 score → news search to verify the result'],['Chart selection','Several plots → choice of plots left unexplained']]))}
+        </details>
+        <details class="school">
+          <summary>UCLA</summary>
+          ${researcher('Xiang “Anthony” Chen','Scientific hypothesis generation','https://hci.prof/',[
+            ['Liu et al. · 2026 · Table 3d','Behavioral Indicators of Overreliance','https://arxiv.org/abs/2602.11567'],
+            ['Jeon et al. · 2026','HALO','https://arxiv.org/abs/2607.18564']
+          ],'Professor Xiang “Anthony” Chen’s team built HALO to help chemists develop hypotheses. With him, I would investigate how to bring earlier findings to a scientist’s attention when they challenge an emerging hypothesis.',
+            comparison('Article summarization · observations at 50–60 s',['Navigation and editing'],null,[['Higher overreliance','Broad scrolling → long paste'],['Lower overreliance','Targeted clicks → typing and deletion']]))}
+          ${researcher('J.D. Zamfirescu-Pereira','Evaluation criteria','https://zamfi.net/',[
+            ['Shankar et al. · 2024','Who Validates the Validators?','https://arxiv.org/abs/2404.12272'],
+            ['Zamfirescu-Pereira et al. · 2025 · §6.1.3','Beyond Code Generation','https://arxiv.org/abs/2503.06911']
+          ],'Professors J.D. Zamfirescu-Pereira and Eunice Jun found that PAIL helped programmers explore more alternatives but could also overwhelm them. With them, I would study when a single question is enough.',
+            comparison('Features participants valued in PAIL · responses overlap',['Out of 11'],11,[['Design panel',10],['Decision summaries and tracking',8],['Rationales and alternatives',7]]))}
+          ${researcher('Eunice Jun','Domain assumptions','https://samueli.ucla.edu/people/eunice-jun/',[
+            ['Jun et al. · 2024 · Table 2','rTisane','https://emjun.github.io/assets/files/jun2024rTisane.pdf'],
+            ['Zamfirescu-Pereira et al. · 2025','Beyond Code Generation','https://arxiv.org/abs/2503.06911']
+          ],'Researchers would assess a claim about which search worked better. Some would see my question in the margin (“What happened to the first list?”), others a direct account of what disappeared, and a third group neither. I would examine which sources they revisit and whether they revise the claim when warranted. Weeks later, without assistance, they would encounter a classifier whose accuracy had improved. Would they check whether it now fails on cases it once handled correctly?',
+            comparison('Analysts who produced a statistical model · paired observations',['Out of 11'],11,[['Without rTisane',8],['With rTisane',11]]))}
+        </details>
+        <details class="school">
+          <summary>Columbia University</summary>
+          ${researcher('Lydia B. Chilton','Journalistic angle ideation','https://www.cs.columbia.edu/~chilton/chilton.html',[
+            ['Petridis et al. · 2023 · Table 2','AngleKindling','https://www.cs.columbia.edu/~chilton/web/my_publications/Petridis_AngleKindling_CHI_2023.pdf#page=9'],
+            ['Kim et al. · 2023','Metaphorian','https://doi.org/10.1145/3563657.3595996']
+          ],'I would like to work with Chilton on the gap between generating an alternative and acting on it. Could a rival prediction, linked to a specific passage, prompt a researcher to change a planned comparison? Independent readers would assess the justification for each revision.',
+            `<p>Chilton and her colleagues developed <a href="https://doi.org/10.1145/3544548.3580907">AngleKindling</a> to help journalists develop competing interpretations of a press release. Twelve professional journalists compared it with INJECT.</p>`+
+            comparison('Mean ratings on a seven-point scale',['AngleKindling','INJECT'],7,[['Helpfulness',6.17,3.92],['Willingness to pursue',6.33,4.5],['Mental demand',1.83,3.42]],2)+
+            `<p>Journalists rated AngleKindling more helpful and less demanding. The difference in willingness to pursue an angle was inconclusive (<i>p</i> = .058).</p>`)}
         </details>
       </section>
     </aside>`;
