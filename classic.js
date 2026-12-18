@@ -479,6 +479,16 @@ function researchQuestions() {
             ['Yang et al. · 2026 · Fig. 3','What Prompts Don’t Say','https://aclanthology.org/2026.findings-acl.441/']
           ],'I want to study when researchers accept, revise, or reject a suggested connection and what evidence they consult to make that judgment.',
             comparison('Requirements with an accuracy drop over 20 percentage points after a model update',['Percent'],10,[['Specified',3],['Unspecified',5.9]],1))}
+          ${researcher('Haiyi Zhu','Participatory design of AI agents','https://www.hcii.cmu.edu/people/haiyi-zhu',[
+            ['Smith et al. · 2020','Keeping Community in the Loop','https://arxiv.org/abs/2001.04879'],
+            ['Kuo et al. · 2026 · Fig. 7','Botender','https://arxiv.org/pdf/2509.25492#page=11']
+          ],'Involving practitioners in deciding what an agent should reveal and permit them to change',
+            comparison('Which examples revealed more ways to improve the bot’s instructions?',['Out of 90'],90,[['Botender',58],['Baseline',17],['No difference',15]]))}
+          ${researcher('Jeffrey P. Bigham','Collaborative web navigation','https://www.hcii.cmu.edu/people/jeffrey-bigham',[
+            ['Huq et al. · 2025 · Table 2','CowPilot','https://aclanthology.org/2025.naacl-demo.17.pdf#page=5'],
+            ['Huq et al. · 2026','Modeling Distinct Human Interaction in Web Agents','https://aclanthology.org/2026.findings-emnlp.2029/']
+          ],'Supervision of web agents · when people intervene and when they take over',
+            comparison('Task accuracy on a subset of WebArena · CowPilot',['Percent'],100,[['GPT-4o alone',48],['Human alone',89],['Human and GPT-4o',95]]))}
         </details>
         <details class="school">
           <summary>Georgia Tech</summary>
@@ -497,6 +507,16 @@ function researchQuestions() {
             ['Gombolay et al. · 2017','Computational Design of Mixed-Initiative Human–Robot Teaming','https://doi.org/10.1177/0278364916688255']
           ],'Supervision when a system’s actions have physical consequences · decision-making authority after a change of goal',
             comparison('Mean rescheduling time · 24 participants, 2014',['Seconds'],315,[['Manual',315],['Semi-autonomous',108],['Autonomous',30]]))}
+          ${researcher('Mark O. Riedl','Counterfactual explanations','https://faculty.cc.gatech.edu/~riedl/',[
+            ['Singh et al. · 2026','Counterfactual Explanations for Agentic Workflows','https://eilab.gatech.edu/pubs/Singh2026Introspective.pdf'],
+            ['Okamoto et al. · 2026 · Table 2','Explainable Model Routing for Agentic Workflows','https://arxiv.org/pdf/2604.03527#page=5']
+          ],'Changing a goal partway through an agent’s task · which earlier decisions still matter',
+            comparison('Topaz example · tasks assigned to Mistral Small as cost sensitivity increases',['Out of 6'],6,[['0.0',0],['0.5',2],['1.0',5]]))}
+          ${researcher('Sonia Chernova','Confidence-based autonomy','https://ml.gatech.edu/people/sonia-chernova',[
+            ['Chernova & Veloso · 2009 · Fig. 8','Interactive Policy Learning through Confidence-Based Autonomy','https://arxiv.org/pdf/1401.3439#page=18'],
+            ['Chernova & Veloso · 2010','Confidence-Based Multi-Robot Learning from Demonstration','https://www.cs.cmu.edu/~mmv/papers/10ijsr-ChernovaVeloso.pdf']
+          ],'Adaptive autonomy · when to request a demonstration and when to let a teacher correct the action',
+            comparison('Simulated driving · demonstrations before requests stopped, without corrective teaching',['Demonstrations'],1008,[['Single fixed threshold',1008],['Multiple adaptive thresholds',504]]))}
         </details>
         <details class="school">
           <summary>UC San Diego</summary>
@@ -540,6 +560,11 @@ function researchQuestions() {
             `<p>Chilton and her colleagues developed <a href="https://doi.org/10.1145/3544548.3580907">AngleKindling</a> to help journalists develop competing interpretations of a press release. Twelve professional journalists compared it with INJECT.</p>`+
             comparison('Mean ratings on a seven-point scale',['AngleKindling','INJECT'],7,[['Helpfulness',6.17,3.92],['Willingness to pursue',6.33,4.5],['Mental demand',1.83,3.42]],2)+
             `<p>Journalists rated AngleKindling more helpful and less demanding. The difference in willingness to pursue an angle was inconclusive (<i>p</i> = .058).</p>`)}
+          ${researcher('Xuhai “Orson” Xu','Adaptive interventions','https://www.vagelos.columbia.edu/profile/xuhai-o-xu-phd',[
+            ['Xu et al. · 2022','TypeOut','https://sea-lab.space/publication/xu-typeout-2022/'],
+            ['Orzikulova et al. · 2024 · §6.4.1','Time2Stop','https://arxiv.org/pdf/2403.05584#page=12']
+          ],'Learning from participants and domain specialists before deciding what a health-centered system should predict or how it should intervene',
+            comparison('Time2Stop · visits to monitored apps as a percentage of baseline frequency',['Percent'],100,[['Baseline week',100],['Control',93],['Personalized',92.2],['Adaptive with explanation',91.7],['Adaptive without explanation',89.8]],1))}
         </details>
       </section>
     </aside>`;
