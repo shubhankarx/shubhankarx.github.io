@@ -3,7 +3,15 @@ import { projectScene } from './project-motion.js';
 const chapters = [
   ['main','Introduction'],['highlights','Highlights'],['research','Projects'],
   ['code','Code & demos'],['publications','Publications'],['education','Education'],
-  ['cv','Experience'],['skills','Skills'],['contact','Contact']
+  ['cv','Experience'],['skills','Skills'],['questions','Questions','Research questions'],['contact','Contact']
+];
+const foundations = [
+  ['Co-adaptation','Wendy E. Mackay','https://www.persee.fr/doc/intel_0769-4113_2000_num_30_1_1597'],
+  ['Instrumental interaction','Michel Beaudouin-Lafon','https://doi.org/10.1145/332040.332473'],
+  ['Reification, polymorphism and reuse','Michel Beaudouin-Lafon and Wendy E. Mackay','https://doi.org/10.1145/345513.345267'],
+  ['Physical guidance in mid-air gestures','Mathieu Nancel and colleagues','https://3dvar.com/Nancel2011Mid.pdf'],
+  ['Intimate musical control','David Wessel and Matthew Wright','https://cnmat.berkeley.edu/sites/default/files/2002_problems-and-prospects-for-intimate-musical-control-of-computers.pdf'],
+  ['Reflexive thematic analysis','Virginia Braun and Victoria Clarke','https://www.thematicanalysis.net/']
 ];
 const shortNames = {
   tune:'Tune Crafter',cockpit:'Cockpit trading',gpu:'GPU transformers',samsung:'Samsung apps',
@@ -177,13 +185,66 @@ function projectDetail(key,view) {
   for(const media of all('.project-videos,.project-gallery',card)) group.append(media.cloneNode(true));
   return group;
 }
+function researchQuestions() {
+  const group=node('div','deck-questions');
+  group.innerHTML=`
+    <div class="question-pair">
+      <section>
+        <h2>AI</h2>
+        <h3>Can a search model challenge my prediction?</h3>
+        <p>I’d search with and without my prediction. Which studies from other fields would prompt me to change my experiment?</p>
+      </section>
+      <section>
+        <h2>HCI</h2>
+        <h3>Can I see why a paper dropped out?</h3>
+        <p>I’d let researchers edit one assumption at a time. Can they trace a missing paper to the change that ruled it out?</p>
+      </section>
+    </div>
+    <aside class="question-side" aria-label="Projects and people">
+      <section>
+        <h2>Project inspiration</h2>
+        <p><a href="${route('research/tune')}">Tune Crafter →</a><br>I thought freer gestures gave musicians more control. A study of wall displays made me reconsider.</p>
+        <p><a href="/paper.html?id=search">Which References Survive? →</a><br>Searching by abstract raised matches from 2,885 to 3,920, but 1,135 of the originals disappeared.</p>
+      </section>
+      <section>
+        <h2>Why these professors?</h2>
+        <div class="research-path">
+          <strong>AI</strong>
+          <a href="https://savvaspetridis.github.io/papers/anglekindling.pdf">AngleKindling</a>
+          <a href="https://www.cs.columbia.edu/~chilton/chilton.html">Lydia B. Chilton</a>
+        </div>
+        <p>Chilton’s team helps reporters find leads in press releases. I’d adapt that method to challenge predictions.</p>
+        <div class="research-path">
+          <strong>HCI</strong>
+          <a href="https://arxiv.org/abs/2408.01703">WaitGPT</a>
+          <a href="https://haijunxia.ucsd.edu/">Haijun Xia</a>
+        </div>
+        <p>Xia’s team lets analysts revise a step as it runs. I’d test that idea with researchers refining a search.</p>
+      </section>
+    </aside>
+    <section class="hci-foundations">
+      <h2>Intellectual foundations in HCI</h2>
+      <p>I want people to be able to teach the tools they learn to use.</p>
+      <ul></ul>
+    </section>`;
+  const list=group.querySelector('ul');
+  for(const [idea,authors,url] of foundations) {
+    const item=node('li');
+    item.append(link(idea,url),' ('+authors+')');
+    list.append(item);
+  }
+  return group;
+}
 function chapterContent(id) {
+  if(id==='questions') return researchQuestions();
   if(id==='research') return currentProject ? projectDetail(currentProject,tab) : projectIndex();
   if(id==='main') {
     const intro=node('div','deck-intro');
     intro.append(document.querySelector('.hero-inner .intro-portrait').cloneNode(true));
     const bio=text('.hero-desc');
-    intro.append(node('p','deck-byline',text('.hero-label')),document.querySelector('.pub-top').cloneNode(true),document.querySelector('.hero-photos').cloneNode(true),node('p','deck-bio',bio));
+    const byline=node('p','deck-byline',text('.hero-label'));
+    byline.append(link('Research questions →',route('questions')));
+    intro.append(byline,document.querySelector('.pub-top').cloneNode(true),document.querySelector('.hero-photos').cloneNode(true),node('p','deck-bio',bio));
     const brief=node('div','deck-brief');brief.append(node('p','',bio.split('. ')[0]+'.'),link('Full introduction →',route('main/bio')));intro.append(brief);
     const links=linksFrom('.hero-ctas a');
     for(const a of links.children) {
@@ -246,7 +307,7 @@ function layout() {
   if(!frame.clientWidth || !frame.clientHeight) return;
   flow.classList.remove('deck-tight','deck-paged');
   flow.style.transform='';
-  if(flow.querySelector('.project-videos,.project-gallery')) {page=0;pages=1;updateControls();return;}
+  if(flow.querySelector('.project-videos,.project-gallery,.deck-questions')) {page=0;pages=1;updateControls();return;}
   // Publications keep their briefs and page instead of shrinking to titles.
   if(current!=='publications' && flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-tight');
   if(flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-paged');
@@ -268,12 +329,12 @@ function render(focus) {
   for(const a of rail.children) {
     if(a.hash==='#'+current) a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   }
-  const label=chapters[sectionIndex()][1], bio=current==='main'&&key==='bio';
+  const [,label,heading=label]=chapters[sectionIndex()], bio=current==='main'&&key==='bio';
   let content=chapterContent(current);
   const entries=all('.deck-entry',content);entryCount=entries.length;
   entryIndex=key&&/^\d+$/.test(key)&&entries[Number(key)-1]?Number(key)-1:-1;
   const entryTitle=el=>text('h2,strong',el);
-  title.textContent=currentProject?text('.project-title',cards.get(currentProject)):entryIndex>=0?entryTitle(entries[entryIndex]):bio?'About my work':current==='main'?text('.hero-headline'):current==='contact'?text('.contact-headline'):label;
+  title.textContent=currentProject?text('.project-title',cards.get(currentProject)):entryIndex>=0?entryTitle(entries[entryIndex]):bio?'About my work':current==='main'?text('.hero-headline'):current==='contact'?text('.contact-headline'):heading;
   if(entryIndex>=0) content=entries[entryIndex];
   else if(bio) content=node('p','deck-bio',text('.hero-desc'));
   else entries.forEach((el,i)=>{

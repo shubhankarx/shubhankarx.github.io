@@ -26,7 +26,47 @@
 .deck-flow h2,.deck-flow h3,.deck-flow h4{font-size:1.08rem;line-height:1.22;margin:0 0 .3rem;font-weight:650;letter-spacing:-.015em}
 .deck-byline,.deck-date,.deck-caption,.deck-tags{color:var(--muted);font-size:.84rem}
 .deck-bio{max-width:66ch;font-size:clamp(1rem,1.6vw,1.45rem);line-height:1.55}
-.deck-intro .deck-byline{margin-bottom:1rem}
+.deck-intro .deck-byline{display:flex;align-items:center;flex-wrap:wrap;column-gap:1rem;margin-bottom:1rem}
+.deck-byline a{color:var(--fg);font-weight:550;padding-block:.45rem}
+.deck-byline a,.deck-questions a{text-decoration:underline;text-underline-offset:.2em}
+.deck-byline a:hover,.deck-questions a:hover{text-decoration-thickness:2px}
+.deck-questions{--gap:clamp(.9rem,2vh,1.5rem);display:grid;grid-template-columns:1.2fr 1fr;grid-template-areas:"questions side" "foundations side";align-items:start;align-content:start;gap:var(--gap) clamp(1.5rem,3vw,3.5rem);padding:.35rem;line-height:1.4}
+.deck-questions :where(section){padding:0}
+.deck-questions a{font-weight:550;color:var(--fg)}
+.question-pair{grid-area:questions}
+.question-pair section+section,.hci-foundations{border-top:1px solid var(--border);padding-top:var(--gap)}
+.question-pair section+section{margin-top:var(--gap)}
+.question-pair h2,.research-path strong{font:600 .82rem var(--mono);letter-spacing:.06em}
+.question-pair h3,.hci-foundations h2,.question-side h2{font:400 clamp(1.28rem,1.65vw,1.75rem)/1.13 var(--serif);letter-spacing:-.02em}
+.question-pair h3{font-size:clamp(1.4rem,2.05vw,2.25rem);text-wrap:balance;margin:.4rem 0 .6rem}
+.hci-foundations{grid-area:foundations;border-color:var(--fg)}
+.hci-foundations p{font-size:.95rem}
+.hci-foundations ul{margin:.8rem 0 0;padding:0;display:grid;gap:.5rem;list-style:none;font-size:.9rem;color:var(--muted)}
+.question-side{grid-area:side;display:grid;gap:var(--gap);font-size:.91rem}
+.question-side section{border:1px solid var(--border);background:var(--card-bg);padding:var(--gap) clamp(.9rem,1.5vw,1.6rem);border-radius:8px}
+.question-side h2{margin-bottom:.75rem}
+.question-side p+p,.question-side p+.research-path{margin-top:.8rem}
+.research-path{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center;margin-bottom:.35rem}
+.research-path strong{display:grid;place-items:center;border-radius:50%;width:2.45rem;aspect-ratio:1;background:var(--fg);color:var(--bg)}
+.research-path a{display:flex;align-items:center;min-height:2.5rem;font-size:.9rem}
+.research-path a:before{content:"";flex:1 0 .75rem;height:.48rem;background:var(--muted);clip-path:polygon(0 44%,calc(100% - 6px) 44%,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,calc(100% - 6px) 56%,0 56%);margin:0 .35rem}
+@media(min-width:970px) and (max-height:850px){
+ .classic-deck[data-chapter=questions] .deck-page{padding-block:2vh;gap:1.5vh}
+ .deck-questions{--gap:.7rem;font-size:.95rem}
+ .question-pair h3{font-size:1.48rem;margin:.2rem 0 .35rem}
+ .hci-foundations ul{margin-top:.5rem;gap:.25rem;font-size:.86rem}
+ .question-side section{padding:.75rem 1rem}
+ .question-side h2{margin-bottom:.4rem}
+ .question-side p+p,.question-side p+.research-path{margin-top:.5rem}
+}
+@media(max-width:360px){
+ .research-path strong{width:2rem;font-size:.75rem}
+ .research-path a{font-size:.81rem}
+ .research-path a:before{margin:0 .2rem;flex-basis:.6rem}
+}
+@media(max-width:969px){
+ .deck-questions{grid-template-columns:1fr;grid-template-areas:"questions" "side" "foundations"}
+}
 .deck-links,.deck-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:.42rem 1rem}
 .deck-links{margin:.7rem 0 0}
 .deck-intro .deck-links{max-width:670px;margin-top:1.3rem}
@@ -144,7 +184,7 @@
  .deck-copy .deck-lead{font-size:1.02rem}
  .deck-copy>a,.deck-brief a{min-height:40px;display:inline-flex;align-items:center;margin-top:.4rem}
 }
-.deck-flow:has(.project-videos,.project-gallery){height:100%;overflow-y:auto}
+.deck-flow:has(.project-videos,.project-gallery,.deck-questions){height:100%;overflow-y:auto}
 .deck-marks{display:flex;flex-wrap:wrap;gap:.5rem .6rem;list-style:none;margin:.4rem 0 0;padding:0}
 .deck-marks li{display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--border);border-radius:99px;padding:.3rem .8rem .3rem .6rem;font:400 .8rem var(--mono)}
 .deck-marks svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
