@@ -369,7 +369,7 @@ function researchQuestions() {
         <summary>Citation graph by author</summary>
       </details>
     </div>
-    <aside class="question-side" aria-label="Evidence and prospective collaborations">
+    <aside class="question-side" aria-label="Project inspiration and researchers">
       <section>
         <h2>Project inspiration</h2>
         <details>
@@ -416,7 +416,7 @@ function researchQuestions() {
         </details>
       </section>
       <section>
-        <h2>Prospective collaborations</h2>
+        <h2>Researchers I’d like to collaborate with</h2>
         <details>
           <summary><span>Lydia B. Chilton <small>Columbia University</small></span></summary>
           <div class="research-note">

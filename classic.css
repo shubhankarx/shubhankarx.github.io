@@ -46,7 +46,7 @@
 .question-pair>details:not(.research-aim)>summary{padding-block:1.05rem;font-size:1.06rem}
 .question-side{display:grid;gap:clamp(1rem,2vh,1.5rem);font-size:.95rem}
 .question-side section{border:1px solid var(--border);background:var(--card-bg);padding:1.1rem clamp(1rem,1.6vw,1.7rem) .45rem;border-radius:8px;min-width:0}
-.question-side h2{font:400 clamp(1.35rem,1.7vw,1.8rem)/1.12 var(--serif);letter-spacing:-.02em;margin-bottom:.35rem}
+.question-side h2{font:400 clamp(1.35rem,1.7vw,1.8rem)/1.12 var(--serif);letter-spacing:-.02em;margin-bottom:.35rem;text-wrap:balance}
 .question-side summary::after,.research-note summary::after{width:.8rem;height:.8rem}
 .research-note{font-size:.96rem;line-height:1.53;max-width:64ch;padding-bottom:1.1rem}
 .research-note p+*,.research-note table+p{margin-top:.85rem}
