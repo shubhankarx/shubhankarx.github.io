@@ -327,6 +327,8 @@ function updateControls() {
   counter.textContent=context+(pages>1?' · Page '+(page+1)+' of '+pages:'');
   progress.max=chapters.length;progress.value=i+1;
 }
+// Keep fractional column widths so the left edge stays aligned on later pages.
+function pageStep() {return frame.getBoundingClientRect().width+24;}
 function layout() {
   if(!frame.clientWidth || !frame.clientHeight) return;
   flow.classList.remove('deck-tight','deck-paged');
@@ -336,7 +338,7 @@ function layout() {
   // Skills on wide screens, where the marks would vanish in the title list.
   if(current!=='publications' && current!=='writing' && !(current==='skills' && innerWidth>=900) && flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-tight');
   if(flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-paged');
-  const step=frame.clientWidth+24;
+  const step=pageStep();
   pages=Math.max(1,Math.ceil((flow.scrollWidth+24-1)/step));
   page=Math.min(page,pages-1);
   if(page) flow.style.transform='translateX('+(-page*step)+'px)';
@@ -391,12 +393,16 @@ function go(path) {location.hash=path;}
 flow.addEventListener('focusin',event=>{
   if(pages===1) return;
   const offset=event.target.getBoundingClientRect().left-frame.getBoundingClientRect().left;
-  const target=Math.max(0,Math.min(pages-1,page+Math.floor((offset+5)/(frame.clientWidth+24))));
+  const target=Math.max(0,Math.min(pages-1,page+Math.floor((offset+5)/pageStep())));
   if(page!==target) {page=target;layout();}
 });
-function move(direction) {
+function turnPage(direction) {
   const target=page+direction;
-  if(target>=0&&target<pages) {page=target;layout();title.focus({preventScroll:true});return;}
+  if(target<0||target>=pages) return false;
+  page=target;layout();title.focus({preventScroll:true});return true;
+}
+function move(direction) {
+  if(turnPage(direction)) return;
   if(location.hash==='#main/bio'&&direction<0) {go('main');return;}
   if(entryIndex>=0) {
     const i=entryIndex+direction;
@@ -414,8 +420,41 @@ function move(direction) {
 }
 previous.onclick=()=>move(-1);next.onclick=()=>move(1);
 picker.onchange=()=>go(picker.value);
+
+// Keep scrolling within Publications. Only the deck controls can cross sections.
+function pagingPublications() {
+  return current==='publications' && entryIndex<0 && pages>1;
+}
+function dominantDelta(x,y) {return Math.abs(x)>Math.abs(y)?x:y;}
+const gestureThreshold=40;
+let wheelDistance=0, wheelTimer, swipeStart;
+frame.addEventListener('wheel',event=>{
+  if(!pagingPublications()||event.ctrlKey||event.metaKey||event.defaultPrevented) return;
+  const delta=dominantDelta(event.deltaX,event.deltaY);
+  const unit=event.deltaMode===1?16:event.deltaMode===2?frame.clientHeight:1;
+  // A trackpad keeps sending momentum events after the fingers lift.
+  clearTimeout(wheelTimer);
+  wheelTimer=setTimeout(()=>{wheelDistance=0;},160);
+  if(delta*wheelDistance<0) wheelDistance=0;
+  if(Math.abs(wheelDistance)>=gestureThreshold) return;
+  wheelDistance+=delta*unit;
+  if(Math.abs(wheelDistance)>=gestureThreshold) turnPage(Math.sign(wheelDistance));
+},{passive:true});
+frame.addEventListener('touchstart',event=>{
+  swipeStart=pagingPublications()&&event.touches.length===1?event.touches[0]:null;
+},{passive:true});
+frame.addEventListener('touchend',event=>{
+  const start=swipeStart, end=event.changedTouches[0];
+  swipeStart=null;
+  if(!start||!pagingPublications()||event.defaultPrevented||!getSelection().isCollapsed) return;
+  const distance=dominantDelta(start.clientX-end.clientX,start.clientY-end.clientY);
+  if(Math.abs(distance)>=gestureThreshold) turnPage(Math.sign(distance));
+},{passive:true});
 addEventListener('keydown',event=>{
   if(event.defaultPrevented||event.altKey||event.metaKey||event.ctrlKey||event.shiftKey||event.target.closest('select,input,textarea,video,.project-gallery,#flock-dock,.portfolio-nav')) return;
+  if(pagingPublications()&&(event.key==='ArrowDown'||event.key==='ArrowUp')) {
+    event.preventDefault();turnPage(event.key==='ArrowDown'?1:-1);
+  }
   if(event.key==='ArrowRight'||event.key==='ArrowLeft') {event.preventDefault();move(event.key==='ArrowRight'?1:-1);}
   if(event.key==='Escape'&&currentProject) {
     event.preventDefault();clearTimeout(previewTimer);
