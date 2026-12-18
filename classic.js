@@ -23,35 +23,35 @@ const shortNames = {
 // Language and tool marks drawn from geometry (arcs, lines, rounded boxes) on a 24-unit grid.
 // They are not the official logos. Stroke and colour come from the page's CSS.
 const languageMarks = {
-  'Python':'<rect x="4" y="3" width="11" height="9" rx="3"/><rect x="9" y="12" width="11" height="9" rx="3"/><circle class="d" cx="7.5" cy="6.5" r=".6"/><circle class="d" cx="16.5" cy="17.5" r=".6"/>',
+  'Python':'<rect class="f" x="4" y="3" width="11" height="9" rx="3"/><rect x="9" y="12" width="11" height="9" rx="3"/><circle class="d" cx="7.5" cy="6.5" r=".6"/><circle class="d" cx="16.5" cy="17.5" r=".6"/>',
   'C':'<path d="M17.75 7.18A7.5 7.5 0 1 0 17.75 16.82"/>',
   'C++':'<path d="M10.83 8.79A5 5 0 1 0 10.83 15.21"/><path d="M14.8 10.1v3.8M12.9 12h3.8M20 10.1v3.8M18.1 12h3.8"/>',
-  'JavaScript':'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M10.5 8.5v5.5a2 2 0 0 1-3.5 1.3"/><path d="M17 9.2c-.6-.8-1.4-1-2.2-1-1.2 0-2 .6-2 1.5 0 2.2 4.4 1.2 4.4 3.6 0 1-.9 1.8-2.2 1.8-1 0-1.9-.4-2.3-1.2"/>',
-  'Java':'<path d="M5 11h11v4a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 12h1.5a2 2 0 0 1 0 4H16"/><path d="M8 3c-1 1.5 1 2.5 0 4M12 3c-1 1.5 1 2.5 0 4"/><path d="M4 21.5h13"/>',
-  'Kotlin':'<path d="M4 4h16l-8 8 8 8H4z"/>',
-  'SQL':'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
+  'JavaScript':'<rect class="f" x="3" y="3" width="18" height="18" rx="3"/><path d="M10.5 8.5v5.5a2 2 0 0 1-3.5 1.3"/><path d="M17 9.2c-.6-.8-1.4-1-2.2-1-1.2 0-2 .6-2 1.5 0 2.2 4.4 1.2 4.4 3.6 0 1-.9 1.8-2.2 1.8-1 0-1.9-.4-2.3-1.2"/>',
+  'Java':'<path class="f" d="M5 11h11v4a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 12h1.5a2 2 0 0 1 0 4H16"/><path d="M8 3c-1 1.5 1 2.5 0 4M12 3c-1 1.5 1 2.5 0 4"/><path d="M4 21.5h13"/>',
+  'Kotlin':'<path class="f" d="M4 4h16l-8 8 8 8H4z"/>',
+  'SQL':'<ellipse class="f" cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
   'C#':'<path d="M13.6 8.14A6 6 0 1 0 13.6 15.86"/><path d="M17.5 8v8M20.5 8v8M15.5 10.5h7M15.5 13.5h7"/>',
-  'TypeScript':'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 9h9M12 9v7.5"/>',
-  'PyTorch':'<path d="M12 3c3 3.5 5 6 5 9.5a5 5 0 0 1-10 0C7 9 9 6.5 12 3z"/><circle class="d" cx="12" cy="14" r="1.3"/>',
-  'TensorFlow':'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
-  'CUDA':'<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
-  'PySpark':'<path d="M12 3c.8 5 2.2 6.4 7 9-4.8 2.6-6.2 4-7 9-.8-5-2.2-6.4-7-9 4.8-2.6 6.2-4 7-9z"/>',
-  'NumPy / Pandas':'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/>',
-  'Transformers':'<circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/><path d="M6 7.6v8.8M12 7.6v8.8M18 7.6v8.8M6 7.6l6 8.8M18 7.6l-6 8.8"/>',
-  'MPI / OpenMP':'<circle cx="5.5" cy="5.5" r="2"/><circle cx="18.5" cy="5.5" r="2"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/><path d="M7.5 5.5h9M7.5 18.5h9M5.5 7.5v9M18.5 7.5v9M7 7l10 10M17 7L7 17"/>',
-  'Git':'<circle cx="7" cy="5" r="2"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="9" r="2"/><path d="M7 7v10M17 11v1.5a3 3 0 0 1-3 3H7"/>',
-  'Docker':'<rect x="8" y="4" width="4" height="4"/><rect x="4" y="8" width="4" height="4"/><rect x="8" y="8" width="4" height="4"/><rect x="12" y="8" width="4" height="4"/><path d="M3 14.5h17.5c-.6 3-3.2 5-7 5H9.5c-3.4 0-5.9-2-6.5-5z"/>',
-  'Kubernetes':'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><path d="M12.00 9.80L12.00 4.00M13.91 10.90L18.93 8.00M13.91 13.10L18.93 16.00M12.00 14.20L12.00 20.00M10.09 13.10L5.07 16.00M10.09 10.90L5.07 8.00"/>',
-  'AWS':'<path d="M7 18.5a4.5 4.5 0 0 1-.4-8.98 5.5 5.5 0 0 1 10.6 1.2A3.9 3.9 0 0 1 17 18.5z"/>',
-  'Jenkins':'<circle cx="12" cy="8.5" r="4.5"/><path d="M12 17l-4-2v4zM12 17l4-2v4z"/><path d="M5 21.5c.5-1.7 1.5-2.4 3-2.8M19 21.5c-.5-1.7-1.5-2.4-3-2.8"/>',
-  'Android':'<path d="M5 15a7 7 0 0 1 14 0z"/><path d="M8 6.5L6.5 4M16 6.5L17.5 4"/><circle class="d" cx="9.5" cy="12" r=".6"/><circle class="d" cx="14.5" cy="12" r=".6"/><path d="M5 19.5h14"/>',
-  'Angular':'<path d="M12 3l8 3-1.3 11L12 21l-6.7-4L4 6z"/><path d="M9 16l3-7 3 7M10 13.5h4"/>',
-  'Figma':'<path d="M9 3h3v6H9a3 3 0 0 1 0-6zM12 3h3a3 3 0 0 1 0 6h-3zM9 9h3v6H9a3 3 0 0 1 0-6zM9 15h3v3a3 3 0 1 1-3-3z"/><circle cx="15" cy="12" r="3"/>',
-  'Adobe XD':'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8l8 8M16 8l-8 8"/>',
-  'UX Research':'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
-  'User Studies':'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M15 14.5a4.5 4.5 0 0 1 5.5 4.5"/>',
+  'TypeScript':'<rect class="f" x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 9h9M12 9v7.5"/>',
+  'PyTorch':'<path class="f" d="M12 3c3 3.5 5 6 5 9.5a5 5 0 0 1-10 0C7 9 9 6.5 12 3z"/><circle class="d" cx="12" cy="14" r="1.3"/>',
+  'TensorFlow':'<path class="f" d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  'CUDA':'<rect class="f" x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
+  'PySpark':'<path class="f" d="M12 3c.8 5 2.2 6.4 7 9-4.8 2.6-6.2 4-7 9-.8-5-2.2-6.4-7-9 4.8-2.6 6.2-4 7-9z"/>',
+  'NumPy / Pandas':'<rect class="f" x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/>',
+  'Transformers':'<circle class="f" cx="6" cy="6" r="1.6"/><circle class="f" cx="12" cy="6" r="1.6"/><circle class="f" cx="18" cy="6" r="1.6"/><circle class="f" cx="6" cy="18" r="1.6"/><circle class="f" cx="12" cy="18" r="1.6"/><circle class="f" cx="18" cy="18" r="1.6"/><path d="M6 7.6v8.8M12 7.6v8.8M18 7.6v8.8M6 7.6l6 8.8M18 7.6l-6 8.8"/>',
+  'MPI / OpenMP':'<circle class="f" cx="5.5" cy="5.5" r="2"/><circle class="f" cx="18.5" cy="5.5" r="2"/><circle class="f" cx="5.5" cy="18.5" r="2"/><circle class="f" cx="18.5" cy="18.5" r="2"/><path d="M7.5 5.5h9M7.5 18.5h9M5.5 7.5v9M18.5 7.5v9M7 7l10 10M17 7L7 17"/>',
+  'Git':'<circle class="f" cx="7" cy="5" r="2"/><circle class="f" cx="7" cy="19" r="2"/><circle class="f" cx="17" cy="9" r="2"/><path d="M7 7v10M17 11v1.5a3 3 0 0 1-3 3H7"/>',
+  'Docker':'<rect class="f" x="8" y="4" width="4" height="4"/><rect class="f" x="4" y="8" width="4" height="4"/><rect class="f" x="8" y="8" width="4" height="4"/><rect class="f" x="12" y="8" width="4" height="4"/><path d="M3 14.5h17.5c-.6 3-3.2 5-7 5H9.5c-3.4 0-5.9-2-6.5-5z"/>',
+  'Kubernetes':'<circle class="f" cx="12" cy="12" r="8"/><circle class="f" cx="12" cy="12" r="2.2"/><path d="M12.00 9.80L12.00 4.00M13.91 10.90L18.93 8.00M13.91 13.10L18.93 16.00M12.00 14.20L12.00 20.00M10.09 13.10L5.07 16.00M10.09 10.90L5.07 8.00"/>',
+  'AWS':'<path class="f" d="M7 18.5a4.5 4.5 0 0 1-.4-8.98 5.5 5.5 0 0 1 10.6 1.2A3.9 3.9 0 0 1 17 18.5z"/>',
+  'Jenkins':'<circle class="f" cx="12" cy="8.5" r="4.5"/><path d="M12 17l-4-2v4zM12 17l4-2v4z"/><path d="M5 21.5c.5-1.7 1.5-2.4 3-2.8M19 21.5c-.5-1.7-1.5-2.4-3-2.8"/>',
+  'Android':'<path class="f" d="M5 15a7 7 0 0 1 14 0z"/><path d="M8 6.5L6.5 4M16 6.5L17.5 4"/><circle class="d" cx="9.5" cy="12" r=".6"/><circle class="d" cx="14.5" cy="12" r=".6"/><path d="M5 19.5h14"/>',
+  'Angular':'<path class="f" d="M12 3l8 3-1.3 11L12 21l-6.7-4L4 6z"/><path d="M9 16l3-7 3 7M10 13.5h4"/>',
+  'Figma':'<path class="f" d="M9 3h3v6H9a3 3 0 0 1 0-6zM12 3h3a3 3 0 0 1 0 6h-3zM9 9h3v6H9a3 3 0 0 1 0-6zM9 15h3v3a3 3 0 1 1-3-3z"/><circle class="f" cx="15" cy="12" r="3"/>',
+  'Adobe XD':'<rect class="f" x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8l8 8M16 8l-8 8"/>',
+  'UX Research':'<circle class="f" cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
+  'User Studies':'<circle class="f" cx="9" cy="8" r="3"/><circle class="f" cx="17" cy="9" r="2.5"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M15 14.5a4.5 4.5 0 0 1 5.5 4.5"/>',
   'A/B Testing':'<path d="M4 20v-8h6v8M14 20V6h6v14M2.5 20h19"/>',
-  'Prototyping':'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M10 17.5h4"/>'
+  'Prototyping':'<rect class="f" x="5" y="3" width="14" height="18" rx="2.5"/><path d="M10 17.5h4"/>'
 };
 const cards = new Map(Array.from(document.querySelectorAll('.projects-grid > article'),
   card => [card.querySelector('.source-note').dataset.project,card]));
@@ -308,8 +308,9 @@ function layout() {
   flow.classList.remove('deck-tight','deck-paged');
   flow.style.transform='';
   if(flow.querySelector('.project-videos,.project-gallery,.deck-questions')) {page=0;pages=1;updateControls();return;}
-  // Publications keep their briefs and page instead of shrinking to titles.
-  if(current!=='publications' && flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-tight');
+  // Publications keep their briefs and page instead of shrinking to titles; so do
+  // Skills on wide screens, where the marks would vanish in the title list.
+  if(current!=='publications' && !(current==='skills' && innerWidth>=900) && flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-tight');
   if(flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-paged');
   const step=frame.clientWidth+24;
   pages=Math.max(1,Math.ceil((flow.scrollWidth+24-1)/step));
