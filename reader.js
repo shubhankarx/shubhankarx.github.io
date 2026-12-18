@@ -7,6 +7,8 @@
       'Tests when a writing assistant should ask for missing evidence, by giving a small local model each request twice: with the second source present and with it removed.'],
     owes: ['Who Owes the Next Move? Recovering Pending Decisions Across Coding Agents', 'Unpublished working paper · 2026',
       'How can a developer running several coding agents tell which one is waiting for an answer?'],
+    smarttrade: ['Using Generative AI to Predict Data to Improve Latency at the Client', "Advanced Master's Thesis — HPC & AI for Industry, Mines Paris-PSL (with smartTrade Technologies) · 2025",
+      'Uses generative AI to predict data ahead of time, to cut the delay a client sees.'],
     tune: ['Tune Crafter: Gesture-Based Control for AI Music Generation', "Master's Thesis — Inria, Ex-Situ Lab, Université Paris-Saclay · 2024",
       'Interviews with seven experienced musicians about their digital music tools, leading to five design implications and a prototype controlled by gestures.'],
     fusion: ['Collaborative Fusion Design: AI-Assisted Shared Sketching', 'Course report with Karina — Université Paris-Saclay · 2023',
