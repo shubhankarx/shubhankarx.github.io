@@ -6,14 +6,6 @@ const chapters = [
   ['code','Code & demos'],['publications','Publications'],['writing','Letters for a Start'],['education','Education'],
   ['cv','Experience'],['skills','Skills'],['questions','Research questions'],['contact','Contact']
 ];
-const foundations = [
-  ['Co-adaptation','Wendy E. Mackay','https://www.persee.fr/doc/intel_0769-4113_2000_num_30_1_1597'],
-  ['Instrumental interaction','Michel Beaudouin-Lafon','https://doi.org/10.1145/332040.332473'],
-  ['Reification, polymorphism and reuse','Michel Beaudouin-Lafon and Wendy E. Mackay','https://doi.org/10.1145/345513.345267'],
-  ['Physical guidance in mid-air gestures','Mathieu Nancel and colleagues','https://3dvar.com/Nancel2011Mid.pdf'],
-  ['Intimate musical control','David Wessel and Matthew Wright','https://cnmat.berkeley.edu/sites/default/files/2002_problems-and-prospects-for-intimate-musical-control-of-computers.pdf'],
-  ['Reflexive thematic analysis','Virginia Braun and Victoria Clarke','https://www.thematicanalysis.net/']
-];
 const shortNames = {
   tune:'Tune Crafter',cockpit:'Cockpit trading',gpu:'GPU transformers',samsung:'Samsung apps',
   nomads:'Digital Nomads',bmw:'Autonomous braking',dream:'Dream Escape',vr:'Virtual reality',
@@ -190,54 +182,237 @@ function projectDetail(key,view) {
   for(const media of all('.project-videos,.project-gallery',card)) group.append(media.cloneNode(true));
   return group;
 }
+const paperNames = {
+  search:'Which References Survive?',sources:'Asking for What Is Already There',tune:'Tune Crafter',
+  fusion:'Collaborative Fusion Design',smarttrade:'Latency prediction',braking:'Autonomous braking'
+};
+function paperURL(id,page) {return '/paper.html?id='+id+'&page='+page;}
+
+// The same publication can connect several authors to several of my papers.
+function workBranch(work,topic) {
+  const branch=node('details','work-branch'), summary=node('summary');
+  const title=node('span','',topic||work.work);
+  const credit=work.authors.length>2?work.authors[0]+' et al.':work.authors.join(' & ');
+  title.append(node('small','',credit+' · '+work.year));
+  summary.append(title);
+  const body=node('div','research-note');
+  const edges=node('ul','citing-papers');
+  for(const {paper,page,ref,bibliography} of work.citations) {
+    const item=node('li'), source=paperNames[paper]+' · p. '+page+(ref?' ['+ref+']':'');
+    item.append(node('small','',bibliography?'Bibliography entry':'Discussed in'),link(source,paperURL(paper,page)));
+    edges.append(item);
+  }
+  body.append(edges,node('p','',work.note),link('Read the work · '+work.work,work.url));
+  if(work.citations.some(c=>c.paper==='tune'&&c.ref===18)) {
+    body.insertAdjacentHTML('beforeend',`
+      ${comparison('Mean movement time in seconds · one-handed gestures',['Linear','Circular'],15,
+        [['Guided path',9.160,11.340],['Flat surface',9.504,14.380],['Free space',11.981,14.851]],3)}
+      <p>Twelve participants navigated a wall display. Both gestures took longer in free space than along a guided path. These times describe navigation. The effect of guidance on musical accuracy remains an open question.</p>
+      <a href="https://3dvar.com/Nancel2011Mid.pdf#page=9">Nancel et al. · CHI 2011, Table 3</a>`);
+  }
+  if(work.authors.length>2) {
+    const byline=node('details','coauthors');
+    byline.append(node('summary','',work.authors.length+' authors'),node('p','',work.authors.join(', ')));
+    body.append(byline);
+  }
+  branch.append(summary,body);
+  return branch;
+}
+
+function citationGraph(container,works) {
+  const normalize=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+  const authors=new Map();
+  for(const work of works) {
+    for(const author of work.authors) {
+      if(!authors.has(author)) authors.set(author,[]);
+      authors.get(author).push(work);
+    }
+  }
+  const names=Array.from(authors.keys()).sort((a,b)=>a.localeCompare(b,'en'));
+  const search=node('input'), select=node('select'), graph=node('div','citation-tree'), status=node('p','map-status');
+  search.type='search';search.placeholder='Find an author or work';
+  search.setAttribute('aria-label',search.placeholder);
+  select.setAttribute('aria-label','Author or group');
+  status.setAttribute('role','status');
+  const fields=node('div','map-fields');
+  fields.append(search,select);
+  container.append(node('p','','Follow an author’s work to the page where I cite it. The graph includes both working papers on search and writing, plus selected references from four earlier projects.'),fields,status,graph);
+  let terms=[];
+  const matchesText=value=>terms.every(term=>normalize(value).includes(term));
+  function matchesFor(name) {
+    const works=authors.get(name)||[];
+    return matchesText(name)?works:works.filter(work=>matchesText(work.work));
+  }
+  function showWorks() {
+    const selected=select.value, list=matchesFor(selected);
+    status.textContent=list.length?selected+' · '+list.length+(list.length===1?' work':' works'):'No match. Try a surname or a shorter title.';
+    graph.replaceChildren(...list.map(work=>workBranch(work)));
+  }
+  function filter() {
+    terms=normalize(search.value.trim()).split(/\s+/);
+    const matches=names.filter(name=>matchesFor(name).length);
+    const previous=select.value||'Han L. Han';
+    select.replaceChildren(...matches.map(name=>new Option(name,name)));
+    select.disabled=!matches.length;
+    if(matches.includes(previous)) select.value=previous;
+    showWorks();
+  }
+  search.addEventListener('input',filter);
+  select.addEventListener('change',showWorks);
+  filter();
+}
+
+function researchLibrary(group) {
+  let library;
+  // Keep the summary in reach when a long note opens near the bottom of the deck.
+  group.addEventListener('toggle',event=>{
+    if(event.target.open) event.target.scrollIntoView({block:'nearest'});
+  },true);
+  for(const panel of all('[data-library]',group)) {
+    panel.addEventListener('toggle',async ()=>{
+      if(!panel.open||panel.querySelector('.library-body')) return;
+      const body=node('div','research-note library-body','Loading references…');
+      panel.append(body);
+      try {
+        library??=fetch('/citations.json?v=1').then(response=>{
+          if(!response.ok) throw new Error('Unable to load citations');
+          return response.json();
+        });
+        const works=await library;
+        body.replaceChildren();
+        if(panel.dataset.library==='authors') citationGraph(body,works);
+        else {
+          const topics=[
+            ['tune',16,'Co-adaptation'],['tune',12,'Instrumental interaction'],['search',1,'Reification and reuse'],
+            ['tune',18,'Physical guidance'],['tune',2,'Musical control'],['tune',30,'Thematic analysis']
+          ];
+          for(const [paper,ref,label] of topics) {
+            const work=works.find(w=>w.citations.some(c=>c.paper===paper&&c.ref===ref));
+            body.append(workBranch(work,label));
+          }
+        }
+        if(panel.open) panel.scrollIntoView({block:'nearest'});
+      } catch {
+        library=null;
+        body.textContent='References could not load. Close and reopen to retry, or ';
+        body.append(link('read the papers',route('publications')),'.');
+        body.classList.remove('library-body');
+        panel.addEventListener('toggle',()=>body.remove(),{once:true});
+      }
+    });
+  }
+}
+
+// Keep each value in a real table cell. The bars share one scale per figure.
+function comparison(caption,series,max,rows,decimals=0) {
+  const columns=series.map(name=>'<th scope="col">'+name+'</th>').join('');
+  const format=new Intl.NumberFormat('en-US',{minimumFractionDigits:decimals});
+  const lines=rows.map(([label,...values])=>{
+    const cells=values.map(value=>'<td style="--value:'+value/max*100+'%">'+format.format(value)+'</td>').join('');
+    return '<tr><th scope="row">'+label+'</th>'+cells+'</tr>';
+  });
+  return '<table class="study-chart"><caption>'+caption+'</caption><thead><tr><td></td>'+columns+
+    '</tr></thead><tbody>'+lines.join('')+'</tbody></table>';
+}
+
 function researchQuestions() {
   const group=node('div','deck-questions');
   group.innerHTML=`
     <div class="question-pair">
-      <section>
-        <h2>AI</h2>
-        <h3>Can a search model challenge my prediction?</h3>
-        <p>I’d search with and without my prediction. Which studies from other fields would prompt me to change my experiment?</p>
-      </section>
-      <section>
-        <h2>HCI</h2>
-        <h3>Can I see why a paper dropped out?</h3>
-        <p>I’d let researchers edit one assumption at a time. Can they trace a missing paper to the change that ruled it out?</p>
-      </section>
+      <details class="research-aim">
+        <summary><span><small>AI · Information retrieval</small>Can a literature search challenge a prediction?</span></summary>
+        <div class="research-note">
+          <p>I expected freer gestures to give musicians finer control. In a <a href="https://doi.org/10.1145/1978942.1978969">wall-display study</a>, Nancel and colleagues found that participants rated free-space gestures the most tiring. Would fatigue offset any gain in control when musicians sustain a tempo?</p>
+          <p><strong>Proposed study.</strong> Given the same research question, I would compare searches using the question alone, the researcher’s prediction, and a plausible rival prediction. Each condition would return ten papers from the same collection.</p>
+          <p>Reviewers unaware of the search condition would judge whether a passage warrants changing a stated design decision. I would also count relevant studies displaced from the original list. A surprising result is useful only if the evidence bears on the decision.</p>
+        </div>
+      </details>
+      <details class="research-aim">
+        <summary><span><small>HCI · Scholarly writing</small>How can a writer trace a missing reference?</span></summary>
+        <div class="research-note">
+          <p>A paper can disappear because its rank fell below ten, a filter excluded it, or the system withheld the entire list. Each cause calls for a different response from the writer.</p>
+          <p><strong>Proposed study.</strong> After revising a draft, writers would diagnose why a saved reference left the top ten and decide whether to change the query. Both interfaces would preserve the selection and show the two rankings. One would also show the sequence of search operations.</p>
+          <p>I would measure diagnostic accuracy, time to a decision and unnecessary edits. Including unchanged searches would reveal whether the extra detail leads writers to see errors where none occurred.</p>
+        </div>
+      </details>
+      <details data-library="foundations">
+        <summary>Intellectual foundations in HCI</summary>
+      </details>
+      <details data-library="authors">
+        <summary>Citation graph by author</summary>
+      </details>
     </div>
-    <aside class="question-side" aria-label="Projects and people">
+    <aside class="question-side" aria-label="Evidence and prospective collaborations">
       <section>
         <h2>Project inspiration</h2>
-        <p><a href="${route('research/tune')}">Tune Crafter →</a><br>I thought freer gestures gave musicians more control. A study of wall displays made me reconsider.</p>
-        <p><a href="/paper.html?id=search">Which References Survive? →</a><br>Searching by abstract raised matches from 2,885 to 3,920, but 1,135 of the originals disappeared.</p>
+        <details>
+          <summary>Which References Survive?</summary>
+          <div class="research-note">
+            <p>I replayed searches for 1,919 CHI papers using either the title or the abstract. A match counts one recorded reference in a paper’s first ten results.</p>
+            ${comparison('Direct search · matches across both queries',['Matches'],2170,[['Title only',1135],['Both lists',1750],['Abstract only',2170]])}
+            <p>The total rose from 2,885 to 3,920, yet 1,135 earlier matches disappeared. A historical citation tells us what an author cited. Only the writer can say which of those losses mattered.</p>
+            <a href="${paperURL('search',5)}">Working paper · Table 1, p. 5</a>
+            <details class="search-example">
+              <summary>One search in detail · CrossLit</summary>
+              <p>I chose <a href="https://doi.org/10.1145/3772318.3791418">CrossLit</a> after examining the results. Two of its references entered the top ten when I followed citation links from the abstract search.</p>
+              <table class="study-chart rank-trace">
+                <caption>Top ten results for the CrossLit abstract</caption>
+                <thead><tr><td></td><th scope="col">Chung et al.</th><th scope="col">Head et al.</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Text search</th><td>Absent</td><td>Absent</td></tr>
+                  <tr><th scope="row">Citation links</th><td>Rank 4</td><td>Rank 7</td></tr>
+                  <tr><th scope="row">Combined ranks</th><td>Absent</td><td>Retained</td></tr>
+                </tbody>
+              </table>
+              <p>Combining the rankings kept <a href="https://doi.org/10.1145/3411764.3445648">Head et al.’s work on definitions</a> and dropped <a href="https://doi.org/10.1145/3491102.3501819">TaleBrush</a>, even though TaleBrush ranked higher on the citation list. A writer looking for an example of narrative control would lose the more pertinent lead.</p>
+              <a href="${paperURL('search',7)}">Working paper · case study, p. 7</a>
+            </details>
+          </div>
+        </details>
+        <details>
+          <summary>Asking for What Is Already There</summary>
+          <div class="research-note">
+            <p>I asked a small language model to report two participant counts, then withheld the second source. I reversed two worked examples to see whether the model would follow the evidence or the last example.</p>
+            ${comparison('Passes out of 576 pairs, by last example',['Question','Report'],576,[['Correct report',19,413],['Targeted question',362,0],['Both in a pair',5,0]])}
+            <p>Putting a report last improved complete drafts and eliminated successful requests for missing evidence. The 576 pairs span 72 tasks on one model. My next test would check the writer’s source selections independently before asking a question.</p>
+            <a href="${paperURL('sources',1)}">Working paper · paired results, p. 1</a>
+          </div>
+        </details>
+        <details>
+          <summary>Tune Crafter</summary>
+          <div class="research-note">
+            <p>While designing a gesture-controlled musical instrument, I interviewed seven musicians about how they adjusted sound.</p>
+            ${comparison('Musicians discussing each theme · themes overlap',['Out of 7'],7,[['Feedback and sensitivity',6],['Visualization',5],['Learning and customization',3]])}
+            <p>These accounts led me to ask whether greater freedom of movement improves control. I would compare free and physically guided gestures at the same audio latency, measuring absolute tempo error and fatigue.</p>
+            <a href="${paperURL('tune',15)}">Thesis · interview findings, reader p. 15</a> · <a href="${route('research/tune')}">Prototype</a>
+          </div>
+        </details>
       </section>
       <section>
-        <h2>Why these professors?</h2>
-        <div class="research-path">
-          <strong>AI</strong>
-          <a href="https://savvaspetridis.github.io/papers/anglekindling.pdf">AngleKindling</a>
-          <a href="https://www.cs.columbia.edu/~chilton/chilton.html">Lydia B. Chilton</a>
-        </div>
-        <p>Chilton’s team helps reporters find leads in press releases. I’d adapt that method to challenge predictions.</p>
-        <div class="research-path">
-          <strong>HCI</strong>
-          <a href="https://arxiv.org/abs/2408.01703">WaitGPT</a>
-          <a href="https://haijunxia.ucsd.edu/">Haijun Xia</a>
-        </div>
-        <p>Xia’s team lets analysts revise a step as it runs. I’d test that idea with researchers refining a search.</p>
+        <h2>Prospective collaborations</h2>
+        <details>
+          <summary><span>Lydia B. Chilton <small>Columbia University</small></span></summary>
+          <div class="research-note">
+            <p><a href="https://www.cs.columbia.edu/~chilton/chilton.html">Chilton</a> and her colleagues developed <em>AngleKindling</em> to help journalists develop competing interpretations of a press release. Twelve professional journalists compared it with INJECT.</p>
+            ${comparison('Mean ratings on a seven-point scale',['AngleKindling','INJECT'],7,[['Helpfulness',6.17,3.92],['Willingness to pursue',6.33,4.5],['Mental demand',1.83,3.42]],2)}
+            <p>Journalists rated AngleKindling more helpful and less demanding. The difference in willingness to pursue an angle was inconclusive (<i>p</i> = .058).</p>
+            <p>I would like to work with Chilton on the gap between generating an alternative and acting on it. Could a rival prediction, linked to a specific passage, prompt a researcher to change a planned comparison? Independent readers would assess the justification for each revision.</p>
+            <a href="https://doi.org/10.1145/3544548.3580907">Petridis et al. · CHI 2023</a> · <a href="https://www.cs.columbia.edu/~chilton/web/my_publications/Petridis_AngleKindling_CHI_2023.pdf#page=9">Table 2, p. 9</a>
+          </div>
+        </details>
+        <details>
+          <summary><span>Haijun Xia <small>UC San Diego</small></span></summary>
+          <div class="research-note">
+            <p>In <em>WaitGPT</em>, <a href="https://haijunxia.ucsd.edu/">Xia</a> and colleagues represent generated analysis code as a sequence of operations that people can inspect and edit. Twelve participants evaluated the system.</p>
+            ${comparison('Correct judgments · six people per condition per task',['Diagram','No diagram'],6,[['A1 · Incorrect sort',5,2],['A2 · Missing grouping rule',3,3],['A3 · Correct code',6,6],['A4 · Missing filter',4,5],['A5 · Duplicates kept',3,3],['A6 · Correct code',6,6]])}
+            <p>More participants detected the sorting error with WaitGPT. The direction reversed for the missing filter. The small groups make these task-level differences descriptive.</p>
+            <p>I would like to work with Xia on which search operations a writer needs to see. A trace could expose a filtering error yet offer little help when a source simply falls in rank. I would measure diagnostic accuracy separately for each cause.</p>
+            <a href="https://arxiv.org/pdf/2408.01703#page=10">Xie et al. · UIST 2024, Table 2, tasks A1–A6</a>
+          </div>
+        </details>
       </section>
-    </aside>
-    <section class="hci-foundations">
-      <h2>Intellectual foundations in HCI</h2>
-      <p>I want people to be able to teach the tools they learn to use.</p>
-      <ul></ul>
-    </section>`;
-  const list=group.querySelector('ul');
-  for(const [idea,authors,url] of foundations) {
-    const item=node('li');
-    item.append(link(idea,url),' ('+authors+')');
-    list.append(item);
-  }
+    </aside>`;
+  researchLibrary(group);
   return group;
 }
 function chapterContent(id) {

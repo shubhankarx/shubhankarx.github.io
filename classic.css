@@ -30,42 +30,73 @@
 .deck-byline a{color:var(--fg);font-weight:550;padding-block:.45rem}
 .deck-byline a,.deck-questions a{text-decoration:underline;text-underline-offset:.2em}
 .deck-byline a:hover,.deck-questions a:hover{text-decoration-thickness:2px}
-.deck-questions{--gap:clamp(.9rem,2vh,1.5rem);display:grid;grid-template-columns:1.2fr 1fr;grid-template-areas:"questions side" "foundations side";align-items:start;align-content:start;gap:var(--gap) clamp(1.5rem,3vw,3.5rem);padding:.35rem;line-height:1.4}
+.deck-questions{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:clamp(1.75rem,4vw,4.5rem);align-items:start;padding:.4rem .4rem 1rem;line-height:1.5}
 .deck-questions :where(section){padding:0}
-.deck-questions a{font-weight:550;color:var(--fg)}
-.question-pair{grid-area:questions}
-.question-pair section+section,.hci-foundations{border-top:1px solid var(--border);padding-top:var(--gap)}
-.question-pair section+section{margin-top:var(--gap)}
-.question-pair h2,.research-path strong{font:600 .82rem var(--mono);letter-spacing:.06em}
-.question-pair h3,.hci-foundations h2,.question-side h2{font:400 clamp(1.28rem,1.65vw,1.75rem)/1.13 var(--serif);letter-spacing:-.02em}
-.question-pair h3{font-size:clamp(1.4rem,2.05vw,2.25rem);text-wrap:balance;margin:.4rem 0 .6rem}
-.hci-foundations{grid-area:foundations;border-color:var(--fg)}
-.hci-foundations p{font-size:.95rem}
-.hci-foundations ul{margin:.8rem 0 0;padding:0;display:grid;gap:.5rem;list-style:none;font-size:.9rem;color:var(--muted)}
-.question-side{grid-area:side;display:grid;gap:var(--gap);font-size:.91rem}
-.question-side section{border:1px solid var(--border);background:var(--card-bg);padding:var(--gap) clamp(.9rem,1.5vw,1.6rem);border-radius:8px}
-.question-side h2{margin-bottom:.75rem}
-.question-side p+p,.question-side p+.research-path{margin-top:.8rem}
-.research-path{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center;margin-bottom:.35rem}
-.research-path strong{display:grid;place-items:center;border-radius:50%;width:2.45rem;aspect-ratio:1;background:var(--fg);color:var(--bg)}
-.research-path a{display:flex;align-items:center;min-height:2.5rem;font-size:.9rem}
-.research-path a:before{content:"";flex:1 0 .75rem;height:.48rem;background:var(--muted);clip-path:polygon(0 44%,calc(100% - 6px) 44%,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,calc(100% - 6px) 56%,0 56%);margin:0 .35rem}
+.deck-questions a{font-weight:550;color:var(--fg);overflow-wrap:anywhere}
+.deck-questions summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:46px;padding:.75rem 0;font-weight:550;line-height:1.3}
+.deck-questions summary::-webkit-details-marker{display:none}
+.deck-questions summary::after{content:"";flex:none;width:1rem;height:1rem;background:linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat}
+.deck-questions details[open]>summary::after{background-size:100% 1.5px,0 0}
+.deck-questions summary:hover,.deck-questions summary:focus-visible{color:var(--accent)}
+.deck-questions details+details,.question-pair>details:first-child{border-top:1px solid var(--border)}
+.question-pair>details:last-child{border-bottom:1px solid var(--border)}
+.question-pair>.research-aim>summary{padding-block:clamp(1rem,2.7vh,1.9rem);font:400 clamp(1.45rem,2.1vw,2.15rem)/1.12 var(--serif);letter-spacing:-.018em;text-wrap:balance}
+.deck-questions small,.map-status{display:block;font:400 .78rem/1.45 var(--sans);letter-spacing:0;color:var(--muted);margin-top:.18rem}
+.deck-questions .research-aim>summary small{font:500 .74rem/1.3 var(--mono);text-transform:uppercase;letter-spacing:.075em;margin:0 0 .65rem}
+.question-pair>details:not(.research-aim)>summary{padding-block:1.05rem;font-size:1.06rem}
+.question-side{display:grid;gap:clamp(1rem,2vh,1.5rem);font-size:.95rem}
+.question-side section{border:1px solid var(--border);background:var(--card-bg);padding:1.1rem clamp(1rem,1.6vw,1.7rem) .45rem;border-radius:8px;min-width:0}
+.question-side h2{font:400 clamp(1.35rem,1.7vw,1.8rem)/1.12 var(--serif);letter-spacing:-.02em;margin-bottom:.35rem}
+.question-side summary::after,.research-note summary::after{width:.8rem;height:.8rem}
+.research-note{font-size:.96rem;line-height:1.53;max-width:64ch;padding-bottom:1.1rem}
+.research-note p+*,.research-note table+p{margin-top:.85rem}
+.research-note p+a{display:inline-block}
+.research-note .coauthors{margin-top:.2rem}
+.coauthors summary{font-size:.85rem;justify-content:start;min-height:44px}
+.coauthors p{color:var(--muted);font-size:.88rem}
+.study-chart{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.82rem;line-height:1.35;font-variant-numeric:tabular-nums;margin-block:1rem}
+.study-chart caption{text-align:left;font-size:.86rem;font-weight:600;padding-bottom:.5rem}
+.study-chart tr>:first-child{width:42%;padding-right:.4rem}
+.study-chart th{text-align:left;font-weight:400}
+.study-chart thead tr{color:var(--muted);font-size:.76rem}
+.study-chart tbody tr{border-top:1px solid var(--border)}
+.study-chart td,.study-chart th{vertical-align:middle;padding:.42rem 0}
+.study-chart tr>:not(:first-child){padding-left:.55rem}
+.study-chart:not(.rank-trace) tbody td::after{content:"";display:block;height:5px;margin-top:.15rem;background:linear-gradient(to right,currentColor var(--value),var(--tag-bg) var(--value))}
+.rank-trace td{font-weight:550}
+.search-example{margin-top:.8rem;border-top:1px solid var(--border)}
+.study-chart td:nth-child(3)::after{color:var(--muted)}
+.map-fields{display:grid;gap:.5rem;margin-block:1rem;grid-template-columns:1fr 1fr}
+.map-fields :is(input,select){width:100%;min-width:0;min-height:44px;padding:.5rem;border:1px solid var(--border);border-radius:4px;background:var(--card-bg);color:var(--fg);font:inherit}
+.deck-questions .map-status{font:500 .83rem/1.5 var(--mono);color:var(--fg)}
+.citation-tree,.citing-papers{position:relative;margin:.55rem 0 0 .3rem;padding-left:1.4rem;list-style:none}
+.citation-tree>.work-branch,.citing-papers li{position:relative}
+.citation-tree>.work-branch::before,.citing-papers li::before{content:"";position:absolute;left:-1.4rem;top:-1px;height:1.5rem;width:1rem;border:solid var(--muted);border-width:0 0 1px 1px;border-radius:0 0 0 .4rem}
+.citation-tree>.work-branch:not(:last-child)::after,.citing-papers li:not(:last-child)::after{content:"";position:absolute;left:-1.4rem;top:0;bottom:0;border-left:1px solid var(--muted)}
+.citing-papers{margin-block:0 .75rem}
+.citing-papers li{padding:.45rem 0;font-size:.9rem}
+.citing-papers small{margin:0}
+@media(min-width:970px){
+ .question-pair,.question-side{position:sticky;top:.35rem}
+}
 @media(min-width:970px) and (max-height:850px){
  .classic-deck[data-chapter=questions] .deck-page{padding-block:2vh;gap:1.5vh}
- .deck-questions{--gap:.7rem;font-size:.95rem}
- .question-pair h3{font-size:1.48rem;margin:.2rem 0 .35rem}
- .hci-foundations ul{margin-top:.5rem;gap:.25rem;font-size:.86rem}
- .question-side section{padding:.75rem 1rem}
- .question-side h2{margin-bottom:.4rem}
- .question-side p+p,.question-side p+.research-path{margin-top:.5rem}
-}
-@media(max-width:360px){
- .research-path strong{width:2rem;font-size:.75rem}
- .research-path a{font-size:.81rem}
- .research-path a:before{margin:0 .2rem;flex-basis:.6rem}
+ .question-side section{padding-block:.8rem .2rem}
+ .question-side summary{padding-block:.58rem}
 }
 @media(max-width:969px){
- .deck-questions{grid-template-columns:1fr;grid-template-areas:"questions" "side" "foundations"}
+ .deck-questions{grid-template-columns:minmax(0,1fr);gap:1.2rem}
+ .question-pair>.research-aim>summary{padding-block:1rem}
+ .question-pair>details:not(.research-aim)>summary{padding-block:.8rem;font-size:1rem}
+ .map-fields{grid-template-columns:minmax(0,1fr);font-size:1rem}
+ .question-side section{padding:1rem 1rem .25rem}
+ .question-side summary{padding-block:.6rem}
+}
+@media(max-width:480px){
+ .deck-questions{padding-inline:.34rem}
+ .question-side section{padding-inline:.8rem}
+ .study-chart tr>:first-child{width:36%}
+ .study-chart tr>:not(:first-child){padding-left:.3rem}
 }
 .deck-links,.deck-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:.42rem 1rem}
 .deck-links{margin:.7rem 0 0}

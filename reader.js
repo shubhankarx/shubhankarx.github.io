@@ -16,7 +16,8 @@
     braking: ['Evaluating Driver Satisfaction with Autonomous Braking Behavior in Simulated Driving Conditions', 'University of Florida · 2016',
       'A simulator study in Unity comparing where a person and an automated system start braking when stopping from 65 mph.'],
   };
-  const id = new URLSearchParams(location.search).get('id');
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
   if (!Object.hasOwn(PAPERS, id)) return location.replace('/?view=classic#publications');
   const [title, venue, brief] = PAPERS[id];
   const el = name => document.getElementById(name);
@@ -31,11 +32,18 @@
   fetch('/reader-pages/index.json').then(r => r.json()).then(counts => {
     const total = counts[id];
     if (!total) { pages.textContent = 'The full text is not posted yet.'; return; }
+    const page = Number(params.get('page'));
     for (let n = 1; n <= total; n++) {
       const img = new Image();
       img.loading = 'lazy'; img.draggable = false; img.width = 992; img.height = 1403;
       img.alt = `${title}, page ${n} of ${total}`; img.src = `/reader-pages/${id}/${n}.jpg`;
       pages.append(img);
+    }
+    if (Number.isInteger(page) && page >= 1 && page <= total) {
+      const target = pages.children[page - 1];
+      target.tabIndex = -1;
+      target.focus({preventScroll: true});
+      target.scrollIntoView();
     }
   });
   for (const type of ['contextmenu', 'dragstart']) pages.addEventListener(type, e => e.preventDefault());
