@@ -454,6 +454,8 @@ function chapterContent(id) {
     const group=node('div','deck-writing'), items=all('.writing-item',shelf.el);
     if(items.length>=MIN_COVERS&&coverFlowOn(shelf.id)) {group.append(buildCoverFlow(writingEntries(shelf.el),0,shelf.title.toLowerCase()));return group;}
     group.append(node('p','deck-bio',shelf.hint));
+    const guide=document.querySelector('.writing-guide');
+    if(guide&&shelf.el===document.querySelector('.writing-shelf')) group.prepend(guide.cloneNode(true));
     if(shelf.id==='about') for(const [cls,value] of [['deck-verse',text('.writing-epigraph blockquote p')],['deck-credit',text('.writing-epigraph figcaption')],['',text('.writing-why')]]) if(value) group.append(node('p',cls,value));
     group.append(summaryList(items,item=>{
       const el=entry(text('.pub-year',item),text('h4',item),text('.pub-brief',item),linksFrom('.pub-content > a',item));
@@ -462,6 +464,8 @@ function chapterContent(id) {
       if(songs) el.querySelector('.deck-links').before(node('p','deck-credit',songs+'. Switch on Cover Flow to play them.'));
       const verse=lines(item.querySelector('.writing-verse')), credit=text('.writing-credit',item);
       if(verse) el.querySelector('h2').after(node('p','deck-verse',verse));
+      const rest=item.querySelector('.poem-rest');
+      if(rest) el.querySelector('.deck-verse').after(rest.cloneNode(true));
       if(credit) el.querySelector('.deck-links').before(node('p','deck-credit',credit));
       const thumb=item.querySelector('.writing-thumb');
       if(thumb) {el.classList.add('deck-has-thumb');el.append(thumb.cloneNode());}
