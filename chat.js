@@ -109,7 +109,62 @@
     thread.append(el);
     return el;
   }
+  // An opt-in reader of public project descriptions. Questions stay in this tab.
+  const preview = new URLSearchParams(location.search).get('chat') === 'preview';
+  let projects, previous;
+  function projectAnswer(query) {
+    const decline = () => {
+      previous = null;
+      message('I can only answer from the published project descriptions. Try “How did Tune Crafter work?” or “Compare NaviBand and Tune Crafter”.');
+    };
+    if (query.length > 240 || /[<>{}\x00-\x1f]|https?:|@/i.test(query)) return decline();
+    if (!projects) {
+      projects = [...document.querySelectorAll('.projects-grid > article')].map(root => {
+        const title = text('.project-title', root);
+        const paragraphs = [...root.querySelectorAll('.project-desc')].map(p => p.textContent.trim()).filter(Boolean);
+        const org = text('.project-org', root);
+        const project = root.querySelector('.source-note')?.dataset.project;
+        const labels = new Set(words(title + ' ' + org));
+        const body = new Set(words(paragraphs.join(' ')));
+        const terms = new Set(words([title, org, ...paragraphs, text('.tag,.study-question', root)].join(' ')));
+        return {title, paragraphs, org, project, labels, terms, body};
+      }).filter(p => p.title && p.paragraphs.length && p.project);
+    }
+    const normalized = query.toLowerCase().replace(/[’']s\b/g, '').replace(/\btunecrafter\b/g, 'tune crafter')
+      .replace(/\b(navi band)\b/g, 'naviband').replace(/\b(music|musical)\b/g, 'musician')
+      .replace(/\bgraphics processors?\b/g, 'gpu').replace(/\b(android apps?|mobile apps?)\b/g, 'android');
+    const detail = /\b(results?|findings?|outcomes?|learn|learned|found|find|impact|feedback|users|participants|interviewed|tested)\b/.test(normalized);
+    const org = /\b(where|organization|company|lab)\b/.test(normalized);
+    const match = phrase => {
+      const subject = phrase.replace(/\b(projects?|use[ds]?|using|build|create[ds]?|developed|explain|describe|involve[ds]?|research|result[s]?|findings?|outcomes?|learned|learn|found|find|impact|feedback|participants|interviewed|tested|users|achieve[ds]?|organization|company|lab|details?|happened|related|doing|help|give|example|involving)\b/g, ' ');
+      const terms = [...new Set(words(subject))];
+      if (!terms.length) {
+        const followUp = detail || org || /\b(more|details|that project|about it|how did it work)\b/.test(phrase);
+        return followUp ? previous : null;
+      }
+      // Every substantive word must be supported by the same public project.
+      const hits = projects.filter(p => terms.every(w => p.terms.has(w))).map(p => ({
+        p, score: terms.reduce((n,w) => n + (p.labels.has(w) ? 5 : p.body.has(w) ? 3 : 1), 0)
+      })).sort((a,b) => b.score - a.score);
+      if (!hits.length || (hits[0].score < 5 && terms.length === 1 && !/^(musician|gesture|braking|metro|cuda|transformer|android|hci|unity|figma|ai|gpu|vr|ux|python|design|trading|visualization|prototype)$/.test(terms[0]))) return null;
+      return hits[0].p;
+    };
+    const parts = normalized.replace(/^compare\s+/, '').replace(/^(?:what the |what is the |the )?difference between\s+/, '')
+      .split(/\s+(?:vs\.?|versus|compared (?:with|to)|and)\s+/);
+    const items = parts.length === 2 ? parts.map(match) : [match(normalized)];
+    if (!items.every(Boolean) || new Set(items).size !== items.length) return decline();
+    for (const item of items) {
+      const el = message('');
+      el.append(node('strong', '', item.title));
+      if (org && item.org) el.append(node('p', '', item.org));
+      const body = detail || previous === item ? item.paragraphs.slice(1).join(' ') : '';
+      el.append(node('p', '', excerpt(body || item.paragraphs[0])), link('Open project →', address(item)));
+    }
+    previous = items.length === 1 ? items[0] : null;
+  }
+
   function answer(query) {
+    if (preview) return projectAnswer(query);
     if (!index) buildIndex();
     const [best, second] = search(query);
     const contacts = [...document.querySelectorAll('.contact-links a')].map(a => link(a.textContent.trim(), a.getAttribute('href')));
@@ -201,9 +256,9 @@
 
     thread = node('div', 'chat-thread');
     thread.setAttribute('aria-live', 'polite');
-    message('Hi. Ask me about a project, a job or a paper. My answers come from this site.');
+    message(preview ? 'Preview · Ask about a project, compare two, or follow up on the results. Answers come from public project descriptions.' : 'Hi. Ask me about a project, a job or a paper. My answers come from this site.');
     starters = node('div', 'chat-starters');
-    for (const question of ['What is Tune Crafter?', 'What was built at Samsung?', 'How do I get in touch?']) {
+    for (const question of ['What is Tune Crafter?', 'What was built at Samsung?', preview ? 'Compare NaviBand and Tune Crafter' : 'How do I get in touch?']) {
       const button = node('button', '', question);
       button.type = 'button';
       button.onclick = () => { ask(question); input.focus(); };
@@ -216,6 +271,7 @@
 
     const form = node('form', 'chat-window__form');
     input = node('input');
+    if (preview) input.maxLength = 240;
     input.placeholder = 'Ask a question';
     input.setAttribute('aria-label', 'Ask a question');
     form.append(input, node('button', '', 'Send'));
