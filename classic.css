@@ -145,3 +145,7 @@
  .deck-copy>a,.deck-brief a{min-height:40px;display:inline-flex;align-items:center;margin-top:.4rem}
 }
 .deck-flow:has(.project-videos,.project-gallery){height:100%;overflow-y:auto}
+.deck-marks{display:flex;flex-wrap:wrap;gap:.5rem .6rem;list-style:none;margin:.4rem 0 0;padding:0}
+.deck-marks li{display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--border);border-radius:99px;padding:.3rem .8rem .3rem .6rem;font:400 .8rem var(--mono)}
+.deck-marks svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.deck-marks .d{fill:currentColor;stroke-width:1.2}
