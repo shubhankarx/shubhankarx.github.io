@@ -10,8 +10,8 @@
 .deck-status{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-inline:clamp(16px,4vw,72px)}
 .classic-deck > .nav{position:relative}
 .deck-layout{display:grid;grid-template-columns:clamp(135px,15vw,220px) minmax(0,1fr);min-height:0;max-width:1640px;width:100%;margin:auto;align-self:stretch;height:100%}
-.deck-chapters{display:flex;flex-direction:column;align-self:center;gap:2px;padding-inline-start:clamp(18px,4vw,70px)}
-.deck-chapters a{border-left:2px solid var(--border);padding:7px 12px;font-size:.9rem;color:var(--muted)}
+.deck-chapters{display:flex;flex-direction:column;align-self:center;gap:2px;padding-inline-start:clamp(18px,4vw,70px);width:max-content;max-width:calc(100% + 3vw)}
+.deck-chapters a{border-left:2px solid var(--border);padding:7px 4px 7px 12px;font-size:.9rem;color:var(--muted)}
 .deck-chapters a[aria-current],.deck-chapters a:hover{color:var(--fg);border-color:var(--fg)}
 .deck-chapters a[aria-current]{font-weight:700}
 .deck-page{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(10px,2vh,24px);padding:clamp(16px,4.8vh,48px) clamp(18px,5vw,90px)}

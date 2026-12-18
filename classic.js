@@ -3,7 +3,7 @@ import { projectScene } from './project-motion.js';
 const chapters = [
   ['main','Introduction'],['highlights','Highlights'],['research','Projects'],
   ['code','Code & demos'],['publications','Publications'],['education','Education'],
-  ['cv','Experience'],['skills','Skills'],['questions','Questions','Research questions'],['contact','Contact']
+  ['cv','Experience'],['skills','Skills'],['questions','Research questions'],['contact','Contact']
 ];
 const foundations = [
   ['Co-adaptation','Wendy E. Mackay','https://www.persee.fr/doc/intel_0769-4113_2000_num_30_1_1597'],
@@ -329,12 +329,12 @@ function render(focus) {
   for(const a of rail.children) {
     if(a.hash==='#'+current) a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   }
-  const [,label,heading=label]=chapters[sectionIndex()], bio=current==='main'&&key==='bio';
+  const label=chapters[sectionIndex()][1], bio=current==='main'&&key==='bio';
   let content=chapterContent(current);
   const entries=all('.deck-entry',content);entryCount=entries.length;
   entryIndex=key&&/^\d+$/.test(key)&&entries[Number(key)-1]?Number(key)-1:-1;
   const entryTitle=el=>text('h2,strong',el);
-  title.textContent=currentProject?text('.project-title',cards.get(currentProject)):entryIndex>=0?entryTitle(entries[entryIndex]):bio?'About my work':current==='main'?text('.hero-headline'):current==='contact'?text('.contact-headline'):heading;
+  title.textContent=currentProject?text('.project-title',cards.get(currentProject)):entryIndex>=0?entryTitle(entries[entryIndex]):bio?'About my work':current==='main'?text('.hero-headline'):current==='contact'?text('.contact-headline'):label;
   if(entryIndex>=0) content=entries[entryIndex];
   else if(bio) content=node('p','deck-bio',text('.hero-desc'));
   else entries.forEach((el,i)=>{
