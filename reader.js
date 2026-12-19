@@ -7,7 +7,7 @@
       'I tested whether a writing assistant could report two participant counts when it had both sources and ask for the missing count when it had only one. Reversing two examples improved the reports but eliminated successful questions.'],
     owes: ['Who Owes the Next Move? Recovering Pending Decisions Across Coding Agents', 'Unpublished working paper · 2026',
       'How can a developer running several coding agents tell which one is waiting for an answer?'],
-    smarttrade: ['Using Generative AI to Predict Data to Improve Latency at the Client', "Advanced Master's Thesis — HPC & AI for Industry, Mines Paris-PSL (with smartTrade Technologies) · 2025",
+    smarttrade: ['Using Generative AI to Predict Data to Improve Latency at the Client', "Professional thesis — HPC & AI for Industry, Mines Paris-PSL (with smartTrade Technologies) · 2025",
       'Uses generative AI to predict data ahead of time, to cut the delay a client sees.'],
     tune: ['Tune Crafter: Gesture-Based Control for AI Music Generation', "Master's Thesis — Inria, Ex-Situ Lab, Université Paris-Saclay · 2024",
       'Interviews with seven experienced musicians about their digital music tools, leading to five design implications and a prototype controlled by gestures.'],

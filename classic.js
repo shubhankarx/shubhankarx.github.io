@@ -706,7 +706,7 @@ function chapterContent(id,key) {
     return group;
   }
   if(id==='education'||id==='cv') {const list=summaryList(all('#'+id+' .timeline-item'),item=>{
-    const el=entry(text('.timeline-date',item),text('.timeline-role',item),[text('.timeline-org',item),text('.project-desc',item)].filter(Boolean).join('. '));
+    const el=entry(text('.timeline-date',item),text('.timeline-role',item),[text('.timeline-org',item),text('.project-desc',item)].filter(Boolean).join('. '),linksFrom('.program-link',item));
     for(const media of all('.project-gallery',item)) el.append(media.cloneNode(true));
     return el;
   });
