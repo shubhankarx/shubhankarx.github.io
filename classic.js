@@ -92,6 +92,8 @@ for(const [id,label] of chapters) {
   rail.append(link(label,route(id)));picker.add(new Option(label,id));
 }
 const skips=document.querySelector('.skip-link');
+const identity=node('p','intro-identity',text('.hero-label'));
+title.before(identity,document.querySelector('.hero-inner .intro-portrait').cloneNode(true));
 title.id='classic-heading';skips.href='#classic-heading';
 skips.addEventListener('click',event=>{event.preventDefault();title.focus();});
 const shelves=all('#writing .writing-shelf').map(el=>({el,id:el.dataset.shelf,title:el.querySelector('.shelf-title').firstChild.textContent,hint:text('.shelf-hint',el)}));
@@ -408,7 +410,7 @@ function researchQuestions() {
           <summary>Which References Survive?</summary>
           <div class="research-note">
             <p>I replayed searches for 1,919 CHI papers using either the title or the abstract. A match counts one recorded reference in a paper’s first ten results.</p>
-            ${comparison('Direct search · matches across both queries',['Matches'],2170,[['Title only',1135],['Both lists',1750],['Abstract only',2170]])}
+            ${retrievalChart()}
             <p>The total rose from 2,885 to 3,920, yet 1,135 earlier matches disappeared. A historical citation tells us what an author cited. Only the writer can say which of those losses mattered.</p>
             <a href="${paperURL('search',5)}">Working paper · Table 1, p. 5</a>
             <details class="search-example">
@@ -432,7 +434,7 @@ function researchQuestions() {
           <summary>Asking for What Is Already There</summary>
           <div class="research-note">
             <p>I asked a small language model to report two participant counts, then withheld the second source. I reversed two worked examples to see whether the model would follow the evidence or the last example.</p>
-            ${comparison('Passes out of 576 pairs, by last example',['Question','Report'],576,[['Correct report',19,413],['Targeted question',362,0],['Both in a pair',5,0]])}
+            ${evaluationChart()}
             <p>Putting a report last improved complete drafts and eliminated successful requests for missing evidence. The 576 pairs span 72 tasks on one model. My next test would check the writer’s source selections independently before asking a question.</p>
             <a href="${paperURL('sources',1)}">Working paper · paired results, p. 1</a>
           </div>
@@ -571,32 +573,106 @@ function researchQuestions() {
   researchLibrary(group);
   return group;
 }
-function chapterContent(id) {
-  if(id==='questions') return researchQuestions();
-  if(id==='research') return currentProject ? projectDetail(currentProject,tab) : projectIndex();
-  if(id==='main') {
-    const intro=node('div','deck-intro');
-    intro.append(document.querySelector('.hero-inner .intro-portrait').cloneNode(true));
-    const bio=text('.hero-desc');
-    const byline=node('p','deck-byline',text('.hero-label'));
-    byline.append(link('Research questions →',route('questions')));
-    intro.append(byline,document.querySelector('.pub-top').cloneNode(true),document.querySelector('.hero-photos').cloneNode(true),node('p','deck-bio',bio));
-    const brief=node('div','deck-brief');brief.append(node('p','',bio.split('. ')[0]+'.'),link('Full introduction →',route('main/bio')));intro.append(brief);
-    const links=linksFrom('.hero-ctas a');
-    for(const a of links.children) {
+// The introduction and the longer research notes use the same observations.
+function evaluationChart() {
+  return comparison('Passes out of 576 pairs · which example came last?',['Question','Report'],576,
+    [['Correct report',19,413],['Targeted question',362,0],['Both in a pair',5,0]]);
+}
+function retrievalChart() {
+  return comparison('Direct search · matches across both queries',['Matches'],2170,
+    [['Title only',1135],['Both lists',1750],['Abstract only',2170]]);
+}
+
+const samples = {
+  evals: {
+    label:'AI evaluation', context:'Working paper · 2026',
+    title:'When should an assistant ask?',
+    story:'I tested a small language model on 72 tasks across eight settings, with and without a source. Reversing two prompt examples improved its reports but eliminated successful questions about missing evidence.',
+    links:[['Try a paired test','/paper.html?id=sources#example'],['Read the paper','/paper.html?id=sources']],
+    figure:evaluationChart
+  },
+  search: {
+    label:'Search', context:'Working paper · 2026',
+    title:'What did the better search lose?',
+    story:'I replayed 1,919 searches for CHI papers. Switching from titles to abstracts raised the total number of cited papers found in the top ten from 2,885 to 3,920. Yet 1,135 earlier matches disappeared.',
+    links:[['Compare results',paperURL('search',5)],['Follow one search',paperURL('search',7)]],
+    figure:retrievalChart
+  },
+  android: {
+    label:'Android', context:'Samsung Research · 2016–22',
+    title:'Finding the crop in a screenshot',
+    story:'I built Smartcrop to detect the content inside a screenshot and suggest where to crop it. The feature shipped on millions of devices. I also led Android and watch development for Global Goals.',
+    links:[['Explore Samsung projects',route('research/samsung/notes')],['Experience',route('cv')]],
+    figure:()=>projectScene(cards.get('samsung'),'samsung')
+  },
+  systems: {
+    label:'Systems', context:'C++ and MPI · Mines Paris–PSL',
+    title:'When do more processes slow a solver down?',
+    story:'I timed a conjugate gradient solver on a fixed 100 × 100 grid with an artificial communication delay. Four processes were fastest in this run. I would repeat the timings before generalising.',
+    links:[['Explore the benchmark','/coursework/solver/'],['Solver code','https://github.com/shubhankarx/Distributed-Linear-Algebra']],
+    figure:()=>comparison('Setup and five solves · one timing per configuration',['Time (ms)'],30.484,
+      [['1 process',30.484],['2 processes',4.228],['4 processes',3.513],['8 processes',12.391]],3)
+  },
+  music: {
+    label:'HCI', context:'Inria · ExSitu · 2024',
+    title:'Can a musician see what the camera recognised?',
+    story:'Five of the seven musicians I interviewed used visual cues when adjusting effects. In Tune Crafter, I put the waveform and the tracked hand on screen together so a musician can see what the camera recognised.',
+    links:[['See Tune Crafter',route('research/tune')],['Interview findings',paperURL('tune',15)]],
+    figure:()=>cards.get('tune').querySelector('.study-figure img').cloneNode(true)
+  }
+};
+
+function introduction(key) {
+  if(key==='bio') {
+    const about=node('div','deck-about');
+    about.append(document.querySelector('.hero-photos').cloneNode(true),node('p','deck-bio',text('.hero-desc')),
+      linksFrom('.hero-ctas a'),document.querySelector('.pub-top').cloneNode(true));
+    for(const a of all('.deck-links a',about)) {
       if(a.hash==='#tune-crafter') a.href=route('research/tune');
       if(a.hash==='#contact') a.href=route('contact');
       if(a.hash==='#coursework') a.href='/?view=vertical#coursework';
     }
-    intro.append(links);return intro;
+    return about;
   }
+  const intro=node('div','deck-intro');
+  const links=node('div','intro-actions');
+  const cv=document.querySelector('.hero-ctas [download]').cloneNode(true);
+  cv.className='intro-cv';
+  links.append(cv,link('Code & demos',route('code')),link('Get in touch',route('contact')),link('About me',route('main/bio')));
+  intro.append(node('p','intro-note',text('.hero-desc span')),links);
+
+  const nav=node('nav','work-nav');
+  nav.setAttribute('aria-label','Selected work');
+  const example=Object.hasOwn(samples,key)?key:'evals';
+  for(const [id,item] of Object.entries(samples)) {
+    const a=link(item.label,'#main/'+id);
+    if(id===example) a.setAttribute('aria-current','true');
+    nav.append(a);
+  }
+  const sample=samples[example];
+  const story=node('article','work-story'), copy=node('div','work-copy'), figure=node('div','work-figure');
+  const details=node('div','work-links');
+  for(const [name,path] of sample.links) details.append(link(name+' →',path));
+  copy.append(node('p','deck-date',sample.context),node('h2','',sample.title),node('p','',sample.story),details);
+  const illustration=sample.figure();
+  if(typeof illustration==='string') figure.innerHTML=illustration;
+  else figure.append(illustration);
+  story.append(copy,figure);
+  intro.append(nav,story);
+  return intro;
+}
+
+function chapterContent(id,key) {
+  if(id==='questions') return researchQuestions();
+  if(id==='research') return currentProject ? projectDetail(currentProject,tab) : projectIndex();
+  if(id==='main') return introduction(key);
   if(id==='highlights') return summaryList(all('.highlight'),item=>{
     const el=node('div','deck-entry');
     el.append(node('span','deck-date',text('.highlight-year',item)),item.querySelector('p').cloneNode(true));return el;
   });
   if(id==='code') {
     const group=node('div','deck-code');
-    group.append(linksFrom('.work-samples a,.github-toggle > a'));
+    group.append(linksFrom('.work-samples a:not([hidden]),.github-toggle > a'));
     group.append(summaryList(all('.repo-card'),item=>{
       const el=entry(text('.repo-lang',item),text('.repo-name',item),text('.repo-desc',item));
       const repository=item.matches('a[href]')?item:item.querySelector('a.repo-name');
@@ -668,7 +744,7 @@ function layout() {
   if(!frame.clientWidth || !frame.clientHeight) return;
   flow.classList.remove('deck-tight','deck-paged');
   flow.style.transform='';
-  if(flow.querySelector('.project-videos,.project-gallery,.deck-questions,.paper-list,.coverflow')) {page=0;pages=1;updateControls();return;}
+  if(flow.querySelector('.deck-intro,.deck-about,.project-videos,.project-gallery,.deck-questions,.paper-list,.coverflow')) {page=0;pages=1;updateControls();return;}
   // Publications and the writing shelves keep their briefs and page instead of shrinking to titles; so do
   // Skills on wide screens, where the marks would vanish in the title list.
   if(current!=='publications' && current!=='writing' && !(current==='skills' && innerWidth>=900) && flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-tight');
@@ -695,15 +771,17 @@ function render(focus,startPage=0) {
     if(a.hash==='#'+current) a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   }
   const label=chapters[sectionIndex()][1], bio=current==='main'&&key==='bio';
-  let content=chapterContent(current);
+  const home=current==='main'&&!bio;
+  shell.classList.toggle('deck-home',home);
+  let content=chapterContent(current,key);
   const entries=all('.deck-entry',content);entryCount=entries.length;
   entryIndex=entryKey&&/^\d+$/.test(entryKey)&&entries[Number(entryKey)-1]?Number(entryKey)-1:-1;
   const entryTitle=el=>text('h2,strong',el);
-  title.textContent=currentProject?text('.project-title',cards.get(currentProject)):entryIndex>=0?entryTitle(entries[entryIndex]):bio?'About my work':current==='main'?text('.hero-headline'):current==='contact'?text('.contact-headline'):label;
+  if(home) title.replaceChildren(...document.querySelector('.hero-headline').cloneNode(true).childNodes);
+  else title.textContent=currentProject?text('.project-title',cards.get(currentProject)):entryIndex>=0?entryTitle(entries[entryIndex]):bio?'About my work':current==='contact'?text('.contact-headline'):label;
   compactLabel.hidden=current!=='publications'||entryIndex>=0;
   if(entryIndex>=0) content=entries[entryIndex];
   else if(!compactLabel.hidden&&compactPapers.checked) content=compactPublications(entries);
-  else if(bio) content=node('p','deck-bio',text('.hero-desc'));
   else entries.forEach((el,i)=>{
     const a=link(entryTitle(el),route(base+'/'+(i+1)));
     a.className='deck-entry-link';el.classList.add('deck-index-entry');el.prepend(a);
@@ -724,7 +802,13 @@ function render(focus,startPage=0) {
   }
   shell.dataset.chapter=current;
   flow.replaceChildren(content);flow.scrollTop=0;
-  layout();if(focus) title.focus({preventScroll:true});
+  if(!home||!key) shell.querySelector('.deck-page').scrollTop=0;
+  layout();
+  if(focus) {
+    const selected=key&&flow.querySelector('.work-nav [aria-current]');
+    (selected||title).focus({preventScroll:true});
+    if(selected) selected.scrollIntoView({block:'nearest'});
+  }
 }
 function go(path) {location.hash=path;}
 flow.addEventListener('focusin',event=>{

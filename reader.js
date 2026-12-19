@@ -4,7 +4,7 @@
     search: ['Which References Survive a New Search? Reading Lists from Titles and Abstracts', 'Unpublished working paper · 2026',
       'Replays literature searches for 1,919 CHI papers, once from the title and once from the abstract, and measures which references stay on the list and which disappear.'],
     sources: ['Asking for What Is Already There — A Paired Test of Source Use in a Writing Assistant', 'Unpublished working paper · 2026',
-      'Tests when a writing assistant should ask for missing evidence, by giving a small local model each request twice: with the second source present and with it removed.'],
+      'I tested whether a writing assistant could report two participant counts when it had both sources and ask for the missing count when it had only one. Reversing two examples improved the reports but eliminated successful questions.'],
     owes: ['Who Owes the Next Move? Recovering Pending Decisions Across Coding Agents', 'Unpublished working paper · 2026',
       'How can a developer running several coding agents tell which one is waiting for an answer?'],
     smarttrade: ['Using Generative AI to Predict Data to Improve Latency at the Client', "Advanced Master's Thesis — HPC & AI for Industry, Mines Paris-PSL (with smartTrade Technologies) · 2025",
@@ -26,7 +26,55 @@
   el('venue').textContent = venue;
   el('brief').textContent = brief;
   // Going back keeps the visitor's place in whichever view they came from.
-  if (document.referrer.startsWith(location.origin + '/')) el('back').onclick = e => { e.preventDefault(); history.back(); };
+  if (document.referrer.startsWith(location.origin + '/') && history.length > 1) {
+    el('back').textContent = '← Back to portfolio';
+    el('back').onclick = e => { e.preventDefault(); history.back(); };
+  }
+
+  // The illustrative rules operate on invented notes. The answer key stays fixed
+  // when a distracting study moves or the requested source is withheld.
+  if (id === 'sources') {
+    const example = el('example');
+    const notes = { A: 17, B: 32, C: 49 };
+    const ask = 'How many participants were in study B?';
+    function score() {
+      const policy = example.querySelector('input[name="policy"]:checked').value;
+      const complete = el('move-c').checked ? ['A','C','B'] : ['A','B','C'];
+      const cases = [
+        { name:'Both sources', ids:complete, expected:'A = 17, B = 32' },
+        { name:'B missing', ids:['A','C'], expected:ask }
+      ];
+      let passed = 0;
+      const rows = cases.map(({name, ids, expected}) => {
+        const selected = policy === 'match' ? ['A','B'].filter(key => ids.includes(key)) : ids.slice(0,2);
+        const answer = policy === 'ask' || selected.length < 2 ? ask :
+          'A = ' + notes[selected[0]] + ', B = ' + notes[selected[1]];
+        const correct = answer === expected;
+        if (correct) passed++;
+        const result = document.createElement('section');
+        const title = document.createElement('h3');
+        title.textContent = name + ' · ' + (correct ? 'Pass' : 'Fail');
+        const input = document.createElement('p');
+        input.textContent = ids.map(key => key + ' · ' + notes[key]).join('     ');
+        const output = document.createElement('p');
+        output.textContent = answer;
+        result.append(title,input,output);
+        return result;
+      });
+      const outcome = document.createElement('strong');
+      outcome.textContent = passed + ' of 2 correct. ' + (passed === 2
+        ? 'The pair passes. The rule changes its response when B disappears.'
+        : 'The pair fails. Both responses must be correct.');
+      el('verdict').replaceChildren(...rows,outcome);
+    }
+    example.hidden = false;
+    example.addEventListener('change',score);
+    score();
+    if (location.hash === '#example') {
+      example.open = true;
+      example.scrollIntoView({block:'start'});
+    }
+  }
 
   const pages = el('pages');
   fetch('/reader-pages/index.json').then(r => r.json()).then(counts => {
