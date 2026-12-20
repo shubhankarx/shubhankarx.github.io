@@ -203,6 +203,11 @@
         return button;
       };
       rail.querySelector('.shelf-list').append(makeTile());
+      if (card.hasAttribute('data-new')) {
+        const tile = makeTile();
+        tile.id = tile.dataset.motion;
+        document.querySelector('.shelf-list[aria-labelledby="rail-new"]').prepend(tile);
+      }
       const topic = card.dataset.shelf && document.getElementById(`rail-${card.dataset.shelf}`);
       // Numbered rails already hold coursework, so a project goes in front to stay visible.
       const list = topic?.closest('.project-rail').querySelector('.shelf-list');
@@ -256,6 +261,8 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopPreview(); });
   for (const row of document.querySelectorAll('.project-rail')) {
     const list = row.querySelector('.shelf-list');
+    // Scroll snapping can keep the old first card in view after we prepend a project.
+    list.scrollLeft = 0;
     const tools = row.querySelector('.rail-tools');
     const [prev, next] = tools.querySelectorAll('button');
     const sync = () => {

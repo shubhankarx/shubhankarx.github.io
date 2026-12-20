@@ -270,7 +270,9 @@ html.line .course-body .source-note{--star:var(--fg)}
 @media(pointer:coarse){.rail-tools button{min-height:44px;width:44px}}
 @media(prefers-reduced-motion:reduce){.poster-face{transition:none}}
 .topic-catalog .shelf-card .poster-face>.motion-clip{background:#171b1e;color:#fff}
-.course-catalog .shelf-card[data-motion="cockpit"] .poster-face>.motion-clip{background:#171b1e;color:#fff}
+.course-catalog .shelf-card[data-motion="cockpit"] .poster-face>.motion-clip,
+#whats-new .shelf-card[data-motion="detector"] .poster-face>.motion-clip{background:#171b1e;color:#fff}
+.shelf-card[data-motion="detector"]:has(.motion-clip) + .touch-preview:not(:focus-visible){opacity:0;pointer-events:none}
 .case-glance{margin:0 0 clamp(26px,4vw,44px);padding:clamp(18px,2.4vw,28px);border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .case-glance h2{margin:0 0 12px;font-size:1.05rem}.case-glance dl{display:grid;gap:10px;margin:0}
 .case-glance div{display:grid;grid-template-columns:minmax(90px,8.5em) 1fr;gap:4px 16px}

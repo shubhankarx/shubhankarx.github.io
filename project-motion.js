@@ -2,6 +2,7 @@
 const captions = {
   tune: 'A gesture starts the waveform', cockpit: 'Anticipating the next update',
   pulse: 'The same trades, before and after costs',
+  detector: 'From neutral to happy',
   gpu: 'Parallel tiles combine into one output', samsung: 'Finding the crop inside a screenshot',
   nomads: 'Two people find a shared workspace', bmw: 'A driver approaches the braking point',
   dream: 'A pursuer finds a route around obstacles', vr: 'Riding the elevator up the launch tower',
@@ -44,6 +45,16 @@ function draw(ctx, key, t) {
       const size=hybridFrames.naturalHeight, index=Math.round(t*10);
       ctx.imageSmoothingEnabled=false;
       ctx.drawImage(hybridFrames,index*size,0,size,size,119,5,82,82);
+    }
+  } else if(key==='detector') {
+    box(48,8,80,80);
+    dot(76,37,4,white);dot(100,37,4,white);
+    path(range(25,i=>[70+1.5*i,57+11*progress*Math.sin(i*Math.PI/24)]),ink);
+    ctx.font='16px system-ui';
+    for(const [name,y,weight] of [['Neutral',31,1-progress],['Happy',69,progress]]) {
+      ctx.fillStyle=weight>.5?ink:white;
+      ctx.fillText(name,153,y);
+      path([[153,y+9],[153+118*weight,y+9]],ctx.fillStyle);
     }
   } else if(key==='parallel') {
     for(let i=0;i<15;i++) {
