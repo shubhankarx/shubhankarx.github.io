@@ -1,4 +1,4 @@
-// A small text chat about the portfolio. Every answer is the page's own text, found in the browser.
+// The public assistant falls back to the page’s search index when offline.
 (() => {
   const stop = new Set(('a about an and any anything are as at be been built by can could did do does for from get had has have he her ' +
     'him his how i in into is it its know like made make many me more much my of on or please she show so some tell than that the ' +
@@ -164,7 +164,6 @@
   }
 
   function answer(query) {
-    if (preview) return projectAnswer(query);
     if (!index) buildIndex();
     const [best, second] = search(query);
     const contacts = [...document.querySelectorAll('.contact-links a')].map(a => link(a.textContent.trim(), a.getAttribute('href')));
@@ -188,15 +187,36 @@
       el.append(also);
     }
   }
-  function ask(value) {
+  async function respond(query, send) {
+    if (preview) return projectAnswer(query);
+    send.disabled = true;
+    const pending = message('Checking the portfolio…');
+    try {
+      const {askPortfolio} = await import('/portfolio-api.js');
+      const {reply, links} = await askPortfolio(query);
+      pending.textContent = reply;
+      if (links.length) pending.append(node('br'), ...links);
+      move('.face-mouth', [{transform:'none'}, {transform:'scaleY(1.35)'}, {transform:'none'}], 220, 4);
+    } catch {
+      pending.textContent = 'AI is unavailable. Showing local portfolio results.';
+      answer(query);
+    } finally {
+      send.disabled = false;
+    }
+  }
+  async function ask(value) {
+    const send = input.form.querySelector('button');
     const query = value.trim();
-    if (!query) return;
+    if (!query || send.disabled) return;
     starters.remove();
     const question = message(query, true);
     input.value = '';
-    answer(query);
-    // Start at the question, so a long answer is read from its first line.
-    thread.scrollTop = question.offsetTop - thread.offsetTop - 14;
+    const reply = respond(query, send);
+    thread.scrollTop = thread.scrollHeight;
+    const start = thread.scrollTop;
+    await reply;
+    // Show the answer from the start unless the reader scrolled back while waiting.
+    if (thread.scrollTop >= start - 2) thread.scrollTop = question.offsetTop - thread.offsetTop - 14;
   }
 
   function open(source) {
@@ -256,7 +276,7 @@
 
     thread = node('div', 'chat-thread');
     thread.setAttribute('aria-live', 'polite');
-    message(preview ? 'Preview · Ask about a project, compare two, or follow up on the results. Answers come from public project descriptions.' : 'Hi. Ask me about a project, a job or a paper. My answers come from this site.');
+    message(preview ? 'Preview · Ask about a project, compare two, or follow up on the results. Answers come from public project descriptions.' : 'Ask about Shubhankar’s research, education or experience. Cloudflare AI processes your question. Please leave out personal details and check the linked sources.');
     starters = node('div', 'chat-starters');
     for (const question of ['What is Tune Crafter?', 'What was built at Samsung?', preview ? 'Compare NaviBand and Tune Crafter' : 'How do I get in touch?']) {
       const button = node('button', '', question);
@@ -271,13 +291,14 @@
 
     const form = node('form', 'chat-window__form');
     input = node('input');
-    if (preview) input.maxLength = 240;
+    input.maxLength = preview ? 240 : 320;
+    input.autocomplete = 'off';
     input.placeholder = 'Ask a question';
     input.setAttribute('aria-label', 'Ask a question');
     form.append(input, node('button', '', 'Send'));
     form.onsubmit = event => { event.preventDefault(); ask(input.value); };
 
-    const foot = node('div', 'chat-window__footer', 'Want to talk out loud? ');
+    const foot = node('div', 'chat-window__footer', preview ? 'Local preview · ' : '15 AI questions daily per browser and IP address. ');
     foot.append(link('Go to the voice page →', 'talk.html'));
     dialog.append(head, thread, form, foot);
     // The Square view turns pages on arrows and leaves a project on Escape; keys typed here are not for it.
