@@ -6,7 +6,7 @@ const sections = [
 const featured = ['tune','cockpit','gpu','samsung'];
 const groups = [
   // Within a group, rows follow this order: strongest work first.
-  ['AI & systems', ['gamma','mining','dream']],
+  ['AI & systems', ['detector','gamma','mining','dream']],
   ['HCI & design', ['nomads','bmw','naviband','emoplay','codesign','rangoli','situated','vr','flora','design','nightscape']],
   ['Courses & student life', ['aicompass','cityevents','teachme','eitlife']],
   ['Other projects', []]
