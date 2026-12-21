@@ -1,4 +1,4 @@
-import { projectScene } from './project-motion.js';
+import { projectScene } from './project-motion.js?v=work-motion-1';
 import { isOn as coverFlowOn, entries as writingEntries, toggleButton, buildCoverFlow, MIN_COVERS, lines } from './coverflow.js?v=letters';
 
 const chapters = [
@@ -734,14 +734,14 @@ const samples = {
     title:'When should an assistant ask?',
     story:'I tested a small language model on 72 tasks across eight settings, with and without a source. Reversing two prompt examples improved its reports but eliminated successful questions about missing evidence.',
     links:[['Try a paired test','/paper.html?id=sources#example'],['Read the paper','/paper.html?id=sources']],
-    figure:evaluationChart
+    figure:()=>projectScene(document.createElement('div'),'asking')
   },
   search: {
     label:'Search', context:'Working paper · 2026',
     title:'What did the better search lose?',
     story:'I replayed 1,919 searches for CHI papers. Switching from titles to abstracts raised the total number of cited papers found in the top ten from 2,885 to 3,920. Yet 1,135 earlier matches disappeared.',
     links:[['Compare results',paperURL('search',5)],['Follow one search',paperURL('search',7)]],
-    figure:retrievalChart
+    figure:()=>projectScene(document.createElement('div'),'retrieval')
   },
   android: {
     label:'Android', context:'Samsung Research · 2016–22',

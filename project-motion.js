@@ -10,6 +10,8 @@ const captions = {
   design: 'Aligning the elements of a layout',
   deep: 'Eleven decoded steps from T-shirt to sneaker',
   parallel: 'Neighboring birds turn together', solver: 'Solver time on one, four and eight processes',
+  asking: 'Swapping two examples trades questions for reports',
+  retrieval: 'The better search finds more and loses some',
   cpu: 'Processing four values in parallel', ml: 'Counting predictions for each class',
   transformer: 'One token gathers context from the sequence', rnn: 'Passing a hidden state to the next word',
   rnla: 'Adding directions to a low-rank approximation', convex: 'Taking steps toward a minimum',
@@ -71,6 +73,40 @@ function draw(ctx, key, t) {
       path([[62,y],[62+ms*5.4*progress,y]],ink);
       ctx.fillText(ms+' ms',70+ms*5.4,y+4);
     });
+  } else if(key==='asking') {
+    // Move the question example through a second lane while the report moves
+    // vertically, so the examples never occupy the same box position.
+    const swap=Math.max(0,Math.min(1,(t-.3)/.4));
+    const lane=Math.max(0,Math.min(1,t/.3))-Math.max(0,Math.min(1,(t-.7)/.3));
+    const questionY=58-42*swap, reportY=16+42*swap;
+    const questionX=6+88*lane, reportX=6;
+    const asks=Math.round(362*(1-t)), reports=Math.round(19+394*t);
+    ctx.font='12px system-ui';
+    box(questionX,questionY,82,18,white);box(reportX,reportY,82,18,soft);
+    ctx.fillStyle=white;ctx.fillText('question'+(questionY>reportY?'  last':''),questionX+4,questionY+12);
+    ctx.fillStyle=soft;ctx.fillText('report'+(reportY>questionY?'  last':''),reportX+4,reportY+12);
+    ctx.fillStyle=white;ctx.fillText('asks',184,14);
+    ctx.fillStyle=ink;ctx.fillRect(184,20,125*asks/576,14);
+    ctx.fillStyle=white;ctx.textAlign='right';ctx.fillText(String(asks),316,32);
+    ctx.textAlign='left';ctx.fillStyle=white;ctx.fillText('reports',184,52);
+    ctx.fillStyle=soft;ctx.fillRect(184,58,125*reports/576,14);
+    ctx.fillStyle=white;ctx.textAlign='right';ctx.fillText(String(reports),316,70);ctx.textAlign='left';
+  } else if(key==='retrieval') {
+    const title=1135*250/3920, kept=1750*250/3920, abstract=2170*250/3920;
+    const titleDrop=Math.max(0,Math.min(1,t/.35));
+    const sharedSlide=Math.max(0,Math.min(1,(t-.35)/.3));
+    const abstractGrow=Math.max(0,Math.min(1,(t-.6)/.4));
+    const titleY=37+35*titleDrop, sharedX=20+title*(1-sharedSlide);
+    const total=Math.round(2885+1035*t);
+    ctx.font='12px system-ui';ctx.fillStyle=white;ctx.fillText('total '+total.toLocaleString('en-US'),20,17);
+    ctx.globalAlpha=1-titleDrop;ctx.fillStyle=soft;ctx.fillRect(20,titleY,title,16);
+    ctx.globalAlpha=.6*titleDrop;ctx.setLineDash([4,3]);ctx.strokeStyle=soft;ctx.strokeRect(20,titleY,title,16);ctx.setLineDash([]);
+    ctx.globalAlpha=1;ctx.fillStyle=white;ctx.fillText('1,135 lost',20,titleY-4);
+    ctx.globalAlpha=1;ctx.fillStyle=white;ctx.fillRect(sharedX,37,kept,16);
+    ctx.fillStyle='#222';ctx.fillText('1,750 kept',sharedX+8,49);
+    ctx.globalAlpha=abstractGrow;ctx.fillStyle=ink;ctx.fillRect(sharedX+kept,37,abstract*abstractGrow,16);
+    ctx.fillStyle=white;ctx.fillText('+2,170',sharedX+kept+8,29);
+    ctx.globalAlpha=1;
   } else if(key==='cpu'||key==='transformer'||key==='rnn') {
     const n=key==='cpu'?4:6;
     for(let i=0;i<n;i++) {
