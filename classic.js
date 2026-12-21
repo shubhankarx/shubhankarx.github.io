@@ -1,4 +1,4 @@
-import { projectScene } from './project-motion.js?v=square-intro-2';
+import { projectScene } from './project-motion.js?v=square-sections-1';
 import { tr } from './square-text.js';
 import { isOn as coverFlowOn, entries as writingEntries, toggleButton, buildCoverFlow, MIN_COVERS, lines } from './coverflow.js?v=letters';
 
@@ -78,13 +78,16 @@ function linksFrom(selector, root=document) {
 const contactForm=document.getElementById('contact-form');
 
 const shell=node('div','classic-deck');
-shell.innerHTML='<div class="deck-layout"><nav class="deck-chapters" aria-label="Sections"></nav><main class="deck-page" aria-label="Square portfolio">'+
-  '<div class="deck-heading"><label class="chapter-picker">Section <select></select></label><a class="deck-back" href="?view=classic#research">← All projects</a><h1 tabindex="-1"></h1><nav class="deck-tabs" aria-label="Project details" hidden></nav></div>'+
+shell.innerHTML='<div class="deck-layout"><nav class="deck-chapters">'+
+  '<button class="chapter-picker" type="button" aria-expanded="false" aria-controls="chapter-list"></button>'+
+  '<div id="chapter-list"></div></nav><main class="deck-page" aria-label="Square portfolio">'+
+  '<div class="deck-heading"><a class="deck-back" href="?view=classic#research">← All projects</a><h1 tabindex="-1"></h1><nav class="deck-tabs" aria-label="Project details" hidden></nav></div>'+
   '<div class="deck-window"><div class="deck-flow"></div></div></main></div>'+
   '<div class="deck-status"><span class="deck-counter" aria-live="polite" aria-atomic="true"></span>'+
   '<div class="deck-arrows"><button type="button">← <span></span></button><button type="button"><span></span> →</button></div>'+
   '<progress></progress></div>';
-const rail=shell.querySelector('.deck-chapters'), picker=shell.querySelector('select');
+const rail=shell.querySelector('.deck-chapters'), picker=rail.querySelector('.chapter-picker');
+const chapterList=rail.querySelector('#chapter-list');
 const title=shell.querySelector('h1'), back=shell.querySelector('.deck-back');
 const frame=shell.querySelector('.deck-window'), flow=shell.querySelector('.deck-flow');
 const counter=shell.querySelector('.deck-counter'), progress=shell.querySelector('progress');
@@ -103,16 +106,35 @@ previous.setAttribute('aria-label',tr('Previous page'));
 next.setAttribute('aria-label',tr('Next page'));
 progress.setAttribute('aria-label',tr('Section progress'));
 rail.setAttribute('aria-label',tr('Sections'));
-picker.parentElement.firstChild.textContent=tr('Section')+' ';
+picker.textContent=tr('Sections');
 for(const [heading,items] of sections) {
-  const group=node('div','chapter-group');
-  if(heading) group.append(node('h2','',heading));
-  for(const [id,label] of items) {
-    group.append(link(label,route(id)));
-    picker.add(new Option(label,id));
+  let group=chapterList;
+  if(heading) {
+    group=node('details','chapter-group');
+    group.setAttribute('name','square-sections');
+    group.append(node('summary','',heading));
+    chapterList.append(group);
   }
-  rail.append(group);
+  for(const [id,label] of items) group.append(link(label,'#'+id));
 }
+function closePicker() {
+  if(picker.getAttribute('aria-expanded')==='true') picker.setAttribute('aria-expanded','false');
+}
+picker.onclick=()=>{
+  if(picker.getAttribute('aria-expanded')==='true') return closePicker();
+  const group=chapterList.querySelector('details[open]');
+  if(group) group.open=false;
+  picker.setAttribute('aria-expanded','true');
+  chapterList.scrollTop=0;
+};
+chapterList.addEventListener('click',event=>{
+  if(event.target.closest('a')) closePicker();
+});
+function dismissPicker(event) {
+  if(!rail.contains(event.target)) closePicker();
+}
+document.addEventListener('pointerdown',dismissPicker);
+document.addEventListener('focusin',dismissPicker);
 const skips=document.querySelector('.skip-link');
 const identity=node('p','intro-identity',text('.hero-label'));
 title.before(identity,document.querySelector('.hero-inner .intro-portrait').cloneNode(true));
@@ -937,10 +959,12 @@ function render(focus,startPage=0) {
   if(currentProject) lastProject=currentProject;
   tab=currentProject&&['notes','how','references'].includes(sub)?sub:'';
   clearTimeout(previewTimer);previewTab=null;
-  picker.value=current;page=startPage;
+  closePicker();page=startPage;
   for(const a of rail.querySelectorAll('a')) {
     if(a.hash==='#'+current) a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   }
+  const openGroup=rail.querySelector('details[open]');
+  if(openGroup&&!openGroup.querySelector('[aria-current]')) openGroup.open=false;
   const label=chapters[sectionIndex()][1], bio=current==='main'&&key==='bio';
   const home=current==='main'&&!bio;
   shell.classList.toggle('deck-home',home);
@@ -1014,7 +1038,6 @@ function move(direction) {
   const dest=chapters[sectionIndex()+direction];if(dest) go(dest[0]);
 }
 previous.onclick=()=>move(-1);next.onclick=()=>move(1);
-picker.onchange=()=>go(picker.value);
 
 // Keep scrolling within Publications. Only the deck controls can cross sections.
 function pagingPublications() {
@@ -1047,6 +1070,12 @@ frame.addEventListener('touchend',event=>{
 },{passive:true});
 addEventListener('keydown',event=>{
   if(event.defaultPrevented||event.altKey||event.metaKey||event.ctrlKey||event.shiftKey||event.target.closest('select,input,textarea,video,.project-gallery,#flock-dock,.portfolio-nav')) return;
+  if(event.key==='Escape'&&rail.contains(event.target)) {
+    const group=rail.querySelector('details[open]');
+    if(picker.getAttribute('aria-expanded')==='true') {closePicker();picker.focus();}
+    else if(group) {group.open=false;group.querySelector('summary').focus();}
+    return;
+  }
   if(pagingPublications()&&(event.key==='ArrowDown'||event.key==='ArrowUp')) {
     event.preventDefault();turnPage(event.key==='ArrowDown'?1:-1);
   }
