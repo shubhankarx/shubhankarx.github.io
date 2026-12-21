@@ -227,6 +227,11 @@ html { scroll-padding-top: calc(var(--home-nav-height) + 12px); }
 .project-videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;margin-top:20px;grid-column:1/-1}
 .project-videos figure{min-width:0}
 .project-videos video{display:block;width:100%;aspect-ratio:16/9;background:#111;border-radius:6px}
+.live-play{display:block;position:relative;aspect-ratio:16/9;overflow:hidden;background:#111;border-radius:6px}
+.live-play img{display:block;width:100%;height:100%;object-fit:cover;border:0}
+.live-play::after{content:"\25B6";position:absolute;inset:0;margin:auto;width:54px;height:38px;display:grid;place-items:center;border-radius:10px;background:#000b;color:#fff}
+.project-videos iframe,.case iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:6px;background:#111}
+.project-gallery video{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#111;border-radius:6px}
 .project-videos figcaption{font-size:.875rem;color:var(--muted);line-height:1.5;margin-top:8px}
 
 /* Project pictures: one scrolling row, so a long set does not stretch the card */

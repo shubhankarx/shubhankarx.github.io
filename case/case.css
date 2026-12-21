@@ -17,6 +17,7 @@
 .case .cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .case figure a{display:block}
 .case figure img{width:100%;height:auto;border-radius:6px;border:1px solid var(--border)}
+.case .live-play img{height:100%;border:0;border-radius:0}
 .case figcaption{font-size:.875rem;color:var(--muted);line-height:1.5;margin-top:8px}
 .case .people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .case .people div,.case .fixes{background:var(--card-bg);border:1px solid var(--border);border-radius:8px}
