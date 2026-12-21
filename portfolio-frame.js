@@ -1,5 +1,5 @@
 // The color palette (color or B&W) and brightness (light or dark) are independent.
-// With no saved choice, Square starts black and white; Vertical and Labs start in colour.
+// Square starts in black and white. Vertical, Labs and Design start in colour.
 // A visitor's own choice is saved on their device and wins everywhere.
 (() => {
   const root = document.documentElement;
@@ -14,7 +14,7 @@
     themeButton?.setAttribute('aria-pressed', String(theme === 'dark'));
   }
   const view = new URLSearchParams(location.search).get('view') || 'classic';
-  const colourFirst = /\/lab(\.html)?$/.test(location.pathname) ||
+  const colourFirst = /\/(lab|design)(\.html)?$/.test(location.pathname) ||
     (/\/(index\.html)?$/.test(location.pathname) && view !== 'classic' && view !== 'guide');
   function restore() {
     try {
