@@ -376,6 +376,166 @@ function researcher(name,area,profile,works,interest,results='') {
   </details>`;
 }
 
+// Reference numbers belong to the versions linked here. The dashed join is a proposal.
+const mediaGroups=[
+  {
+    id:'memory', name:'Cyborg Psychology', lead:'Pat Pataranutaporn', profile:'patpat',
+    cue:'Who noticed first?', question:'Whose observation do I remember?',
+    readings:[
+      {label:'Leading questions',by:'Loftus & Palmer · 1974',url:'https://doi.org/10.1016/S0022-5371(74)80011-3',
+       title:'Reconstruction of automobile destruction — An example of the interaction between language and memory',note:'A single verb in a question about a collision changed how fast witnesses thought the cars were going.'},
+      {label:'Witness interviews',by:'Chan et al. · 2024',ref:11,url:'https://arxiv.org/pdf/2408.04681v1#page=5',
+       title:'Conversational AI Powered by Large Language Models Amplifies False Memories in Witness Interviews',note:'After watching a crime video, people interviewed by a generative chatbot recalled an average of 1.82 false details out of five immediately afterwards. The control group recalled 0.54.'},
+      {label:'Altered images',by:'Pataranutaporn et al. · 2024',ref:10,url:'https://arxiv.org/pdf/2409.08895v1#page=2',
+       title:'Synthetic Human Memories — AI-Edited Images and Videos Can Implant False Memories and Distort Recollection (preprint)',note:'Here the researchers changed the visual record itself. People who saw videos made from edited images reported about twice as many false memories as those who saw the original photos.'}
+    ],
+    intuition:'I could remember the right number and still be wrong about where I saw it. I’d ask each reader to mark a passage before talking. A week later, could they distinguish what they saw, what their partner pointed out and what they inferred together? I’d compare pairs who kept signed notes with pairs who merged them.'
+  },
+  {
+    id:'selection', name:'Social Algorithms', lead:'Karrie Karahalios', profile:'kkarahal',
+    cue:'What went missing?', question:'Did my coauthor leave that paper out?',
+    readings:[
+      {label:'Mental models',by:'Norman · 1988',url:'https://www.hachettebookgroup.com/titles/don-norman/the-psychology-of-everyday-things/9780465067091/',
+       title:'The Psychology of Everyday Things',note:'People build a picture of how a device works from the controls and feedback it gives them.'},
+      {label:'Hidden posts',by:'Eslami et al. · 2015',ref:30,url:'https://courses.cs.umbc.edu/graduate/691/spring23/pdf/Eslami_Algorithms_CHI15.pdf#page=1',
+       title:'“I always assumed that I wasn’t really that close to [her]” — Reasoning about invisible algorithms in news feeds',note:'Of 40 Facebook users, 25 were unaware that their feed hid posts. Some interpreted a friend’s absence as a sign of distance between them.'},
+      {label:'Folk theories',by:'Eslami et al. · 2016',ref:9,url:'https://www.motahhare.com/_files/ugd/a93a93_9f11e7a71a414025a0f1f44cc2252340.pdf?index=true#page=3',
+       title:'First I “like” it, then I hide it — Folk Theories of Social Feeds',note:'The authors identified ten explanations people had for how a feed selects stories. Their methods section links back to the same study. One set of interviews answered two questions.'}
+    ],
+    intuition:'I might read a colleague’s silence about a paper as disagreement. They may never have seen it. I’d give partners different search results, then let some pairs compare their lists. Can they tell a paper that fell below tenth place from one their partner read and rejected? I’d record when they ask each other before revising the claim.'
+  },
+  {
+    id:'evidence', name:'Multisensory Intelligence', lead:'Paul Pu Liang', profile:'ppliang',
+    cue:'Which cues matter?', question:'What can two readers see together?',
+    readings:[
+      {label:'Shared information',by:'Williams & Beer · 2010',url:'https://arxiv.org/abs/1004.2515',
+       title:'Nonnegative Decomposition of Multivariate Information',note:'Two inputs can repeat the same information, each add something distinct or reveal something only in combination.'},
+      {label:'Words and tone',by:'Liang et al. · 2023',ref:112,url:'https://arxiv.org/pdf/2302.12247v5#page=7',
+       title:'Quantifying & Modeling Multimodal Interactions — An Information Decomposition Framework',note:'On a sarcasm dataset, annotators disagreed over how much the words alone conveyed and how much depended on the other cues. A single score for the clip can hide that disagreement.'},
+      {label:'Individual cases',by:'Liang · 2026',ref:197,url:'https://arxiv.org/pdf/2601.04563v3#page=4',
+       title:'A Vision for Multisensory Intelligence — Sensing, Science, and Synergy',note:'Liang asks how to measure what different signals contribute to a single case. A pattern across a dataset can miss the moment when a particular cue matters.'}
+    ],
+    intuition:'One reader learns that group A consisted of beginners. The other sees a plot where the new interface saved time overall but slowed group A down. Would they recommend it for a first lesson? I’d compare pairs with solo readers given both pieces, then try a plot that simply repeats the average.'
+  }
+];
+
+function mediaProposal() {
+  const [first,second]=mediaGroups[1].readings.slice(1);
+  return `<p class="mit-kicker">Proposed collaboration · All three groups</p>
+    <h2>Two papers. Did we count the same people twice?</h2>
+    <p>You bring a <a href="${first.url}">paper about 40 Facebook users</a>. I bring a <a href="${second.url}">second paper about 40</a>. We’re about to write “across two studies” when you spot reference [9] on page 3. The two papers describe the same interviews.</p>
+    <p>I replayed searches for <a href="${paperURL('search',5)}">1,919 papers</a>. Switching from titles to abstracts recovered more citations overall, yet 1,135 earlier matches fell out of the top ten. I’d use those paired lists to study what a second reader can recover.</p>
+    <h3>A test with two readers</h3>
+    <p>I’d give coauthors different lists. Each marks the sentence or figure that supports their count. Then they compare notes, either merged or side by side with each reader’s initials. Can they tell what the search hid, which clues they needed together and who spotted the overlap?</p>
+    <p>A week later, each reader tries new papers alone, without the marks. If they catch more overlaps but also merge more independent studies, have they learned to check, or just to doubt?</p>`;
+}
+
+function mediaReading(group) {
+  const {name,lead,profile,question,readings,intuition}=group;
+  return `<p class="mit-kicker"><a href="https://www.media.mit.edu/people/${profile}/overview/">${lead}</a> · ${name}</p>
+    <h2>${question}</h2>
+    ${readings.map(({by,title,note,url})=>`<p><a href="${url}" title="${title}">${by}</a> · ${note}</p>`).join('')}
+    <h3>My intuition</h3><p>${intuition}</p>`;
+}
+
+// The visitor supplies both the selection and the question. Keep the draft on this page.
+function mediaNote(nodes) {
+  const form=node('form','mit-note'), choices=node('fieldset'), selected=new Set();
+  choices.append(node('legend','','Which papers would you connect?'));
+  for(const {name,readings} of mediaGroups) {
+    const pair=node('div');
+    pair.append(node('strong','',name));
+    for(const work of readings.slice(1)) {
+      const label=node('label'), check=node('input');
+      check.type='checkbox';
+      check.oninput=()=>{
+        if(check.checked) selected.add(work);else selected.delete(work);
+        nodes.get(work).classList.toggle('mit-selected',check.checked);
+      };
+      label.append(check,work.label);
+      pair.append(label);
+    }
+    choices.append(pair);
+  }
+  const label=node('label','','What would you ask a collaborator?');
+  const question=node('textarea'), save=node('button','','Download note');
+  question.rows=3;question.required=true;save.disabled=true;
+  label.append(question);
+  form.oninput=()=>{save.disabled=!question.value.trim()||!selected.size;};
+  form.onsubmit=event=>{
+    event.preventDefault();
+    const lines=[question.value.trim(),''];
+    for(const {name,lead,readings} of mediaGroups) {
+      const works=readings.filter(work=>selected.has(work));
+      if(!works.length) continue;
+      lines.push(name+' · '+lead);
+      for(const work of [readings[0],...works]) lines.push((work.ref?'Selected':'Foundation')+' · '+work.by+' · '+work.title,work.url);
+      lines.push('');
+    }
+    const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));
+    const download=link('',url);
+    download.download='research-question.txt';download.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  form.append(node('p','mit-kicker','Your research question'),choices,label,
+    node('small','','Select at least one paper and write a question. Download your note with its sources before leaving this page. Nothing is sent.'),save);
+  return form;
+}
+
+function mediaMap(initial) {
+  const view=node('div','mit-map'), figure=node('figure'), graph=node('div','mit-graph');
+  const panel=node('div','mit-panel'), reading=node('article');
+  const nodes=new Map();
+  panel.id='mit-reading';
+  reading.setAttribute('aria-live','polite');
+  reading.setAttribute('aria-atomic','true');
+  graph.setAttribute('role','group');
+  graph.setAttribute('aria-label','Choose a group, the joint study or your own question');
+  for(const {id,name,lead,readings,cue} of mediaGroups) {
+    const branch=node('button','mit-branch');
+    branch.dataset.path=id;
+    branch.setAttribute('aria-label',name+' · '+lead+' · '+cue);
+    branch.innerHTML=`<span class="mit-lead"><b>${name}</b><small>${lead}</small></span>
+      ${readings.map(({label,by,ref})=>`<span class="mit-work">
+        ${ref?`<span class="mit-ref">[${ref}]</span>`:''}
+        <b>${label}</b><small>${by}</small></span>`).join('')}
+      <span class="mit-cue">${cue}</span>`;
+    all('.mit-work',branch).forEach((el,i)=>nodes.set(readings[i],el));
+    graph.append(branch);
+  }
+  graph.insertAdjacentHTML('beforeend',`<svg class="mit-join" viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M50 0 C50 22 110 22 150 22 S250 22 250 0 M150 0V22 M113 48Q113 22 150 22Q187 22 187 48"/>
+  </svg><div class="mit-actions"><button data-path="">Joint study</button><button data-path="note">Your question</button></div>`);
+  const caption=node('figcaption');
+  caption.innerHTML='<span>↑ Cites reference [n]</span><span>┄ Proposed connection</span>';
+  figure.append(node('p','mit-kicker','Follow a group’s citations'),graph,caption);
+  const editor=mediaNote(nodes);
+  panel.append(reading,editor);
+  view.append(figure,panel);
+  const buttons=all('button',graph);
+  function select(id) {
+    const group=mediaGroups.find(g=>g.id===id);
+    const note=id==='note';
+    for(const button of buttons) {
+      button.setAttribute('aria-controls',panel.id);
+      button.setAttribute('aria-pressed',button.dataset.path===(note?'note':group?.id||''));
+    }
+    editor.hidden=!note;reading.hidden=note;
+    if(note) return;
+    reading.innerHTML=group?mediaReading(group):mediaProposal();
+    for(const a of all('a',reading)) {a.target='_blank';a.rel='noopener';}
+  }
+  for(const button of buttons) button.onclick=()=>{
+    const id=button.dataset.path;
+    select(id);
+    history.replaceState(history.state,'','#questions/mit'+(id?'/'+id:''));
+    if(panel.getBoundingClientRect().top>=figure.getBoundingClientRect().bottom) panel.scrollIntoView({block:'start'});
+    else flow.scrollTop=0;
+  };
+  select(initial);
+  return view;
+}
+
 function researchQuestions() {
   const group=node('div','deck-questions');
   group.innerHTML=`
@@ -451,24 +611,9 @@ function researchQuestions() {
       </section>
       <section>
         <h2>Researchers I’d like to collaborate with</h2>
-        <details class="school">
-          <summary>MIT Media Lab</summary>
-          ${researcher('Pat Pataranutaporn','False memories','https://www.media.mit.edu/people/patpat/overview/',[
-            ['Chan et al. · 2024 · Fig. 4','False Memories in Witness Interviews','https://arxiv.org/pdf/2408.04681#page=5'],
-            ['Pataranutaporn et al. · 2024','Synthetic Human Memories','https://arxiv.org/abs/2409.08895']
-          ],'Can a model that knows my past predict how I will feel about something new better than I can? I want to study how such predictions change what people believe about themselves.',
-            comparison('Immediate false memories · 5 items, 200 participants',['Mean'],5,[['Control',0.54],['Survey',1.08],['Scripted chatbot',1.34],['Generative chatbot',1.82]],2))}
-          ${researcher('Karrie Karahalios','Folk theories of social feeds','https://www.media.mit.edu/people/kkarahal/overview/',[
-            ['Eslami et al. · 2015','Reasoning about Invisible Algorithms in News Feeds','https://doi.org/10.1145/2702123.2702556'],
-            ['Eslami et al. · 2016','First I “like” it, then I hide it','https://doi.org/10.1145/2858036.2858494']
-          ],'I want to study how people choose when a tool has gathered the evidence for them.',
-            comparison('Awareness of Facebook feed filtering · Eslami et al., 2015',['Out of 40'],40,[['Unaware',25],['Aware',15]]))}
-          ${researcher('Paul Pu Liang','Multimodal interactions','https://www.mit.edu/~ppliang/',[
-            ['Liang et al. · 2021 · Table 2','MultiBench','https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/37693cfc748049e45d87b8c7d8b9aacd-Paper-round1.pdf#page=7'],
-            ['Liang et al. · 2023','Quantifying & Modeling Multimodal Interactions','https://papers.neurips.cc/paper_files/paper/2023/hash/575286a73f238b6516ce0467d67eadb2-Abstract-Conference.html']
-          ],'I want to study how people decide when to trust a model.',
-            comparison('Best accuracy (%) by origin of method · MultiBench',['In-domain','Out-of-domain'],100,[['MUStARD',66.3,71.8],['CMU-MOSI',83,75.5]],1))}
-        </details>
+        <a class="mit-link" href="${route('questions/mit')}">
+          <span>MIT Media Lab<small>Collaboration graph · Three research groups</small></span><span aria-hidden="true">→</span>
+        </a>
         <details class="school">
           <summary>Carnegie Mellon University</summary>
           ${researcher('Aniket Kittur','Scholarly synthesis','https://www.hcii.cmu.edu/people/aniket-kittur',[
@@ -744,7 +889,7 @@ function layout() {
   if(!frame.clientWidth || !frame.clientHeight) return;
   flow.classList.remove('deck-tight','deck-paged');
   flow.style.transform='';
-  if(flow.querySelector('.deck-intro,.deck-about,.project-videos,.project-gallery,.deck-questions,.paper-list,.coverflow')) {page=0;pages=1;updateControls();return;}
+  if(flow.querySelector('.deck-intro,.deck-about,.project-videos,.project-gallery,.deck-questions,.mit-map,.paper-list,.coverflow')) {page=0;pages=1;updateControls();return;}
   // Publications and the writing shelves keep their briefs and page instead of shrinking to titles; so do
   // Skills on wide screens, where the marks would vanish in the title list.
   if(current!=='publications' && current!=='writing' && !(current==='skills' && innerWidth>=900) && flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-tight');
@@ -773,11 +918,13 @@ function render(focus,startPage=0) {
   const label=chapters[sectionIndex()][1], bio=current==='main'&&key==='bio';
   const home=current==='main'&&!bio;
   shell.classList.toggle('deck-home',home);
-  let content=chapterContent(current,key);
+  const mit=current==='questions'&&key==='mit';
+  let content=mit?mediaMap(sub):chapterContent(current,key);
   const entries=all('.deck-entry',content);entryCount=entries.length;
   entryIndex=entryKey&&/^\d+$/.test(entryKey)&&entries[Number(entryKey)-1]?Number(entryKey)-1:-1;
   const entryTitle=el=>text('h2,strong',el);
   if(home) title.replaceChildren(...document.querySelector('.hero-headline').cloneNode(true).childNodes);
+  else if(mit) title.textContent='MIT Media Lab';
   else title.textContent=currentProject?text('.project-title',cards.get(currentProject)):entryIndex>=0?entryTitle(entries[entryIndex]):bio?'About my work':current==='contact'?text('.contact-headline'):label;
   compactLabel.hidden=current!=='publications'||entryIndex>=0;
   if(entryIndex>=0) content=entries[entryIndex];
@@ -786,7 +933,7 @@ function render(focus,startPage=0) {
     const a=link(entryTitle(el),route(base+'/'+(i+1)));
     a.className='deck-entry-link';el.classList.add('deck-index-entry');el.prepend(a);
   });
-  back.hidden=!(currentProject||entryIndex>=0||bio);back.href=route(base);
+  back.hidden=!(mit||currentProject||entryIndex>=0||bio);back.href=route(base);
   back.textContent=currentProject?'← All projects':'← '+(current==='writing'?shelf.title:label);
   tabs.hidden=!currentProject;
   if(currentProject) for(const a of tabs.children) {
