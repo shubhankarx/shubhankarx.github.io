@@ -69,6 +69,8 @@ function linksFrom(selector, root=document) {
   }
   return group;
 }
+// Keep the same controls and unsent draft when switching between chapters.
+const contactForm=document.getElementById('contact-form');
 
 const shell=node('div','classic-deck');
 shell.innerHTML='<div class="deck-layout"><nav class="deck-chapters" aria-label="Sections"></nav><main class="deck-page" aria-label="Square portfolio">'+
@@ -871,7 +873,8 @@ function chapterContent(id,key) {
     el.append(row);return el;
   });
   const group=node('div','deck-contact');
-  group.append(node('p','deck-bio',text('.contact-desc')),linksFrom('.contact-links a'),node('p','deck-date',text('.footer-text')));
+  group.append(node('p','deck-bio',text('.contact-desc')),contactForm,
+    linksFrom('.contact-links a'),node('p','deck-date',text('.footer-text')));
   return group;
 }
 function sectionIndex() {return chapters.findIndex(([id])=>id===current);}
@@ -889,7 +892,8 @@ function layout() {
   if(!frame.clientWidth || !frame.clientHeight) return;
   flow.classList.remove('deck-tight','deck-paged');
   flow.style.transform='';
-  if(flow.querySelector('.deck-intro,.deck-about,.project-videos,.project-gallery,.deck-questions,.mit-map,.paper-list,.coverflow')) {page=0;pages=1;updateControls();return;}
+  // A live form must scroll normally, never split across paged columns mid-field.
+  if(flow.querySelector('.deck-intro,.deck-about,.project-videos,.project-gallery,.deck-questions,.mit-map,.paper-list,.coverflow,.deck-contact')) {page=0;pages=1;updateControls();return;}
   // Publications and the writing shelves keep their briefs and page instead of shrinking to titles; so do
   // Skills on wide screens, where the marks would vanish in the title list.
   if(current!=='publications' && current!=='writing' && !(current==='skills' && innerWidth>=900) && flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-tight');

@@ -1,5 +1,6 @@
 // Shared by text and voice. Only topic IDs carry over between questions in this tab.
-const endpoint = 'https://shubhankar-portfolio-chat.desk-7e5ecf24.workers.dev/say';
+const worker = 'https://shubhankar-portfolio-chat.desk-7e5ecf24.workers.dev';
+const endpoint = worker + '/say';
 let topics = [];
 let visitor = crypto.randomUUID();
 try {
@@ -29,4 +30,58 @@ export async function askPortfolio(text) {
       return a;
     })
   };
+}
+
+// The form posts directly to the private inbox, independently of chat.
+export function wireContactForm(form) {
+  const {name, email, message, company} = form.elements;
+  const fields = {name, email, message};
+  const status = form.querySelector('.contact-status');
+  const submit = form.querySelector('.contact-submit');
+
+  function fieldError(field, text) {
+    field.closest('.contact-field').querySelector('.contact-field__error').textContent = text;
+    if (text) field.setAttribute('aria-invalid', 'true');
+    else field.removeAttribute('aria-invalid');
+  }
+  for (const field of Object.values(fields)) field.addEventListener('input', () => {
+    fieldError(field, '');
+    status.textContent = '';
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    submit.disabled = true;
+    submit.textContent = 'Sending…';
+    for (const field of Object.values(fields)) field.readOnly = true;
+    status.textContent = '';
+    try {
+      const response = await fetch(worker + '/contact', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({name: name.value.trim(), email: email.value.trim(),
+          message: message.value.trim(), company: company.value})
+      });
+      const data = await response.json();
+      if (response.status === 201 && data.ok === true) {
+        form.reset();
+        status.textContent = 'Thanks, your message was sent.';
+      } else {
+        for (const [key, field] of Object.entries(fields)) fieldError(field, data.fields?.[key] || '');
+        status.textContent = data.error || 'Your message wasn’t sent. Please try again.';
+      }
+    } catch {
+      status.textContent = 'We couldn’t confirm delivery. Please try again or use the email link below.';
+    } finally {
+      for (const field of Object.values(fields)) field.readOnly = false;
+      submit.disabled = false;
+      submit.textContent = 'Send message';
+      const invalid = form.querySelector('[aria-invalid="true"]');
+      if (invalid) invalid.focus();
+      else status.scrollIntoView({block: 'nearest'});
+    }
+  });
+  submit.disabled = false;
+  form.hidden = false;
 }
