@@ -1,11 +1,16 @@
-import { projectScene } from './project-motion.js?v=work-motion-1';
+import { projectScene } from './project-motion.js?v=square-intro-2';
+import { tr } from './square-text.js';
 import { isOn as coverFlowOn, entries as writingEntries, toggleButton, buildCoverFlow, MIN_COVERS, lines } from './coverflow.js?v=letters';
 
-const chapters = [
-  ['main','Introduction'],['highlights','Highlights'],['research','Projects'],
-  ['code','Code & demos'],['publications','Publications'],['writing','Letters for a Start'],['education','Education'],
-  ['cv','Experience'],['skills','Skills'],['questions','Research questions'],['contact','Contact']
+// One reading order for the sidebar, the phone selector and the arrow keys.
+const sections = [
+  [tr('Overview'), [['main',tr('Introduction')],['highlights',tr('Highlights')]]],
+  [tr('Work'), [['research',tr('Projects')],['code',tr('Code & demos')],['publications',tr('Publications')]]],
+  [tr('Background'), [['education',tr('Education')],['cv',tr('Experience')],['skills',tr('Skills')]]],
+  [tr('Interests'), [['questions',tr('Research questions')],['writing',tr('Letters for a Start')]]],
+  ['', [['contact',tr('Contact')]]]
 ];
+const chapters = sections.flatMap(([,items])=>items);
 const shortNames = {
   tune:'Tune Crafter',cockpit:'Cockpit trading',gpu:'GPU transformers',samsung:'Samsung apps',
   nomads:'Digital Nomads',bmw:'Autonomous braking',dream:'Dream Escape',vr:'Virtual reality',
@@ -77,8 +82,8 @@ shell.innerHTML='<div class="deck-layout"><nav class="deck-chapters" aria-label=
   '<div class="deck-heading"><label class="chapter-picker">Section <select></select></label><a class="deck-back" href="?view=classic#research">← All projects</a><h1 tabindex="-1"></h1><nav class="deck-tabs" aria-label="Project details" hidden></nav></div>'+
   '<div class="deck-window"><div class="deck-flow"></div></div></main></div>'+
   '<div class="deck-status"><span class="deck-counter" aria-live="polite" aria-atomic="true"></span>'+
-  '<div class="deck-arrows"><button type="button" aria-label="Previous page">← <span>Previous</span></button><button type="button" aria-label="Next page"><span>Next</span> →</button></div>'+
-  '<progress aria-label="Section progress"></progress></div>';
+  '<div class="deck-arrows"><button type="button">← <span></span></button><button type="button"><span></span> →</button></div>'+
+  '<progress></progress></div>';
 const rail=shell.querySelector('.deck-chapters'), picker=shell.querySelector('select');
 const title=shell.querySelector('h1'), back=shell.querySelector('.deck-back');
 const frame=shell.querySelector('.deck-window'), flow=shell.querySelector('.deck-flow');
@@ -89,9 +94,24 @@ shell.prepend(header);
 header.querySelector('[aria-current]').removeAttribute('aria-current');
 header.querySelector('[data-view="classic"]').setAttribute('aria-current','page');
 shell.prepend(document.getElementById('flock-sky'));
-shell.querySelector('.deck-status').append(document.getElementById('flock-dock'));
-for(const [id,label] of chapters) {
-  rail.append(link(label,route(id)));picker.add(new Option(label,id));
+const statusBar=shell.querySelector('.deck-status'), languages=document.querySelector('.lang-offer');
+if(languages) statusBar.before(languages);
+statusBar.append(...document.querySelectorAll('body > .social-links'),document.getElementById('flock-dock'));
+previous.querySelector('span').textContent=tr('Previous');
+next.querySelector('span').textContent=tr('Next');
+previous.setAttribute('aria-label',tr('Previous page'));
+next.setAttribute('aria-label',tr('Next page'));
+progress.setAttribute('aria-label',tr('Section progress'));
+rail.setAttribute('aria-label',tr('Sections'));
+picker.parentElement.firstChild.textContent=tr('Section')+' ';
+for(const [heading,items] of sections) {
+  const group=node('div','chapter-group');
+  if(heading) group.append(node('h2','',heading));
+  for(const [id,label] of items) {
+    group.append(link(label,route(id)));
+    picker.add(new Option(label,id));
+  }
+  rail.append(group);
 }
 const skips=document.querySelector('.skip-link');
 const identity=node('p','intro-identity',text('.hero-label'));
@@ -732,17 +752,17 @@ function retrievalChart() {
 
 const samples = {
   evals: {
-    label:'AI evaluation', context:'Working paper · 2026',
-    title:'When should an assistant ask?',
-    story:'I tested a small language model on 72 tasks across eight settings, with and without a source. Reversing two prompt examples improved its reports but eliminated successful questions about missing evidence.',
-    links:[['Try a paired test','/paper.html?id=sources#example'],['Read the paper','/paper.html?id=sources']],
+    label:tr('AI evaluation'), context:tr('Working paper · 2026'),
+    title:tr('Should the AI answer or ask?'),
+    story:tr('I asked an AI how many people took part in each of two studies. Moving the example answer after the example question raised correct reports from 19 to 413 out of 576. When one study was missing, requests for its participant count fell from 362 to zero.'),
+    links:[[tr('Try a paired test'),'/paper.html?id=sources#example'],[tr('Read the paper'),'/paper.html?id=sources']],
     figure:()=>projectScene(document.createElement('div'),'asking')
   },
   search: {
-    label:'Search', context:'Working paper · 2026',
-    title:'What did the better search lose?',
-    story:'I replayed 1,919 searches for CHI papers. Switching from titles to abstracts raised the total number of cited papers found in the top ten from 2,885 to 3,920. Yet 1,135 earlier matches disappeared.',
-    links:[['Compare results',paperURL('search',5)],['Follow one search',paperURL('search',7)]],
+    label:tr('Search'), context:tr('Working paper · 2026'),
+    title:tr('What drops out of the top ten?'),
+    story:tr('For each of 1,919 papers, I searched first with its title, then with its abstract. I checked the top ten results against the paper’s bibliography. Abstracts found 2,170 matches that titles missed, but lost 1,135 that titles had found.'),
+    links:[[tr('Compare results'),paperURL('search',5)],[tr('Follow one search'),paperURL('search',7)]],
     figure:()=>projectScene(document.createElement('div'),'retrieval')
   },
   android: {
@@ -753,7 +773,7 @@ const samples = {
     figure:()=>projectScene(cards.get('samsung'),'samsung')
   },
   systems: {
-    label:'Systems', context:'C++ and MPI · Mines Paris–PSL',
+    label:tr('Systems'), context:'C++ and MPI · Mines Paris–PSL',
     title:'When do more processes slow a solver down?',
     story:'I timed a conjugate gradient solver on a fixed 100 × 100 grid with an artificial communication delay. Four processes were fastest in this run. I would repeat the timings before generalising.',
     links:[['Explore the benchmark','/coursework/solver/'],['Solver code','https://github.com/shubhankarx/Distributed-Linear-Algebra']],
@@ -785,11 +805,13 @@ function introduction(key) {
   const links=node('div','intro-actions');
   const cv=document.querySelector('.hero-ctas [download]').cloneNode(true);
   cv.className='intro-cv';
-  links.append(cv,link('Code & demos',route('code')),link('Get in touch',route('contact')),link('About me',route('main/bio')));
-  intro.append(node('p','intro-note',text('.hero-desc span')),links);
+  links.append(cv,link(tr('Code & demos'),route('code')),link(tr('Get in touch'),route('contact')),link(tr('About me'),route('main/bio')));
+  const resources=node('div','intro-resources');
+  resources.append(links,document.querySelector('.hero-inner .affiliations').cloneNode(true));
+  intro.append(node('p','intro-note',text('.hero-desc span')),resources);
 
   const nav=node('nav','work-nav');
-  nav.setAttribute('aria-label','Selected work');
+  nav.setAttribute('aria-label',tr('Selected work'));
   const example=Object.hasOwn(samples,key)?key:'evals';
   for(const [id,item] of Object.entries(samples)) {
     const a=link(item.label,'#main/'+id);
@@ -882,8 +904,8 @@ function updateControls() {
   const i=sectionIndex(), keys=Array.from(cards.keys()), detailIndex=keys.indexOf(currentProject);
   previous.disabled=page===0 && i===0 && location.hash!=='#main/bio';
   next.disabled=page===pages-1 && i===chapters.length-1;
-  const context=currentProject?'Project '+(detailIndex+1)+' of '+keys.length:'Section '+(i+1)+' of '+chapters.length;
-  counter.textContent=context+(pages>1?' · Page '+(page+1)+' of '+pages:'');
+  const context=currentProject?tr('Project')+' '+(detailIndex+1)+'/'+keys.length:tr('Section')+' '+(i+1)+'/'+chapters.length;
+  counter.textContent=context+(pages>1?' · '+tr('Page')+' '+(page+1)+'/'+pages:'');
   progress.max=chapters.length;progress.value=i+1;
 }
 // Keep fractional column widths so the left edge stays aligned on later pages.
@@ -916,12 +938,13 @@ function render(focus,startPage=0) {
   tab=currentProject&&['notes','how','references'].includes(sub)?sub:'';
   clearTimeout(previewTimer);previewTab=null;
   picker.value=current;page=startPage;
-  for(const a of rail.children) {
+  for(const a of rail.querySelectorAll('a')) {
     if(a.hash==='#'+current) a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   }
   const label=chapters[sectionIndex()][1], bio=current==='main'&&key==='bio';
   const home=current==='main'&&!bio;
   shell.classList.toggle('deck-home',home);
+  if(languages) languages.hidden=!home;
   const mit=current==='questions'&&key==='mit';
   let content=mit?mediaMap(sub):chapterContent(current,key);
   const entries=all('.deck-entry',content);entryCount=entries.length;

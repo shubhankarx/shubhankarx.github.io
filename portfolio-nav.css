@@ -2,6 +2,29 @@
   --portfolio-photo: url('/images/shubhankar-profile.jpg') center 78% / 180% auto no-repeat;
   --portfolio-outline: url('/images/shubhankar-line.png') center / contain no-repeat;
 }
+.social-links {
+  display: flex;
+  justify-content: center;
+  color: inherit;
+}
+body > .social-links { padding: 16px 0 calc(24px + env(safe-area-inset-bottom)); }
+/* On wider screens the chat dock sits over the bottom edge of the page. */
+@media (min-width: 701px) {
+  body > .flock-dock ~ .social-links { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+}
+.social-links a {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: inherit;
+  border-radius: 50%;
+}
+.social-links svg { width: 19px; height: 19px; }
+.social-links a:is(:hover, :focus-visible) { background: color-mix(in srgb, currentColor 9%, transparent); }
+.social-links a:focus-visible { outline: 2px solid currentColor; }
+.lab-preview .social-links { display: none; }
+@media print { .social-links { display: none; } }
 .portfolio-identity {
   display: inline-flex;
   align-items: center;

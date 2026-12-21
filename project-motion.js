@@ -1,3 +1,5 @@
+import { tr } from './square-text.js';
+
 // Project scenes are short, original illustrations of the mechanism in each study.
 const captions = {
   tune: 'A gesture starts the waveform', cockpit: 'Anticipating the next update',
@@ -10,8 +12,8 @@ const captions = {
   design: 'Aligning the elements of a layout',
   deep: 'Eleven decoded steps from T-shirt to sneaker',
   parallel: 'Neighboring birds turn together', solver: 'Solver time on one, four and eight processes',
-  asking: 'Swapping two examples trades questions for reports',
-  retrieval: 'The better search finds more and loses some',
+  asking: tr('72 tasks × 8 settings = 576 pairs'),
+  retrieval: tr('Title vs. abstract · 2,885 to 3,920 matches'),
   cpu: 'Processing four values in parallel', ml: 'Counting predictions for each class',
   transformer: 'One token gathers context from the sequence', rnn: 'Passing a hidden state to the next word',
   rnla: 'Adding directions to a low-rank approximation', convex: 'Taking steps toward a minimum',
@@ -83,12 +85,12 @@ function draw(ctx, key, t) {
     const asks=Math.round(362*(1-t)), reports=Math.round(19+394*t);
     ctx.font='12px system-ui';
     box(questionX,questionY,82,18,white);box(reportX,reportY,82,18,soft);
-    ctx.fillStyle=white;ctx.fillText('question'+(questionY>reportY?'  last':''),questionX+4,questionY+12);
-    ctx.fillStyle=soft;ctx.fillText('report'+(reportY>questionY?'  last':''),reportX+4,reportY+12);
-    ctx.fillStyle=white;ctx.fillText('asks',184,14);
+    ctx.fillStyle=white;ctx.fillText(questionY>reportY?tr('question last'):tr('question'),questionX+4,questionY+12,74);
+    ctx.fillStyle=soft;ctx.fillText(reportY>questionY?tr('report last'):tr('report'),reportX+4,reportY+12,74);
+    ctx.fillStyle=white;ctx.fillText(tr('correct questions'),184,14,128);
     ctx.fillStyle=ink;ctx.fillRect(184,20,125*asks/576,14);
     ctx.fillStyle=white;ctx.textAlign='right';ctx.fillText(String(asks),316,32);
-    ctx.textAlign='left';ctx.fillStyle=white;ctx.fillText('reports',184,52);
+    ctx.textAlign='left';ctx.fillStyle=white;ctx.fillText(tr('correct reports'),184,52,128);
     ctx.fillStyle=soft;ctx.fillRect(184,58,125*reports/576,14);
     ctx.fillStyle=white;ctx.textAlign='right';ctx.fillText(String(reports),316,70);ctx.textAlign='left';
   } else if(key==='retrieval') {
@@ -98,14 +100,14 @@ function draw(ctx, key, t) {
     const abstractGrow=Math.max(0,Math.min(1,(t-.6)/.4));
     const titleY=37+35*titleDrop, sharedX=20+title*(1-sharedSlide);
     const total=Math.round(2885+1035*t);
-    ctx.font='12px system-ui';ctx.fillStyle=white;ctx.fillText('total '+total.toLocaleString('en-US'),20,17);
+    ctx.font='12px system-ui';ctx.fillStyle=white;ctx.fillText(tr('total')+' '+total.toLocaleString(document.documentElement.lang),20,17);
     ctx.globalAlpha=1-titleDrop;ctx.fillStyle=soft;ctx.fillRect(20,titleY,title,16);
     ctx.globalAlpha=.6*titleDrop;ctx.setLineDash([4,3]);ctx.strokeStyle=soft;ctx.strokeRect(20,titleY,title,16);ctx.setLineDash([]);
-    ctx.globalAlpha=1;ctx.fillStyle=white;ctx.fillText('1,135 lost',20,titleY-4);
+    ctx.globalAlpha=1;ctx.fillStyle=white;ctx.fillText(tr('1,135 lost'),20,titleY-4,70);
     ctx.globalAlpha=1;ctx.fillStyle=white;ctx.fillRect(sharedX,37,kept,16);
-    ctx.fillStyle='#222';ctx.fillText('1,750 kept',sharedX+8,49);
+    ctx.fillStyle='#222';ctx.fillText(tr('1,750 kept'),sharedX+8,49,kept-16);
     ctx.globalAlpha=abstractGrow;ctx.fillStyle=ink;ctx.fillRect(sharedX+kept,37,abstract*abstractGrow,16);
-    ctx.fillStyle=white;ctx.fillText('+2,170',sharedX+kept+8,29);
+    ctx.fillStyle=white;ctx.fillText(tr('+2,170'),sharedX+kept+8,29);
     ctx.globalAlpha=1;
   } else if(key==='cpu'||key==='transformer'||key==='rnn') {
     const n=key==='cpu'?4:6;
@@ -248,8 +250,8 @@ export function projectScene(card, key) {
   const strip=document.createElement('div');strip.className='scene-strip';
   const {canvas,play}=animation(key);
   const caption=document.createElement('figcaption');caption.textContent=captions[key];
-  const replay=document.createElement('button');replay.type='button';replay.textContent='Replay';
-  replay.setAttribute('aria-label','Replay project animation');
+  const replay=document.createElement('button');replay.type='button';replay.textContent=tr('Replay');
+  replay.setAttribute('aria-label',tr('Replay project animation'));
   strip.append(canvas,caption,replay);scene.append(strip);
   replay.hidden=!play;
   if(play) replay.addEventListener('click',play);
