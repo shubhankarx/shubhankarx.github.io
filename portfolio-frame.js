@@ -73,16 +73,37 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('pageshow', scheduleNav);
   updateNav();
 
-  const appearance = nav.querySelector('.appearance');
-  document.addEventListener('pointerdown', event => {
-    if (appearance.open && !appearance.contains(event.target)) appearance.open = false;
-  });
-  appearance.addEventListener('keydown', event => {
-    if (event.key === 'Escape') {
-      appearance.open = false;
-      appearance.querySelector('summary').focus();
+  const settings = nav.querySelectorAll('.header-tools details');
+  function closeOutside(event) {
+    for (const panel of settings) {
+      if (panel.open && !panel.contains(event.target)) panel.open = false;
+    }
+  }
+  document.addEventListener('pointerdown', closeOutside);
+  document.addEventListener('focusin', closeOutside);
+  nav.addEventListener('keydown', event => {
+    const panel = event.target.closest('details[open]');
+    if (panel && event.key === 'Escape') {
+      event.preventDefault();
+      panel.open = false;
+      panel.querySelector('summary').focus();
     }
   });
+
+  const language = nav.querySelector('.language-picker');
+  if (language) {
+    const choices = document.querySelectorAll('.language-panel a, .lang-offer a');
+    const view = new URLSearchParams(location.search).get('view');
+    function preserveView() {
+      for (const choice of choices) {
+        if (['vertical','guide','classic'].includes(view)) choice.search = '?view=' + view;
+        choice.hash = location.hash;
+      }
+    }
+    preserveView();
+    window.addEventListener('hashchange', preserveView);
+    language.addEventListener('toggle', preserveView);
+  }
 
   const tab = document.getElementById('flock-tab');
   const sky = document.getElementById('flock-sky');

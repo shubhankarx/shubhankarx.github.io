@@ -104,8 +104,9 @@ html.line .portfolio-identity::before {
   clip-path: polygon(22% 45%, 22% 22%, 36% 4%, 64% 4%, 78% 22%, 78% 45%, 92% 45%, 92% 100%, 8% 100%, 8% 45%, 36% 45%, 64% 45%, 64% 27%, 57% 18%, 43% 18%, 36% 27%, 36% 45%);
 }
 .portfolio-bar :focus-visible { outline: 2px solid var(--bar-ink); outline-offset: 2px; }
-.appearance { position: relative; }
-.appearance summary {
+.header-tools { display: flex; align-items: center; }
+.header-tools details { position: relative; }
+.header-tools summary {
   display: grid;
   place-items: center;
   width: 44px;
@@ -114,7 +115,7 @@ html.line .portfolio-identity::before {
   list-style: none;
   border-radius: 50%;
 }
-.appearance summary::-webkit-details-marker { display: none; }
+.header-tools summary::-webkit-details-marker { display: none; }
 .appearance summary::after {
   content: '';
   width: 19px;
@@ -123,8 +124,8 @@ html.line .portfolio-identity::before {
   border-radius: 50%;
   background: linear-gradient(125deg, currentColor 50%, transparent 50%);
 }
-.appearance[open] summary, .appearance summary:hover { background: var(--tag-bg); }
-.appearance-panel {
+.header-tools [open] summary, .header-tools summary:hover { background: var(--tag-bg); }
+.appearance-panel, .language-panel {
   position: absolute;
   inset: calc(100% + 4px) 0 auto auto;
   width: max-content;
@@ -134,7 +135,7 @@ html.line .portfolio-identity::before {
   background: var(--bar-paper);
   box-shadow: 0 6px 24px rgb(0 0 0 / .14);
 }
-.appearance-panel button {
+.appearance-panel button, .language-panel a {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -149,7 +150,11 @@ html.line .portfolio-identity::before {
   font: 500 .85rem var(--sans);
   cursor: pointer;
 }
-.appearance-panel button:hover { background: var(--tag-bg); }
+.appearance-panel button:hover, .language-panel a:is(:hover, :focus-visible, [aria-current]) { background: var(--tag-bg); }
+.language-panel { max-height: calc(100dvh - var(--home-nav-height) - 12px); overflow: auto; }
+.language-panel a { justify-content: start; gap: 10px; text-decoration: none; min-width: 10rem; }
+.language-panel span { font-size: 1.05rem; line-height: 1; }
+.language-panel [aria-current]::after { content: '✓'; margin-left: auto; }
 .appearance-panel i { width: 24px; height: 14px; border: 1px solid currentColor; border-radius: 9px; }
 .appearance-panel i::before {
   content: ''; display: block; width: 8px; height: 8px; margin: 2px;
@@ -172,5 +177,22 @@ html.line .portfolio-identity::before {
   .portfolio-bar:has(> .theme-toggle) > .portfolio-identity { display: none; }
   .portfolio-nav a { gap: 3px; padding-inline: 4px; }
   .portfolio-bar { gap: 4px; }
-  .appearance summary { width: 40px; height: 40px; }
+  .header-tools summary { width: 40px; height: 40px; }
+}
+/* Keep the views centered until the two controls need the space. */
+@media (min-width: 611px) and (max-width: 650px) {
+  .portfolio-bar:has(.language-picker) .portfolio-nav a { padding-inline: 9px; }
+}
+@media (max-width: 462px) {
+  .portfolio-bar:has(.language-picker) { grid-template-columns: minmax(0, 1fr) auto minmax(80px, 1fr); gap: 6px; }
+  .header-tools:has(.language-picker) summary { width: 40px; }
+}
+@media (min-width: 381px) and (max-width: 414px) {
+  .portfolio-bar:has(.language-picker) .portfolio-nav a { padding-inline: clamp(4px, 12vw - 42px, 8px); }
+}
+@media (max-width: 356px) {
+  .nav:has(.language-picker) { padding-inline: 5px; }
+  .portfolio-bar:has(.language-picker) { gap: 2px; }
+  .portfolio-bar:has(.language-picker) .portfolio-nav a { padding-inline: 2px; }
+  .portfolio-bar:has(.language-picker) > .portfolio-identity { min-width: 36px; }
 }
