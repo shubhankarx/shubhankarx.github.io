@@ -136,6 +136,7 @@ function row(id, title, items) {
       preview.alt = '';
       preview.decoding = 'async';
       preview.dataset.preview = item.src;
+      if (item.position) preview.style.objectPosition = item.position;
       art.append(preview);
       previewLoader.observe(preview);
     }
@@ -183,17 +184,28 @@ function pageItem(title, src, url) {
     container.append(frame);
   }};
 }
+const sheetRows = JSON.parse(one('#lab-sheet-rows').textContent);
+function projectFigure(key, sheet = 'figures') {
+  const row = sheetRows.indexOf(key);
+  if (row < 0) return {};
+  return {
+    src:'/images/lab-' + sheet + '.png',
+    position:'50% ' + (100 * row / (sheetRows.length - 1)) + '%',
+    style:sheet === 'figures' ? 'mo-figure' : 'mo-diagram'
+  };
+}
 const groups = {hci:[], ml:[], parallel:[], maths:[], business:[]};
 for (const [i,group] of ['parallel','ml','maths'].entries()) {
   const rail = one('#rail-' + i).closest('.project-rail');
   for (const card of all('a.shelf-card', rail)) {
-    groups[group].push(pageItem(label(card,'strong'),one('[data-lab-cover]',card).dataset.labCover,card.href));
+    const original = one('.poster-face img:not(.lab-cover)',card)?.src;
+    groups[group].push({...pageItem(label(card,'strong'),original,card.href), ...projectFigure(card.dataset.motion)});
   }
 }
 const covers = {
   tune:'gallery/tune-crafter-01', rangoli:'case/rg-hand', naviband:'case/nb-arrow',
   design:'gallery/rounded-tool-02', codesign:'case/pd-challenge', flora:'gallery/intelligent-flora-02',
-  bmw:'bmw-braking', gpu:'lab-cover-gpu', cockpit:'lab-cover-cockpit', dream:'lab-cover-dream',
+  bmw:'bmw-braking', cockpit:'lab-cover-cockpit', dream:'lab-cover-dream',
   mining:'lab-cover-mining', mirrorpt:'/videos/mirror-study', nomads:'/videos/nomads-places'
 };
 const subjects = {0:'parallel', 1:'ml', samsung:'hci', dream:'ml', mining:'ml', gpu:'parallel', gamma:'maths'};
@@ -204,7 +216,11 @@ for (const source of all('.projects-grid > .project-card')) {
   const cover = covers[key];
   const src = cover ? (cover.startsWith('/') ? cover : '/images/' + cover) + '.jpg' : one('img',source)?.src;
   const rank = first.includes(key) ? first.indexOf(key) : first.length;
-  groups[group].push({title:label(source,'.project-title'),src,source,rank,style:key === 'samsung' ? 'mo-logo' : ''});
+  // The GPU coursework shows memory use. The separate implementation card shows the kernel diagram.
+  const preview = key === 'gpu' ? projectFigure(key,'diagrams') : {src};
+  if (key === 'samsung') preview.style = 'mo-logo';
+  if (['cockpit','mining','detector','gamma'].includes(key)) preview.style = 'mo-plot';
+  groups[group].push({title:label(source,'.project-title'),source,rank,...preview});
 }
 row('hci','HCI',groups.hci.sort((a,b) => a.rank-b.rank));
 row('ml',label(document,'#rail-1'),groups.ml);
@@ -222,7 +238,7 @@ row('me',tr('Me'),[
   }},
   {title:tr('Highlights'),src:'/images/gallery/graduation-01.jpg',source:one('.highlights-list')},
   pageItem(tr('Research questions'),'/images/gallery/xlab-01.jpg','?view=classic#questions'),
-  pageItem(tr('Code & demos'),'/images/lab-cover-parallel.jpg','?view=classic#code')
+  pageItem(tr('Code & demos'),'/images/course-flock.jpg','?view=classic#code')
 ]);
 const education = all('#education .timeline-item');
 const jobs = all('#cv .timeline-item');
