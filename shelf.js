@@ -65,6 +65,7 @@
   const dismissNotes = new WeakMap();
   let noteNumber = 0;
   function enableProjectNote(note) {
+    const preview = note.closest('.preview-content');
     const actions = note.querySelector('.note-actions');
     const buttons = [...actions.querySelectorAll('button')];
     const panels = [...note.querySelectorAll('.note-panel')];
@@ -81,13 +82,14 @@
       panels[i].id = `project-note-${number}-${i}`;
       button.setAttribute('aria-controls', panels[i].id);
       button.addEventListener('pointerenter', event => {
-        if (event.pointerType === 'mouse' && !panels.some(p => p.contains(document.activeElement))) {
+        if (!preview && event.pointerType === 'mouse' && !panels.some(p => p.contains(document.activeElement))) {
           display(button);
         }
       });
       button.addEventListener('click', () => {
         pinned = pinned === button ? null : button;
         display(pinned);
+        if (preview && pinned) note.scrollIntoView({block:'nearest'});
       });
     });
     note.addEventListener('pointerenter', () => clearTimeout(leaveTimer));
@@ -140,16 +142,19 @@
       document.body.classList.toggle('shelf-in-view', entry.isIntersecting);
     }).observe(document.getElementById('whats-new'));
     const cards = document.querySelectorAll('.projects-grid > .project-card');
-    const dialog = document.createElement('dialog');
-    dialog.className = 'project-dialog';
-    const close = document.createElement('button');
-    close.className = 'dialog-close';
-    close.type = 'button';
-    close.textContent = 'Close preview';
-    const body = document.createElement('div');
-    dialog.append(close, body);
-    document.body.append(dialog);
+    const dialog = document.querySelector('.project-dialog');
+    const bar = dialog.querySelector('.preview-bar');
+    const close = dialog.querySelector('.dialog-close');
+    const body = dialog.querySelector('.preview-scroll');
+    const mediaRails = [];
     close.addEventListener('click', () => dialog.close());
+    function clearProject() {
+      mediaRails.splice(0).forEach(observer => observer.disconnect());
+      body.querySelectorAll('video').forEach(video => video.pause());
+      body.replaceChildren();
+      bar.querySelector('.project-meta')?.remove();
+    }
+    dialog.addEventListener('close', () => { if (!dialog.open) clearProject(); });
     dialog.addEventListener('click', event => {
       if (event.target === dialog) {
         const rect = dialog.getBoundingClientRect();
@@ -157,6 +162,66 @@
             event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
       }
     });
+    function prepareMedia(list) {
+      const head = document.getElementById('preview-media').content.firstElementChild.cloneNode(true);
+      const label = head.querySelector('h4');
+      if (list.hasAttribute('aria-label')) label.textContent = list.getAttribute('aria-label');
+      label.id = list.matches('.project-gallery') ? 'preview-pictures' : 'preview-videos';
+      list.setAttribute('role', 'group');
+      list.setAttribute('aria-labelledby', label.id);
+      list.before(head);
+      if (list.childElementCount === 1) {
+        list.removeAttribute('tabindex');
+        return;
+      }
+      const count = document.createElement('span');
+      count.textContent = ' ' + list.childElementCount;
+      label.append(count);
+      list.tabIndex = 0;
+      mediaRails.push(enableRail(list, head.querySelector('.rail-tools')));
+    }
+    // Reuse the translated card, including its citations, captions and links.
+    function openProject(card) {
+      if (body.childElementCount) clearProject();
+      const detail = card.cloneNode(true);
+      detail.className = 'preview-content';
+      detail.removeAttribute('id');
+      detail.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+      const study = detail.querySelector('.study-story');
+      if (study) study.replaceWith(...study.children);
+      detail.querySelector('.project-title').id = 'preview-title';
+      bar.prepend(detail.querySelector('.project-meta'));
+      const spread = document.createElement('div');
+      spread.className = 'preview-spread';
+      const story = document.createElement('div');
+      story.className = 'preview-story';
+      const art = document.createElement('div');
+      art.className = 'preview-art';
+      for (const part of [...detail.children]) {
+        if (part.matches('.source-note')) {
+          if (part.querySelector('button')) enableProjectNote(part);
+          else part.remove();
+        } else if (part.matches('.project-videos, .project-gallery')) {
+          prepareMedia(part);
+        } else if (part.matches('.project-cover:not(.project-cover--blank), .study-figure, .case-strip')) {
+          art.append(part);
+        } else {
+          story.append(part);
+        }
+      }
+      spread.append(story);
+      if (art.childElementCount) {
+        const tags = story.querySelector('.project-tags');
+        if (tags && !art.querySelector('.case-strip')) art.append(tags);
+        spread.append(art);
+      }
+      const links = story.querySelector('.project-links');
+      if (links?.childElementCount > 2) detail.prepend(links);
+      detail.prepend(spread);
+      body.replaceChildren(detail);
+      dialog.showModal();
+      body.scrollTop = 0;
+    }
     for (const card of cards) {
       const title = card.querySelector('.project-title').textContent.trim();
       const date = card.querySelector('.project-year')?.textContent || '';
@@ -190,17 +255,7 @@
         description.className = 'shelf-description';
         description.textContent = card.querySelector('.project-desc')?.textContent.trim() || '';
         button.append(cover.cloneNode(true), heading, caption, description);
-        button.addEventListener('click', () => {
-          const detail = card.cloneNode(true);
-          detail.removeAttribute('id');
-          detail.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-          detail.querySelectorAll('.source-note').forEach(enableProjectNote);
-          detail.classList.remove('reveal', 'visible');
-          dialog.setAttribute('aria-label', title);
-          body.replaceChildren(detail);
-          dialog.showModal();
-          close.focus();
-        });
+        button.addEventListener('click', () => openProject(card));
         return button;
       };
       rail.querySelector('.shelf-list').append(makeTile());
@@ -261,10 +316,11 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && activeTile) stopPreview(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopPreview(); });
   for (const row of document.querySelectorAll('.project-rail')) {
-    const list = row.querySelector('.shelf-list');
+    enableRail(row.querySelector('.shelf-list'), row.querySelector('.rail-tools'));
+  }
+  function enableRail(list, tools) {
     // Scroll snapping can keep the old first card in view after we prepend a project.
     list.scrollLeft = 0;
-    const tools = row.querySelector('.rail-tools');
     const [prev, next] = tools.querySelectorAll('button');
     const sync = () => {
       const end = list.scrollWidth - list.clientWidth;
@@ -285,9 +341,15 @@
         move(event.key === 'ArrowLeft' ? -1 : 1);
       }
     });
-    list.addEventListener('scroll', sync, {passive:true});
-    new ResizeObserver(sync).observe(list);
+    let frame;
+    list.addEventListener('scroll', () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(sync);
+    }, {passive:true});
+    const observer = new ResizeObserver(sync);
+    observer.observe(list);
     sync();
+    return observer;
   }
   const picker = document.querySelector('.core-picker');
   if (picker) {

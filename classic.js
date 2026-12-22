@@ -992,7 +992,8 @@ function sectionTips() {
   }
 }
 
-const help=node('button','tour-open','?'), tour=node('div','tour');
+const help=node('button','tour-open'), tour=node('div','tour');
+help.append(node('span','','?'));
 help.type='button';
 help.title=tr('Explore this section');
 help.setAttribute('aria-label',help.title);
