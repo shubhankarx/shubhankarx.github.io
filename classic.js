@@ -779,9 +779,10 @@ const samples = {
 
 function introduction(key) {
   if(key==='bio') {
-    const about=node('div','deck-about');
-    about.append(document.querySelector('.hero-photos').cloneNode(true),node('p','deck-bio',text('.hero-desc')),
-      linksFrom('.hero-ctas a'),document.querySelector('.pub-top').cloneNode(true));
+    const about=node('div','deck-about'), profile=node('div','deck-profile');
+    profile.append(document.querySelector('.hero-photos').cloneNode(true),
+      document.querySelector('.hero-about .about-roles').cloneNode(true),node('p','deck-bio',text('.hero-desc')));
+    about.append(profile,linksFrom('.hero-ctas a'),document.querySelector('.pub-top').cloneNode(true));
     for(const a of all('.deck-links a',about)) {
       if(a.hash==='#tune-crafter') a.href=route('research/tune');
       if(a.hash==='#contact') a.href=route('contact');
@@ -1125,7 +1126,7 @@ function render(focus,startPage=0) {
   const entryTitle=el=>text('h2,strong',el);
   if(home) title.replaceChildren(...document.querySelector('.hero-headline').cloneNode(true).childNodes);
   else if(mit) title.textContent='MIT Media Lab';
-  else title.textContent=currentProject?text('.project-title',cards.get(currentProject)):entryIndex>=0?entryTitle(entries[entryIndex]):bio?'About my work':current==='contact'?text('.contact-headline'):label;
+  else title.textContent=currentProject?text('.project-title',cards.get(currentProject)):entryIndex>=0?entryTitle(entries[entryIndex]):bio?tr('About me'):current==='contact'?text('.contact-headline'):label;
   compactLabel.hidden=current!=='publications'||entryIndex>=0;
   if(entryIndex>=0) content=entries[entryIndex];
   else if(!compactLabel.hidden&&compactPapers.checked) content=compactPublications(entries);

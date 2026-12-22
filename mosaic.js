@@ -233,7 +233,8 @@ row('me',tr('Me'),[
   {title:label(document,'.nav-logo span'),src:portrait,caption:label(document,'.hero-label'),render(container) {
     const intro = node('article','mo-bio');
     intro.append(image(portrait,'Shubhankar'),node('h2','',label(document,'.hero-label')),
-      one('.hero-desc').cloneNode(true),...all('.hero-ctas a[href$=".pdf"]').map(a => a.cloneNode(true)));
+      one('.hero-desc').cloneNode(true),one('.hero-about .about-roles').cloneNode(true),
+      ...all('.hero-ctas a[href$=".pdf"]').map(a => a.cloneNode(true)));
     container.append(intro);
   }},
   {title:tr('Highlights'),src:'/images/gallery/graduation-01.jpg',source:one('.highlights-list')},

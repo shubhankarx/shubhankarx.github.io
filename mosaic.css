@@ -104,6 +104,7 @@ html[data-theme="dark"] :is(.mo-figure,.mo-plot) img{filter:invert(1) hue-rotate
 .mo-text .writing-verse{font-size:1.12rem}
 .mo-text .writing-credit{margin-top:18px}
 .mo-bio{max-width:670px;margin:auto}
+.mo-bio .about-roles{margin-block:24px}
 .mo-bio img{width:160px;aspect-ratio:1;object-fit:cover;margin-bottom:16px}
 .mo-bio .btn{margin:6px 8px 0 0}
 @media(max-width:1100px){
