@@ -18,6 +18,10 @@
 .mo-title{margin-bottom:6px}
 .mo-title h2{font:400 clamp(1.42rem,2.2vw,2.1rem)/1.18 var(--serif);letter-spacing:-.025em}
 .mo-count{margin-right:auto;color:var(--muted);font:500 .77rem/1 var(--mono)}
+.mo-pictures{display:flex;flex:none;padding:3px;border:1px solid var(--border);border-radius:24px}
+.mo-pictures button{padding:5px 9px;border-radius:18px;font:500 .75rem/1.1 var(--sans);white-space:nowrap}
+.mo-pictures button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.mo-pictures button:not([aria-pressed="true"]):hover{background:var(--tag-bg)}
 .mosaic .mo-control,.mo-tools .mo-control{display:grid;place-content:center;width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--border);font:400 1.65rem/1 Arial,sans-serif;padding-bottom:3px}
 .mo-control:disabled{opacity:.38;cursor:default}
 .mo-control:enabled:hover,.mo-top select:hover{border-color:var(--fg);background:var(--tag-bg)}
@@ -129,6 +133,7 @@ html[data-theme="dark"] :is(.mo-figure,.mo-plot) img{filter:invert(1) hue-rotate
   .mo-title,.mo-tools{gap:5px}
   .mo-title{margin:0}
   .mo-title h2{font-size:1.32rem}
+  .mo-pictures button{padding-inline:7px;font-size:.7rem}
   .mo-tile strong{font-size:.95rem}
   .mo-tools{padding-inline:10px}
   .mo-tools span{font-size:.88rem}

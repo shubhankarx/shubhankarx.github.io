@@ -121,7 +121,7 @@ reader.onkeydown = e => {
   }
 };
 
-function row(id, title, items) {
+function row(id, title, items, extra) {
   const section = node('section', 'mo-row mo-' + id);
   section.id = 'mosaic-' + id;
   const titleBar = node('div', 'mo-title');
@@ -134,7 +134,9 @@ function row(id, title, items) {
   const move = dir => list.scrollBy({left:dir * (list.clientWidth - list.firstChild.offsetWidth * .45)});
   const back = control('Scroll ' + title + ' left', '‹', () => move(-1));
   const forward = control('Scroll ' + title + ' right', '›', () => move(1));
-  titleBar.append(name, node('span','mo-count',String(items.length).padStart(2,'0')),back,forward);
+  titleBar.append(name, node('span','mo-count',String(items.length).padStart(2,'0')));
+  if (extra) titleBar.append(extra);
+  titleBar.append(back,forward);
   for (const [i,item] of items.entries()) {
     const tile = node('button', 'mo-tile');
     const art = node('span', 'mo-art ' + (item.style || ''));
@@ -146,6 +148,7 @@ function row(id, title, items) {
       if (item.position) preview.style.objectPosition = item.position;
       art.append(preview);
       previewLoader.observe(preview);
+      item.preview = preview;
     }
     if (item.art) art.append(item.art);
     tile.append(art,node('strong','',item.title));
@@ -265,13 +268,13 @@ function player(id, title) {
   frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1';
   return frame;
 }
-const posters = ['images/gallery/tune-crafter-02.jpg','images/gallery/city-events-01.jpg','images/dream-escape.jpg',
+const videoPosters = ['images/gallery/tune-crafter-02.jpg','images/gallery/city-events-01.jpg','images/dream-escape.jpg',
   'videos/tune-crafter-table.jpg','videos/mirror-pt.jpg','images/case/nb-arrow.jpg'];
 row('videos',label(document,'#live-videos h2'),all('#live-videos .live-row figure').map((figure,i) => {
   const title = label(figure,'strong');
   const video = one('video',figure);
   const youtube = one('.live-play',figure);
-  return {title,src:'/'+posters[i],render(container) {
+  return {title,src:'/'+videoPosters[i],render(container) {
     const media = video ? video.cloneNode(true) : player(youtube.dataset.youtube,title);
     container.append(media,node('h2','',title),node('p','',label(figure,'figcaption span')));
     if (youtube) container.append(link('Watch on YouTube ↗',youtube.href));
@@ -307,6 +310,16 @@ const portraits = {
   'invictus': ["William Ernest Henley","Unknown artist","https://commons.wikimedia.org/wiki/File:Portrait_of_William_Ernest_Henley.jpg",null],
   'ram-dass': ["Ram Dass","Joan Halifax","https://commons.wikimedia.org/wiki/File:Ram_Dass.jpg","by/2.0"]
 };
+const posters = {
+  'jon-snow': ["Jon Snow in Game of Thrones","HBO","https://en.wikipedia.org/wiki/File:Jon_Snow_Season_8.png","Wikipedia"],
+  'westworld': ["Dolores in Westworld","HBO","https://en.wikipedia.org/wiki/File:DoloresAbernathy.png","Wikipedia"],
+  'youve-got-mail': ["You've Got Mail poster","Warner Bros.","https://en.wikipedia.org/wiki/File:You%27ve_Got_Mail.jpg","Wikipedia"],
+  'fault-in-our-stars': ["The Fault in Our Stars poster","20th Century Fox","https://en.wikipedia.org/wiki/File:The_Fault_in_Our_Stars_(Official_Film_Poster).png","Wikipedia"],
+  'hank-moody': ["Californication poster","Showtime","https://www.themoviedb.org/tv/1215-californication","TMDB"],
+  'harry-sally': ["When Harry Met Sally... poster","Columbia Pictures","https://en.wikipedia.org/wiki/File:WhenHarryMetSallyPoster.jpg","Wikipedia"]
+};
+let voicesPicture = 'posters';
+try { if (localStorage.getItem('voices-pictures') === 'actors') voicesPicture = 'actors'; } catch {}
 const photos = {
   'seed':'1416879595882-3373a0480b5b',
   'two-roads':'1441974231531-c6227db76b6e',
@@ -327,23 +340,27 @@ function writing(entry, shelf) {
   const key = one('.writing-thumb',entry).src.split('/').pop().split('.')[0];
   const title = label(entry,'h4');
   const portrait = portraits[key];
+  const poster = posters[key];
   const suffix = portrait ? '-portrait' : photos[key] ? '-photo' : '';
-  const src = '/images/writing/' + key + suffix + '.jpg';
+  const picture = () => '/images/writing/' + key + (shelf === 'voices' && poster && voicesPicture === 'posters' ? '-poster' : suffix) + '.jpg';
   const verse = lines(one('.writing-verse',entry)).split('\n')[0];
   const caption = shelf === 'poems' ? verse : label(entry,'.writing-credit') || label(entry,'.pub-brief');
-  return {title,src,caption,render(container) {
+  return {title,src:picture(),caption,render(container) {
     const article = node('article','mo-text');
     const body = one('.pub-content',entry).cloneNode(true);
     const pic = node('figure');
     const credit = node('figcaption');
-    if (portrait) {
+    if (shelf === 'voices' && poster && voicesPicture === 'posters') {
+      const [film,holder,url,via] = poster;
+      credit.append(link(film + ' · ' + holder, url),' · via ' + via);
+    } else if (portrait) {
       const [subject,author,url,cc] = portrait;
       credit.append(link(subject + ' · ' + author, url),' · ');
       credit.append(cc ? link('CC ' + cc.replace('/',' ').toUpperCase(), 'https://creativecommons.org/licenses/'+cc+'/') : 'Public domain');
     } else if (photos[key]) {
       credit.append(link('Photo on Unsplash','https://images.unsplash.com/photo-'+photos[key]));
     }
-    pic.append(image(src,portrait?.[0] || ''),credit);
+    pic.append(image(picture(),poster?.[0] || portrait?.[0] || ''),credit);
     for (const details of all('details',body)) details.open = true;
     const tracks = one('.tape-tracks',body);
     if (tracks) {
@@ -365,7 +382,34 @@ function writing(entry, shelf) {
 }
 for (const [id,title] of [['poems','Poetry'],['voices','Borrowed Voices'],['quotes','Quote Wall'],['mixtapes','Mixtapes'],['stories','Short stories']]) {
   const shelf = one('#shelf-'+id);
-  row(id,document.documentElement.lang === 'en' ? title : label(shelf,'.shelf-title'),all('.writing-item',shelf).map(entry => writing(entry,id)));
+  const items = all('.writing-item',shelf).map(entry => writing(entry,id));
+  let extra;
+  if (id === 'voices') {
+    const pictures = node('span','mo-pictures');
+    pictures.setAttribute('role','group');
+    pictures.setAttribute('aria-label',tr('Pictures'));
+    const choice = value => {
+      voicesPicture = value;
+      try { localStorage.setItem('voices-pictures', value); } catch {}
+      for (const item of items) {
+        const key = item.src.split('/').pop().replace(/-(poster|portrait)\.jpg$/,'');
+        item.src = '/images/writing/' + key + (value === 'posters' ? '-poster' : '-portrait') + '.jpg';
+        item.preview.dataset.preview = item.preview.src = item.src;
+      }
+      for (const button of all('button',pictures)) button.setAttribute('aria-pressed',String(button.dataset.picture === value));
+      if (current?.items === items) openItem(items,current.i,current.section);
+    };
+    for (const [value,name] of [['posters',tr('Film posters')],['actors',tr('Actors')]]) {
+      const button = node('button','',name);
+      button.type = 'button';
+      button.dataset.picture = value;
+      button.setAttribute('aria-pressed',String(voicesPicture === value));
+      button.onclick = () => choice(value);
+      pictures.append(button);
+    }
+    extra = pictures;
+  }
+  row(id,document.documentElement.lang === 'en' ? title : label(shelf,'.shelf-title'),items,extra);
 }
 
 const schools = ['mines-mila','graduation','delhi'];
