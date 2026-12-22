@@ -7,10 +7,9 @@
 .mosaic{--gap:clamp(12px,1.35vw,22px);--tile:calc((100% - 4 * var(--gap)) / 4.34);
   position:relative;width:100%;min-width:0;max-width:1580px;margin:auto;padding:calc(var(--home-nav-height) + 26px) var(--side-pad) 100px}
 .mosaic :is(button,select),.mo-control{appearance:none;background:transparent;color:inherit;font:inherit;cursor:pointer;border:none}
-.mo-top,.mo-end,.mo-title,.mo-tools{display:flex;align-items:center;gap:10px}
-.mo-top{border-bottom:1px solid var(--border);padding-bottom:20px}
-.mo-top h1{margin-right:auto;font:400 clamp(2rem,4vw,3.3rem)/1.08 var(--serif);letter-spacing:-.04em}
-.mo-top h1::after{content:'.';color:var(--accent)}
+.mo-top,.mo-actions,.mo-end,.mo-title,.mo-tools{display:flex;align-items:center;gap:10px}
+.mo-top{flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:20px}
+.mo-top h1{margin-right:auto}
 .mosaic .mo-contact,.mo-top select{padding:0 20px;border-radius:24px;min-height:44px;font:500 .95rem var(--sans)}
 .mo-top select{width:122px;padding:0 12px 0 17px;border:1px solid var(--border);appearance:auto;color:var(--fg);background:var(--bg)}
 .mosaic .mo-contact{background:var(--fg);color:var(--bg)}
@@ -119,8 +118,9 @@ html[data-theme="dark"] :is(.mo-figure,.mo-plot) img{filter:invert(1) hue-rotate
   .mo-reader .featured-study{grid-template-columns:1fr}
 }
 @media(max-width:570px){
-  .mosaic{padding-top:calc(var(--home-nav-height) + 16px)}
-  .mo-top{gap:6px;padding-bottom:12px}
+  .mo-top{gap:16px 8px;padding-bottom:18px}
+  .mo-top h1{font-size:min(var(--view-size),clamp(44px,11.4vw,52px))}
+  .mo-actions{gap:6px}
   .mosaic .mo-contact,.mo-top select{font-size:.84rem;padding-inline:11px}
   .mo-top select{width:95px;padding-inline:7px}
   .mo-row{--tile:73%;margin-top:16px}
@@ -135,10 +135,6 @@ html[data-theme="dark"] :is(.mo-figure,.mo-plot) img{filter:invert(1) hue-rotate
   .mo-panel .mo-marks small{font-size:.81rem}
   .mo-panel .mo-marks svg{width:34px}
   .mo-reader .project-card{padding:18px}
-}
-@media(max-width:350px){
-  .mo-top h1{font-size:1.8rem}
-  .mo-top select{max-width:91px}
 }
 @media(pointer:coarse), (max-width:570px){
   .mosaic .mo-control,.mo-tools .mo-control{height:44px;width:44px}

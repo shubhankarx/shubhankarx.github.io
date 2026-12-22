@@ -1,6 +1,33 @@
 :root {
+  --brand: #d84122;
+  --saffron: #ed6316;
+  --view-serif: 'Iowan Old Style', 'Baskerville', 'Times New Roman', serif;
+  --view-size: clamp(66px, 8.6vw, 126px);
   --portfolio-photo: url('/images/shubhankar-profile.jpg') center 78% / 180% auto no-repeat;
   --portfolio-outline: url('/images/shubhankar-line.png') center / contain no-repeat;
+}
+[data-theme="dark"] { --brand: #ff825d; --saffron: #ffc056; }
+html.line { --brand: var(--fg); --saffron: var(--fg); }
+.view-title {
+  display: flex;
+  align-items: center;
+  gap: .17em;
+  font: 400 var(--view-size)/.93 var(--view-serif);
+  letter-spacing: -.06em;
+  white-space: nowrap;
+}
+.view-title svg {
+  flex: none;
+  width: .74em;
+  height: .74em;
+  color: var(--brand);
+}
+@media (max-width: 760px) {
+  :root { --view-size: clamp(52px, 12vw, 72px); }
+}
+@media (max-width: 360px) {
+  :root { --view-size: 45px; }
+  .view-title { gap: 4px; }
 }
 .social-links {
   display: flex;

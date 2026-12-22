@@ -11,7 +11,8 @@
 .classic-deck > .nav{position:relative}
 .deck-layout{display:grid;grid-template-columns:clamp(135px,15vw,220px) minmax(0,1fr);min-height:0;max-width:1640px;width:100%;margin:auto;align-self:stretch;height:100%}
 /* Keep the first heading in place when another section opens below it. */
-.deck-chapters{align-self:start;max-height:100%;overflow-y:auto;padding:clamp(20px,6vh,72px) 5px 6px clamp(18px,3vw,54px);width:calc(100% + 2.5vw)}
+.deck-chapters{align-self:start;max-height:100%;overflow-y:auto;padding:clamp(12px,2.4vh,32px) 5px 6px clamp(18px,3vw,54px);width:calc(100% + 2.5vw)}
+.deck-chapters .view-title{font-size:clamp(32px,3.55vw,50px);margin-bottom:16px}
 .chapter-group summary,#chapter-list>a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;cursor:pointer;font:400 clamp(1.1rem,1.5vw,1.3rem)/1.2 var(--serif);list-style:none}
 .deck-chapters :is(summary,a){color:var(--muted);hyphens:auto;overflow-wrap:anywhere}
 .chapter-group:is([open],:has(a[aria-current])) summary,.deck-chapters :is(a,summary):is(:hover,:focus-visible,[aria-current]){color:var(--fg)}
@@ -367,13 +368,14 @@
 .deck-paged .project-scene>img{height:85px}.deck-paged .scene-strip canvas{height:45px}
 @keyframes scene-arrive{from{transform:scale(1.06) translateX(-1%)}to{transform:none}}
 @media(max-width:800px),(max-height:585px){
- .deck-layout{--picker-height:44px;--picker-inset:clamp(16px,5vw,40px);position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--picker-height) minmax(0,1fr)}
- .deck-chapters{padding:0 var(--picker-inset);width:100%;overflow:visible}
+ .deck-layout{--picker-height:clamp(44px,8.6dvh,76px);--picker-inset:clamp(16px,5vw,40px);position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--picker-height) minmax(0,1fr)}
+ .deck-chapters{display:flex;align-items:center;justify-content:space-between;padding:0 var(--picker-inset);width:100%;overflow:visible}
+ .deck-chapters .view-title{font-size:min(var(--view-size),var(--picker-height) * .74);margin:0}
  .chapter-picker{display:flex;align-items:center;gap:.8rem;height:var(--picker-height);border:0;background:none;color:var(--fg);font:600 .92rem var(--sans);cursor:pointer}
  .chapter-picker::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
  .chapter-picker[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
  .chapter-picker[aria-expanded=false]+#chapter-list{display:none}
- #chapter-list{position:absolute;z-index:95;top:var(--picker-height);left:var(--picker-inset);width:min(19rem,100% - 2 * var(--picker-inset));max-height:calc(100% - var(--picker-height));overflow-y:auto;overscroll-behavior:contain;padding:6px 18px;background:var(--bg);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px #0002}
+ #chapter-list{position:absolute;z-index:95;top:var(--picker-height);right:var(--picker-inset);width:min(19rem,100% - 2 * var(--picker-inset));max-height:calc(100% - var(--picker-height));overflow-y:auto;overscroll-behavior:contain;padding:6px 18px;background:var(--bg);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px #0002}
  .chapter-group a{padding-block:12px}
  .deck-status{min-height:48px}.deck-page{padding-block:clamp(10px,2vh,22px)}
 }

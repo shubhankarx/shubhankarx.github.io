@@ -60,7 +60,14 @@ picker.onchange = () => {
 const contact = node('button', 'mo-contact', tr('Contact'));
 const form = {title:tr('Contact'), source:one('#contact')};
 contact.onclick = () => openItem([form], 0, form.title);
-heading.append(node('h1', '', 'Mosaic'), picker, contact);
+const title = node('h1', 'view-title', 'Mosaic');
+title.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
+  <path d="M1 1h21v21H1zM26 1h21v9H26zM1 38h21v9H1zM26 26h21v21H26z"/>
+  <path fill="var(--saffron)" d="M26 13h21v9H26zM1 26h21v9H1z"/>
+</svg>`);
+const actions = node('div', 'mo-actions');
+actions.append(picker, contact);
+heading.append(title, actions);
 main.append(heading);
 
 // The original nodes keep the project notes, media controls and unsent contact draft intact.

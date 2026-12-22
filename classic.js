@@ -47,6 +47,12 @@ const contactForm=document.getElementById('contact-form');
 
 const shell=node('div','classic-deck');
 shell.innerHTML='<div class="deck-layout"><nav class="deck-chapters">'+
+  `<div class="view-title">Square
+    <svg viewBox="0 0 48 48" fill="none" stroke-width="5" aria-hidden="true">
+      <path stroke="currentColor" d="M4 4h16v16H4zM28 28h16v16H28z"/>
+      <path stroke="var(--saffron)" d="M28 4h16v16H28zM4 28h16v16H4z"/>
+    </svg>
+  </div>`+
   '<button class="chapter-picker" type="button" aria-expanded="false" aria-controls="chapter-list"></button>'+
   '<div id="chapter-list"></div></nav><main class="deck-page" aria-label="Square portfolio">'+
   '<div class="deck-heading"><a class="deck-back" href="?view=classic#research">← All projects</a><h1 tabindex="-1"></h1><nav class="deck-tabs" aria-label="Project details" hidden></nav></div>'+

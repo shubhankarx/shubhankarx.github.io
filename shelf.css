@@ -389,6 +389,13 @@ html.line .course-body .source-note{--star:var(--fg)}
 
 /* A chapter takes the same length of the rail whether it holds one photo or a long paper. */
 html.with-track{scrollbar-color:var(--muted) var(--bg);scrollbar-width:thin}
+/* Reserve the title and mobile picker space before the chapter track mounts. */
+html:not([data-portfolio-view="vertical"]) .vertical-title{display:none}
+.vertical-title{margin-top:var(--home-nav-height);padding:clamp(23px,3.3vw,52px) var(--side-pad) 12px}
+/* Use the navigation font so loading the body font cannot rewrap the publication links. */
+[data-portfolio-view="vertical"] body>.pub-top{margin-top:0;padding-inline:var(--side-pad);font-family:system-ui,sans-serif}
+[data-portfolio-view="vertical"] body>.pub-top a{padding-inline:9px}
+[data-portfolio-view="vertical"] body #whats-new{padding-top:12px}
 html.with-track:has(#coursework:target){scroll-padding-top:calc(var(--home-nav-height) + 12px)}
 .chapter-track{--rim:color-mix(in srgb,var(--fg) 14%,var(--bg));--shadow:0 5px 24px #0001;
  position:fixed;z-index:88;right:6px;top:50%;transform:translateY(-50%);width:34px;height:min(68dvh,630px);
@@ -422,7 +429,7 @@ html.with-track:has(#coursework:target){scroll-padding-top:calc(var(--home-nav-h
 }
 @media(max-width:1000px),(max-height:759px),(hover:none){
  html.with-track,html.with-track:has(#coursework:target){scroll-padding-top:calc(var(--home-nav-height) + 52px)}
- .with-track .pub-top{margin-top:calc(var(--home-nav-height) + 44px)}
+ .vertical-title{margin-top:calc(var(--home-nav-height) + 44px)}
  .chapter-track{top:var(--home-nav-height);right:0;left:0;width:auto;height:44px;transform:none;border-radius:0;box-shadow:0 1px var(--border)}
  .chapter-track input,.chapter-ticks,.chapter-track::before{display:none}
  .chapter-track select{position:absolute;display:block;width:100%;background:var(--bg);color:var(--fg);border:0;height:100%;opacity:0;cursor:pointer}
