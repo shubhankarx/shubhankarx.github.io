@@ -44,6 +44,7 @@ function linksFrom(selector, root=document) {
 }
 // Keep the same controls and unsent draft when switching between chapters.
 const contactForm=document.getElementById('contact-form');
+const aboutRoles=document.querySelector('.about-roles');
 
 const shell=node('div','classic-deck');
 shell.innerHTML='<div class="deck-layout"><nav class="deck-chapters">'+
@@ -786,8 +787,8 @@ const samples = {
 function introduction(key) {
   if(key==='bio') {
     const about=node('div','deck-about'), profile=node('div','deck-profile');
-    profile.append(document.querySelector('.hero-photos').cloneNode(true),
-      document.querySelector('.hero-about .about-roles').cloneNode(true),node('p','deck-bio',text('.hero-desc')));
+    profile.append(aboutRoles,document.querySelector('.hero-photos').cloneNode(true),
+      node('p','deck-bio',tr('I’ve built software for millions of phones and a musical instrument you play with a gesture. Both made me wonder how much a tool should do for you and how much it should leave in your hands.')));
     about.append(profile,linksFrom('.hero-ctas a'),document.querySelector('.pub-top').cloneNode(true));
     for(const a of all('.deck-links a',about)) {
       if(a.hash==='#tune-crafter') a.href=route('research/tune');
@@ -826,7 +827,7 @@ function introduction(key) {
   return intro;
 }
 
-function chapterContent(id,key) {
+function chapterContent(id,key,entryKey) {
   if(id==='questions') return researchQuestions();
   if(id==='research') return currentProject ? projectDetail(currentProject,tab) : projectIndex();
   if(id==='main') return introduction(key);
@@ -848,7 +849,10 @@ function chapterContent(id,key) {
   if(id==='publications') return summaryList(all('.pub-item'),item=>entry(text('.pub-year',item),text('h3',item),[text('.pub-venue',item),text('.pub-brief',item)].filter(Boolean).join('. '),linksFrom('a',item)));
   if(id==='writing') {
     const group=node('div','deck-writing'), items=all('.writing-item',shelf.el);
-    if(items.length>=MIN_COVERS&&coverFlowOn(shelf.id)) {group.append(buildCoverFlow(writingEntries(shelf.el),0,shelf.title.toLowerCase()));return group;}
+    if(items.length>=MIN_COVERS&&coverFlowOn(shelf.id)) {
+      const start=Number(entryKey)-1;
+      group.append(buildCoverFlow(writingEntries(shelf.el),items[start]?start:0,shelf.title.toLowerCase()));return group;
+    }
     group.append(node('p','deck-bio',shelf.hint));
     const guide=document.querySelector('.writing-guide');
     if(guide&&shelf.el===document.querySelector('.writing-shelf')) group.prepend(guide.cloneNode(true));
@@ -1148,7 +1152,7 @@ function render(focus,startPage=0) {
   shell.classList.toggle('deck-home',home);
   if(languages) languages.hidden=!home;
   const mit=current==='questions'&&key==='mit';
-  let content=mit?mediaMap(sub):chapterContent(current,key);
+  let content=mit?mediaMap(sub):chapterContent(current,key,entryKey);
   const entries=all('.deck-entry',content);entryCount=entries.length;
   entryIndex=entryKey&&/^\d+$/.test(entryKey)&&entries[Number(entryKey)-1]?Number(entryKey)-1:-1;
   const entryTitle=el=>text('h2,strong',el);

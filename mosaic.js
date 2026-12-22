@@ -236,11 +236,12 @@ row('maths',document.documentElement.lang === 'en' ? 'Maths' : label(document,'#
 row('business',label(document,'#business-heading'),groups.business);
 
 const portrait = '/images/shubhankar-profile.jpg';
+const aboutRoles = one('.about-roles');
 row('me',tr('Me'),[
   {title:label(document,'.nav-logo span'),src:portrait,caption:label(document,'.hero-label'),render(container) {
     const intro = node('article','mo-bio');
     intro.append(image(portrait,'Shubhankar'),node('h2','',label(document,'.hero-label')),
-      one('.hero-desc').cloneNode(true),one('.hero-about .about-roles').cloneNode(true),
+      one('.hero-desc').cloneNode(true),aboutRoles,
       ...all('.hero-ctas a[href$=".pdf"]').map(a => a.cloneNode(true)));
     container.append(intro);
   }},
