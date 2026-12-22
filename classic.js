@@ -62,16 +62,10 @@ const counter=shell.querySelector('.deck-counter'), progress=shell.querySelector
 const [previous,next]=shell.querySelectorAll('.deck-arrows button');
 const header=document.querySelector('header.nav');
 shell.prepend(header);
-header.querySelector('.portfolio-nav [aria-current]')?.removeAttribute('aria-current');
-header.querySelector('[data-view="classic"]').setAttribute('aria-current','page');
 shell.prepend(document.getElementById('flock-sky'));
 const statusBar=shell.querySelector('.deck-status'), languages=document.querySelector('.lang-offer');
 if(languages) statusBar.before(languages);
 statusBar.append(...document.querySelectorAll('body > .social-links'),document.getElementById('flock-dock'));
-const switchView=link('Square ↔ Vertical','?view=vertical');
-switchView.className='view-switch';
-switchView.setAttribute('aria-label','Switch from Square to Vertical');
-statusBar.append(switchView);
 previous.querySelector('span').textContent=tr('Previous');
 next.querySelector('span').textContent=tr('Next');
 previous.setAttribute('aria-label',tr('Previous page'));
