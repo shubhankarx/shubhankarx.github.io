@@ -119,6 +119,7 @@
       event.preventDefault();
     }
   });
+  if (document.documentElement.dataset.portfolioView === 'mosaic') return;
   const chooser = document.querySelector('.feature-choices');
   if (chooser) {
     const buttons = [...chooser.querySelectorAll('button[aria-controls]')];
@@ -302,3 +303,125 @@
     });
   }
 })();
+
+// Give each chapter an equal stretch of the scrubber, even when the writing is much longer than the CV.
+if (new URLSearchParams(location.search).get('view') === 'vertical') {
+  const chapters = ['whats-new','coursework','hci-work','business-work','main','research','live-videos',
+    'publications','writing','education','cv','skills','contact'].map(id => document.getElementById(id)).filter(s => s && !s.hidden);
+  const nav = document.createElement('nav');
+  nav.className = 'chapter-track';
+  nav.setAttribute('aria-label', 'Jump between sections');
+  const menu = document.createElement('select');
+  menu.setAttribute('aria-label', 'Jump to section');
+  const range = document.createElement('input');
+  range.type = 'range';
+  range.setAttribute('aria-label','Page position by section');
+  range.setAttribute('aria-orientation','vertical');
+  range.min = '0';
+  range.max = chapters.length * 100;
+  range.step = '1';
+  const ticks = document.createElement('div');
+  ticks.className = 'chapter-ticks';
+  nav.style.setProperty('--chapters', chapters.length);
+  const number = i => String(i+1).padStart(2,'0');
+  const marks = chapters.map((section,i) => {
+    const title = section.id === 'main' ? document.querySelector('.nav-logo span').textContent :
+      section.querySelector('h1,h2').textContent.trim();
+    const mark = document.createElement('a');
+    mark.href = '#' + section.id;
+    mark.textContent = title;
+    mark.dataset.number = number(i);
+    mark.style.top = i / chapters.length * 100 + '%';
+    mark.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      move(i);
+      history.replaceState(history.state,'',mark.hash);
+      const heading = section.querySelector('h1,h2');
+      heading.tabIndex = -1;
+      heading.focus({preventScroll:true});
+    });
+    ticks.append(mark);
+    menu.add(new Option(number(i) + '   ' + title, i));
+    return mark;
+  });
+  const tag = document.createElement('span');
+  tag.className = 'chapter-current';
+  tag.setAttribute('aria-hidden','true');
+  nav.append(ticks,range,menu,tag);
+  document.body.append(nav);
+  document.documentElement.classList.add('with-track');
+  let geometry;
+  function positions() {
+    if (geometry) return geometry;
+    const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+    const end = document.documentElement.scrollHeight - innerHeight;
+    // The desktop body's top margin sits outside its children's layout offsets.
+    const origin = document.body.getBoundingClientRect().top + scrollY - pad;
+    // Use layout offsets so the original heading entrance animation never moves a stop.
+    function top(element) {
+      let y = origin;
+      for (let el = element; el && el !== document.body; el = el.offsetParent) y += el.offsetTop;
+      return Math.round(y);
+    }
+    // Direct #links land at the section boundary. The rail lands just before the heading.
+    const edges = chapters.map((s,i) => i ? Math.min(end, top(s.querySelector('h1,h2')) - 16) : 0).concat(end);
+    const starts = chapters.map((s,i) => Math.min(edges[i],top(s)));
+    geometry = {edges, starts};
+    return geometry;
+  }
+  function move(value) {
+    const {edges} = positions();
+    const i = Math.min(Math.floor(value), chapters.length-1);
+    window.scrollTo({top: edges[i] + (edges[i+1]-edges[i]) * (value-i), behavior:'instant'});
+  }
+  menu.onchange = () => {
+    move(menu.selectedIndex);
+    history.replaceState(history.state,'',marks[menu.selectedIndex].hash);
+  };
+  range.oninput = () => move(range.valueAsNumber/100);
+  range.onchange = () => {
+    const value = range.valueAsNumber/100;
+    if (Math.abs(value-Math.round(value)) < .16) move(Math.round(value));
+  };
+  range.addEventListener('keydown', e => {
+    if (!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','PageDown','PageUp'].includes(e.key)) return;
+    e.preventDefault();
+    const dir = ['ArrowDown','ArrowRight','PageDown'].includes(e.key) ? 1 : -1;
+    move(Math.max(0,Math.min(chapters.length-1, menu.selectedIndex+dir)));
+  });
+  let pending = false, active = -1, timeout;
+  function update() {
+    pending = false;
+    const {edges, starts} = positions();
+    let i = 0;
+    while (i < chapters.length-1 && scrollY >= starts[i+1] - 1) i++;
+    const ratio = Math.min(1, Math.max(0, (scrollY-edges[i])/Math.max(1,edges[i+1]-edges[i])));
+    const percent = (i+ratio)/chapters.length;
+    range.value = (i+ratio)*100;
+    nav.style.setProperty('--read', percent);
+    if (i === active) return;
+    if (active !== -1) {
+      marks[active].removeAttribute('aria-current');
+      nav.classList.add('changed');
+      clearTimeout(timeout);
+      timeout = setTimeout(() => nav.classList.remove('changed'), 1400);
+    }
+    active = menu.selectedIndex = i;
+    marks[i].setAttribute('aria-current','location');
+    range.setAttribute('aria-valuetext', marks[i].textContent);
+    tag.textContent = marks[i].textContent;
+    tag.dataset.count = number(i) + ' / ' + chapters.length;
+  }
+  function schedule() { if (!pending) {pending = true;requestAnimationFrame(update);} }
+  window.addEventListener('scroll',schedule,{passive:true});
+  function measure() {
+    geometry = null;
+    schedule();
+  }
+  window.addEventListener('resize',measure);
+  window.addEventListener('pageshow',measure);
+  const layout = new ResizeObserver(measure);
+  for (const section of [document.body,...chapters]) layout.observe(section);
+  update();
+}

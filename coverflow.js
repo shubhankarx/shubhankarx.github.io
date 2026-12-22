@@ -226,7 +226,7 @@ export function buildCoverFlow(list, start = 0, label = 'writing') {
 // Vertical page: each shelf gets its own switch beside its title and swaps its list for a carousel.
 function startVertical() {
   const section = document.getElementById('writing');
-  if (!section || document.documentElement.dataset.portfolioView === 'classic') return;
+  if (!section || ['classic','mosaic'].includes(document.documentElement.dataset.portfolioView)) return;
   for (const shelf of section.querySelectorAll('.writing-shelf')) {
     const list = shelf.querySelector('.writing-list'), title = shelf.querySelector('.shelf-title');
     const data = entries(shelf), name = shelf.dataset.shelf;

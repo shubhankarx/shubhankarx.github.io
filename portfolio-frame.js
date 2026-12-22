@@ -96,7 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const view = new URLSearchParams(location.search).get('view');
     function preserveView() {
       for (const choice of choices) {
-        if (['vertical','guide','classic'].includes(view)) choice.search = '?view=' + view;
+        if (['vertical','mosaic','guide','classic'].includes(view)) choice.search = '?view=' + view;
         choice.hash = location.hash;
       }
     }
