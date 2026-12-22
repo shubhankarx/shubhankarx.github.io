@@ -914,7 +914,189 @@ function layout() {
   if(page) flow.style.transform='translateX('+(-page*step)+'px)';
   updateControls();
 }
+// Each tip points to a live control. Paged lists and compact layouts expose different controls.
+function sectionTips() {
+  const item='.deck-entry-link', arrows='.deck-arrows';
+  const paper=['.deck-links a[href*="paper.html"]',tr('Open the paper here to read it in your browser.')];
+  const paired=tr('Try the paired test. Should the AI answer or ask for more information?');
+  const list=['.deck-back',tr('Go back to the section overview.')];
+  if(currentProject) return [
+    ['.deck-tabs [data-view="notes"]',tr('Open Notes for the story behind this project.')],
+    ['.deck-tabs [data-view="how"]',tr('See how the project works, step by step.')],
+    ['.deck-tabs [data-view="references"]',tr('Follow the references to the original research.')],list
+  ];
+  if(entryIndex>=0) return [
+    paper,['.deck-entry .deck-links a:not([href*="paper.html"])',tr('Follow this link to the original material.')],
+    [arrows,tr('Use these arrows to move between entries.')],list
+  ];
+  switch(current) {
+    case 'main':
+      if(!back.hidden) return [['.deck-about .deck-links a[href$=".pdf"]',tr('Open my CV for a summary of my work and education.')],list];
+      return [
+        ['.work-nav a[href="#main/music"]',tr('Choose HCI to see how interviews with musicians shaped Tune Crafter.')],
+        ['.work-links a[href$="#example"]',paired],
+        ['.intro-actions a[href$="#code"]',tr('Try the demos or explore the source code.')],
+        ['.layout-switch',tr('Switch to Vertical to read the portfolio as one continuous page.')]
+      ];
+    case 'highlights': return [
+      [item,tr('Open a highlight to read the result in full.')],
+      ['.deck-entry strong',tr('Each highlight pairs a finding with the numbers behind it.')],
+      ['.portfolio-nav [data-view="mosaic"]',tr('Browse projects, poems and music by their covers in Mosaic.')]
+    ];
+    case 'research': return [
+      ['.deck-project-list a',tr('Choose a project to open its case study.')],
+      ['.portfolio-nav [data-view="design"]',tr('Visit Design for sketches, prototypes and finished work.')]
+    ];
+    case 'code': return [
+      ['.deck-code > .deck-links a[href$="#example"]',paired],
+      [item+', .deck-code h2 a',tr('Choose a repository to explore the code.')],
+      ['.portfolio-nav [data-view="lab"]',tr('Open Labs for interactive experiments.')]
+    ];
+    case 'publications': return [
+      ['.paper-list summary',tr('Expand a title to see the summary and reading links.')],
+      paper,['.paper-switch',tr('Switch between short summaries and a list of titles.')]
+    ];
+    case 'education': return [
+      [item,tr('Open a degree to see what I studied and where.')],
+      ['.deck-links a',tr('Follow the programme link for course details.')],
+      ['.deck-entry h2',tr('Compare the subjects I studied across universities.')]
+    ];
+    case 'cv': return [
+      ['.work-map figcaption',tr('The largest dots mark the places where I worked.')],
+      [item,tr('Open a role to see what I built there.')],
+      ['.deck-entry h2',tr('Follow the timeline to see how my roles changed.')]
+    ];
+    case 'skills': return [
+      [item,tr('Open a group to see the tools I use together.')],
+      ['.deck-marks li',tr('Look for the tools I use for programming, machine learning and design.')],
+      ['.portfolio-nav [data-view="lab"]',tr('Open Labs for interactive experiments.')]
+    ];
+    case 'questions':
+      if(!back.hidden) return [
+        ['.mit-branch .mit-lead',tr('Choose a research group to explore its papers.')],
+        ['.mit-actions [data-path="note"]',tr('Write your own question and save it with the sources you choose.')],list
+      ];
+      return [
+        ['.research-aim summary',tr('Open a question to see how I would test it.')],
+        ['.mit-link',tr('Explore connections between research groups at the MIT Media Lab.')]
+      ];
+    case 'writing': return [
+      ['.deck-shelves [data-shelf="poems"]',tr('Start with a poem, then try a different shelf.')],
+      ['.deck-shelves [data-shelf="mixtapes"]',tr('Browse the mixtapes for music to read along to.')],
+      ['.coverflow-toggle',tr('Switch between covers and a reading list.')]
+    ];
+    case 'contact': return [
+      [frame.clientHeight<180?'label[for="contact-message"]':'#contact-message',tr('Tell me what you are working on and how I can help.')],
+      ['.deck-contact a[href^="mailto:"]',tr('Prefer email? Open a draft in your email app.')]
+    ];
+  }
+}
+
+const help=node('button','tour-open','?'), tour=node('div','tour');
+help.type='button';
+help.title=tr('Explore this section');
+help.setAttribute('aria-label',help.title);
+tour.popover='auto';
+tour.setAttribute('role','dialog');
+tour.setAttribute('aria-labelledby','tour-heading');
+tour.setAttribute('aria-describedby','tour-tip');
+tour.innerHTML=`
+  <div class="tour-spot" aria-hidden="true"></div>
+  <svg class="tour-arrow" viewBox="0 0 28 32" aria-hidden="true">
+    <path d="M22 31Q5 24 7 3M1 10L7 3L14 10"/>
+  </svg>
+  <div class="tour-card">
+    <div class="tour-row"><strong id="tour-heading"></strong><button class="tour-close" type="button">×</button></div>
+    <p id="tour-tip" aria-live="polite" aria-atomic="true"></p>
+    <div class="tour-row"><span class="tour-count"></span><button class="tour-back" type="button"></button>
+      <button class="tour-next" type="button" autofocus></button></div>
+  </div>`;
+const spot=tour.querySelector('.tour-spot'), tip=tour.querySelector('#tour-tip');
+const dismiss=tour.querySelector('.tour-close'), prior=tour.querySelector('.tour-back'), advance=tour.querySelector('.tour-next');
+dismiss.setAttribute('aria-label',tr('Close tips'));
+prior.textContent=tr('Previous');
+help.popoverTargetElement=tour;
+if('showPopover' in tour) {
+  header.querySelector('.header-tools').append(help);
+  shell.append(tour);
+}
+let tips=[], step=0, tourFrame, tourActive=false;
+function tipTarget(selector) {
+  const bounds=frame.getBoundingClientRect();
+  return all(selector,shell).find(el=>{
+    const r=el.getBoundingClientRect();
+    return r.width && r.height && (!flow.contains(el) || (r.left>=bounds.left-2 && r.left<bounds.right));
+  });
+}
+function positionTip() {
+  if(!tourActive) return;
+  const target=tipTarget(tips[step][0]);
+  if(!target) return tour.hidePopover();
+  const r=target.getBoundingClientRect();
+  // Never point at unrelated content if the reader scrolls past the highlighted control.
+  if(flow.contains(target)) {
+    const bounds=frame.getBoundingClientRect(), viewport=shell.querySelector('.deck-page').getBoundingClientRect();
+    const middle=r.top+r.height/2;
+    if(middle<Math.max(bounds.top,viewport.top) || middle>Math.min(bounds.bottom,viewport.bottom)) return tour.hidePopover();
+  }
+  const padding=4, margin=12, gap=42;
+  const below=innerHeight-r.bottom, above=r.top;
+  const flipped=above>below;
+  const center=r.left+r.width/2;
+  const left=Math.max(margin,Math.min(innerWidth-tour.offsetWidth-margin,center-tour.offsetWidth/2));
+  tour.classList.toggle('tour-above',flipped);
+  tour.style.setProperty('--arrow-x',Math.max(12,Math.min(tour.offsetWidth-24,center-left))+'px');
+  tour.style.setProperty('--room',Math.max(84,Math.max(above,below)-gap-margin)+'px');
+  tour.style.left=left+'px';
+  tour.style.top=(flipped?r.top-gap-tour.offsetHeight:r.bottom+gap)+'px';
+  Object.assign(spot.style,{transform:`translate(${r.left-padding}px,${r.top-padding}px)`,
+    width:r.width+2*padding+'px',height:r.height+2*padding+'px'});
+  tour.style.opacity='';
+}
+function scheduleTip() {
+  cancelAnimationFrame(tourFrame);
+  tourFrame=requestAnimationFrame(positionTip);
+}
+function showTip(index) {
+  step=index;
+  const [selector,message]=tips[step];
+  const target=tipTarget(selector);
+  if(!target) return tour.hidePopover();
+  target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+  tip.textContent=message;
+  tour.querySelector('.tour-count').textContent=(step+1)+' / '+tips.length;
+  if(!step && document.activeElement===prior) advance.focus();
+  prior.hidden=!step;
+  advance.textContent=step===tips.length-1?tr('Done'):tr('Next');
+  tip.parentElement.scrollTop=0;
+  scheduleTip();
+}
+tour.addEventListener('beforetoggle',event=>{
+  tourActive=event.newState==='open';
+  if(tourActive) {
+    // Wait for the open popover to have a measured size before its first paint.
+    tour.style.opacity='0';
+    tips=sectionTips().filter(([selector])=>tipTarget(selector));
+    if(!tips.length) tips.push(['.deck-arrows',tr('Use these arrows to turn the page or move to the next section.')]);
+    tour.querySelector('#tour-heading').textContent=chapters[sectionIndex()][1];
+    showTip(0);
+    shell.addEventListener('scroll',scheduleTip,{capture:true,passive:true});
+    addEventListener('resize',scheduleTip);
+  } else {
+    shell.removeEventListener('scroll',scheduleTip,true);
+    removeEventListener('resize',scheduleTip);
+  }
+});
+function closeTips() {tour.hidePopover();help.focus({preventScroll:true});}
+dismiss.onclick=closeTips;
+prior.onclick=()=>showTip(step-1);
+advance.onclick=()=>step===tips.length-1?closeTips():showTip(step+1);
+tour.addEventListener('focusout',event=>{
+  if(event.relatedTarget && event.relatedTarget!==help && !tour.contains(event.relatedTarget)) tour.hidePopover();
+});
+
 function render(focus,startPage=0) {
+  if(tourActive) tour.hidePopover();
   const raw=location.hash.slice(1);
   const [section,key,sub]= (raw==='tune-crafter'?'research/tune':raw).split('/');
   current=chapters.some(([id])=>id===section)?section:'main';
@@ -1007,7 +1189,7 @@ previous.onclick=()=>move(-1);next.onclick=()=>move(1);
 
 // Keep scrolling within Publications. Only the deck controls can cross sections.
 function pagingPublications() {
-  return current==='publications' && entryIndex<0 && pages>1;
+  return current==='publications' && entryIndex<0 && pages>1 && !tourActive;
 }
 function dominantDelta(x,y) {return Math.abs(x)>Math.abs(y)?x:y;}
 const gestureThreshold=40;
@@ -1035,7 +1217,15 @@ frame.addEventListener('touchend',event=>{
   if(Math.abs(distance)>=gestureThreshold) turnPage(Math.sign(distance));
 },{passive:true});
 addEventListener('keydown',event=>{
-  if(event.defaultPrevented||event.altKey||event.metaKey||event.ctrlKey||event.shiftKey||event.target.closest('select,input,textarea,video,.project-gallery,#flock-dock,.portfolio-nav')) return;
+  if(event.defaultPrevented||event.altKey||event.metaKey||event.ctrlKey||event.shiftKey) return;
+  if(tourActive) {
+    if(event.key==='Escape') {event.preventDefault();closeTips();return;}
+    if(event.key==='ArrowRight' && step+1<tips.length) showTip(step+1);
+    if(event.key==='ArrowLeft' && step) showTip(step-1);
+    if(['ArrowLeft','ArrowRight'].includes(event.key)) event.preventDefault();
+    return;
+  }
+  if(event.target.closest('select,input,textarea,video,.project-gallery,#flock-dock,.portfolio-nav')) return;
   if(event.key==='Escape'&&rail.contains(event.target)) {
     const group=rail.querySelector('details[open]');
     if(picker.getAttribute('aria-expanded')==='true') {closePicker();picker.focus();}
