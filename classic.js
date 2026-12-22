@@ -993,10 +993,28 @@ function sectionTips() {
   }
 }
 
+// Keep the guide in the same order, language and destination as the live navigation.
+function portfolioGuide() {
+  const descriptions={
+    classic:tr('Read by section. Select Square again to scroll in Vertical.'),
+    lab:tr('Run experiments and edit Python code.'),
+    design:tr('See sketches become working prototypes.'),
+    mosaic:tr('Browse projects, poems and music by cover.'),
+    private:tr('For admissions reviewers with an access code.')
+  };
+  const guide=node('nav','tour-views');
+  guide.setAttribute('aria-labelledby','tour-heading');
+  for(const item of all('.portfolio-nav a[data-view]',header)) {
+    const row=link('',item.href);
+    row.append(node('strong','',item.textContent.trim()),node('span','',descriptions[item.dataset.view]));
+    guide.append(row);
+  }
+  return guide;
+}
 const help=node('button','tour-open'), tour=node('div','tour');
 help.append(node('span','','?'));
 help.type='button';
-help.title=tr('Explore this section');
+help.title=tr('Explore the portfolio');
 help.setAttribute('aria-label',help.title);
 tour.popover='auto';
 tour.setAttribute('role','dialog');
@@ -1009,7 +1027,7 @@ tour.innerHTML=`
   </svg>
   <div class="tour-card">
     <div class="tour-row"><strong id="tour-heading"></strong><button class="tour-close" type="button">×</button></div>
-    <p id="tour-tip" aria-live="polite" aria-atomic="true"></p>
+    <div id="tour-tip" aria-live="polite" aria-atomic="true"></div>
     <div class="tour-row"><span class="tour-count"></span><button class="tour-back" type="button"></button>
       <button class="tour-next" type="button" autofocus></button></div>
   </div>`;
@@ -1065,11 +1083,15 @@ function showTip(index) {
   const target=tipTarget(selector);
   if(!target) return tour.hidePopover();
   target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
-  tip.textContent=message;
+  const overview=selector==='.portfolio-nav';
+  if(tip.contains(document.activeElement)) advance.focus({preventScroll:true});
+  tour.classList.toggle('tour-overview',overview);
+  tour.querySelector('#tour-heading').textContent=overview?help.title:chapters[sectionIndex()][1];
+  tip.replaceChildren(message);
   tour.querySelector('.tour-count').textContent=(step+1)+' / '+tips.length;
   if(!step && document.activeElement===prior) advance.focus();
   prior.hidden=!step;
-  advance.textContent=step===tips.length-1?tr('Done'):tr('Next');
+  advance.textContent=overview?tr('Section tips')+' →':step===tips.length-1?tr('Done'):tr('Next');
   tip.parentElement.scrollTop=0;
   scheduleTip();
 }
@@ -1080,7 +1102,7 @@ tour.addEventListener('beforetoggle',event=>{
     tour.style.opacity='0';
     tips=sectionTips().filter(([selector])=>tipTarget(selector));
     if(!tips.length) tips.push(['.deck-arrows',tr('Use these arrows to turn the page or move to the next section.')]);
-    tour.querySelector('#tour-heading').textContent=chapters[sectionIndex()][1];
+    tips.unshift(['.portfolio-nav',portfolioGuide()]);
     showTip(0);
     shell.addEventListener('scroll',scheduleTip,{capture:true,passive:true});
     addEventListener('resize',scheduleTip);
