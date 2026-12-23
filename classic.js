@@ -110,7 +110,11 @@ document.addEventListener('pointerdown',dismissPicker);
 document.addEventListener('focusin',dismissPicker);
 const skips=document.querySelector('.skip-link');
 const identity=node('p','intro-identity',text('.hero-label'));
-title.before(identity,document.querySelector('.hero-inner .intro-portrait').cloneNode(true));
+const aboutLink=link('',route('main/bio'));
+aboutLink.className='intro-about';
+aboutLink.append(node('span','intro-portrait'),node('em','',tr('From code to poetry')),node('span','about-label',tr('About me')));
+title.before(identity);
+title.after(aboutLink);
 title.id='classic-heading';skips.href='#classic-heading';
 skips.addEventListener('click',event=>{event.preventDefault();title.focus();});
 const shelves=all('#writing .writing-shelf').map(el=>({el,id:el.dataset.shelf,title:el.querySelector('.shelf-title').firstChild.textContent,hint:text('.shelf-hint',el)}));
@@ -787,8 +791,8 @@ const samples = {
 function introduction(key) {
   if(key==='bio') {
     const about=node('div','deck-about'), profile=node('div','deck-profile');
-    profile.append(node('p','deck-bio',tr('I spent six years building Android apps at Samsung in Noida, then studied human-computer interaction in Madrid and Paris. Now I build AI tools for researchers. I want to know how those tools change the questions they ask.')),
-      aboutRoles,document.querySelector('.hero-photos').cloneNode(true));
+    profile.append(aboutRoles,document.querySelector('.hero-photos').cloneNode(true),
+      node('p','deck-bio',tr('I’ve built software for millions of phones and a musical instrument you play with a gesture. Both made me wonder how much a tool should do for you and how much it should leave in your hands.')));
     about.append(profile,linksFrom('.hero-ctas a'),document.querySelector('.pub-top').cloneNode(true));
     for(const a of all('.deck-links a',about)) {
       if(a.hash==='#tune-crafter') a.href=route('research/tune');
@@ -801,7 +805,7 @@ function introduction(key) {
   const links=node('div','intro-actions');
   const cv=document.querySelector('.hero-ctas [download]').cloneNode(true);
   cv.className='intro-cv';
-  links.append(cv,link(tr('Code & demos'),route('code')),link(tr('Get in touch'),route('contact')),link(tr('About me'),route('main/bio')));
+  links.append(cv,link(tr('Code & demos'),route('code')),link(tr('Get in touch'),route('contact')));
   const resources=node('div','intro-resources');
   resources.append(links,document.querySelector('.hero-inner .affiliations').cloneNode(true));
   intro.append(node('p','intro-note',text('.hero-desc span')),resources);
