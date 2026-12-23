@@ -404,7 +404,7 @@ function writing(entry, shelf) {
     container.append(article);
   }};
 }
-let booksTag = 'fiction';
+let booksTag = 'biography';
 try { if (['fiction','self','biography','business','philosophy'].includes(localStorage.getItem('books-tag'))) booksTag = localStorage.getItem('books-tag'); } catch {}
 for (const [id,title] of [['poems','Poetry'],['voices','Borrowed Voices'],['quotes','Quote Wall'],['books','Books'],['mixtapes','Mixtapes'],['stories','Short stories']]) {
   const shelf = one('#shelf-'+id);
@@ -465,7 +465,7 @@ for (const [id,title] of [['poems','Poetry'],['voices','Borrowed Voices'],['quot
         else openItem(visible,index,rowTitle);
       }
     };
-    for (const [value,name] of [['fiction',tr('Fiction')],['self',tr('Self improvement')],['biography',tr('Biographies')],['business',tr('Business and entrepreneurship')],['philosophy',tr('Philosophy')]]) {
+    for (const [value,name] of [['biography',tr('Biographies')],['business',tr('Business and entrepreneurship')],['philosophy',tr('Philosophy')],['self',tr('Self improvement')],['fiction',tr('Fiction')]]) {
       const button = node('button','',name);
       button.type = 'button';
       button.dataset.kind = value;

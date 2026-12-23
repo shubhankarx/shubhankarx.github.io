@@ -1,0 +1,23 @@
+Room photograph and lighting
+Lythwood Room — Greg Zaal, Poly Haven
+https://polyhaven.com/a/lythwood_room
+room.jpg is a 4096 × 2048 derivative of the tonemapped panorama.
+lythwood_room_1k.hdr supplies the daylight reflections.
+
+Landscape photograph and lighting
+Kiara 9 Dusk — Greg Zaal, Poly Haven
+https://polyhaven.com/a/kiara_9_dusk
+landscape.jpg is a reduced derivative of the tonemapped panorama.
+kiara_9_dusk_1k.hdr supplies the dusk reflections.
+
+Desk surface
+White Oak Veneer — Jenelle van Heerden, Poly Haven
+https://polyhaven.com/a/white_oak_veneer
+white-oak.jpg is the photographed 1k diffuse map.
+
+All three Poly Haven assets are CC0 1.0 Universal.
+https://polyhaven.com/license
+
+Three.js r180 and HDRLoader — MIT, see vendor/LICENSE.
+DM Serif Display and Outfit — SIL Open Font License, see fonts/*-LICENSE.txt.
+The book jackets, photographs and first pages are the portfolio's existing public assets.
