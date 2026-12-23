@@ -51,7 +51,7 @@ picker.setAttribute('aria-label', 'Jump to a section');
 picker.add(new Option(tr('Sections'), ''));
 picker.onchange = () => {
   const section = document.getElementById(picker.value);
-  if (section) {
+  if (section && !showProjectSection(section)) {
     section.scrollIntoView();
     one('h2', section).focus({preventScroll:true});
   }
@@ -177,6 +177,7 @@ function row(id, title, items, extra) {
   };
   section.append(titleBar, list);
   main.append(section);
+  return section;
 }
 
 // The course and paper readers stay on this page and only load on demand.
@@ -213,7 +214,10 @@ for (const [i,group] of ['parallel','ml','maths'].entries()) {
   const rail = one('#rail-' + i).closest('.project-rail');
   for (const card of all('a.shelf-card', rail)) {
     const original = one('.poster-face img:not(.lab-cover)',card)?.src;
-    groups[group].push({...pageItem(label(card,'strong'),original,card.href), ...projectFigure(card.dataset.motion)});
+    groups[group].push({
+      ...pageItem(label(card,'strong'),original,card.href), ...projectFigure(card.dataset.motion),
+      cover:one('.poster-face',card).dataset.labCover, date:card.dataset.when, org:label(card,'small')
+    });
   }
 }
 const covers = {
@@ -234,13 +238,20 @@ for (const source of all('.projects-grid > .project-card')) {
   const preview = key === 'gpu' ? projectFigure(key,'diagrams') : {src};
   if (key === 'samsung') preview.style = 'mo-logo';
   if (['cockpit','mining','detector','gamma'].includes(key)) preview.style = 'mo-plot';
-  groups[group].push({title:label(source,'.project-title'),source,rank,...preview});
+  groups[group].push({
+    title:label(source,'.project-title'),source,rank,...preview,
+    date:label(source,'.project-year'), org:label(source,'.project-org'),
+    cover:key === 'gpu' ? '/images/lab-cover-gpu.jpg' : src
+  });
 }
-row('hci','HCI',groups.hci.sort((a,b) => a.rank-b.rank));
-row('ml',label(document,'#rail-1'),groups.ml);
-row('parallel',label(document,'#rail-0'),groups.parallel);
-row('maths',document.documentElement.lang === 'en' ? 'Maths' : label(document,'#rail-2'),groups.maths);
-row('business',label(document,'#business-heading'),groups.business);
+groups.hci.sort((a,b) => a.rank-b.rank);
+const projectRows = {
+  hci:row('hci','HCI',groups.hci),
+  ml:row('ml',label(document,'#rail-1'),groups.ml),
+  parallel:row('parallel',label(document,'#rail-0'),groups.parallel),
+  maths:row('maths',document.documentElement.lang === 'en' ? 'Maths' : label(document,'#rail-2'),groups.maths),
+  business:row('business',label(document,'#business-heading'),groups.business)
+};
 
 const portrait = '/images/shubhankar-profile.jpg';
 const aboutRoles = one('.about-roles');
@@ -534,4 +545,258 @@ one('.portfolio-nav [data-view="mosaic"]').setAttribute('aria-current','page');
 document.title = 'Mosaic · ' + label(document,'.nav-logo span');
 document.documentElement.classList.add('mosaic-active');
 document.documentElement.classList.remove('view-pending');
-if (location.hash.startsWith('#mosaic-')) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+const showProjectSection = projectViews();
+if (location.hash.startsWith('#mosaic-')) {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target && !showProjectSection(target)) target.scrollIntoView();
+}
+
+// Rows, columns and the perspective view share the project records and the same reader.
+function projectViews() {
+  const layouts = node('div','mo-pictures mo-layouts');
+  layouts.setAttribute('role','group');
+  layouts.setAttribute('aria-label',tr('Project layout'));
+  const group = node('select','mo-group');
+  group.setAttribute('aria-label',tr('Group projects'));
+  group.add(new Option(tr('By subject'),'subject'));
+  group.add(new Option(tr('By year'),'year'));
+  const options = node('div','mo-options');
+  options.append(layouts,group);
+  heading.insertBefore(options,actions);
+
+  const browser = node('div','mo-projects');
+  const nav = node('div','mo-browse');
+  const tabs = node('div','mo-subjects');
+  const stage = node('div','mo-stage');
+  const space = node('div','mo-space');
+  const bar = node('div','mo-status');
+  const status = node('span');
+  status.setAttribute('aria-live','polite');
+  const read = node('button','mo-contact',tr('Open project') + ' ↗');
+  nav.append(control(tr('Previous section'),'←',()=>select(active-1)),tabs,
+    control(tr('Next section'),'→',()=>select(active+1)));
+  stage.append(space);
+  bar.append(node('span','mo-hint','← → ' + tr('Sections') + '　 ↑ ↓ ' + tr('Projects')),status,read);
+  browser.append(nav,stage,bar);
+  projectRows.hci.before(browser);
+
+  const records = ['business','parallel','hci','ml','maths'].flatMap(key => {
+    const subject = label(projectRows[key],'h2');
+    return groups[key].map(item => ({
+      item,subject,year:item.date?.match(/(?:19|20)\d{2}/g)?.at(-1) || tr('Undated')
+    }));
+  });
+  const sections = [];
+  const positions = new Map();
+  let active = 0, layout = 'rows';
+  const focused = () => sections[active];
+  const selected = () => focused().items[focused().index];
+  const pad = value => String(value).padStart(2,'0');
+  function sync(section) {
+    const {items,index,cards,up,down} = section;
+    positions.set(section.name, index);
+    up.disabled = index === 0;
+    down.disabled = index === items.length - 1;
+    cards.forEach((card,i) => {
+      card.tabIndex = section === focused() && i === index ? 0 : -1;
+      card.classList.toggle('is-current',i === index);
+    });
+    if (section === focused()) status.textContent = pad(index+1)+' / '+pad(items.length)+'　'+items[index].title;
+  }
+  function select(index) {
+    active = (index+sections.length)%sections.length;
+    const narrow = stage.clientWidth < 680;
+    const depth = layout === '3d';
+    const width = Number.parseFloat(space.style.getPropertyValue('--column'));
+    sections.forEach((s,i) => {
+      // Wrap the far side of the carousel out of sight, never through the centre.
+      let offset = i - active;
+      if (Math.abs(offset) > sections.length/2) offset -= Math.sign(offset)*sections.length;
+      if (s.offset == null || Math.abs(s.offset-offset)>1) {
+        s.column.style.transition = 'none';
+        requestAnimationFrame(()=>requestAnimationFrame(()=>s.column.style.transition=''));
+      }
+      s.offset = offset;
+      const x = offset*width*(depth && !narrow ? 1.095 : 1.055);
+      const z = depth ? -width*.58*Math.abs(offset) : 0;
+      const angle = depth ? Math.sign(offset)*27 : 0;
+      s.column.style.transform = 'translate3d('+x+'px,0,'+z+'px) rotateY('+angle+'deg)';
+      s.column.inert = Math.abs(offset)>1 || (narrow && offset!==0);
+      s.column.classList.toggle('is-far',Math.abs(offset)>1);
+      s.column.classList.toggle('is-front',i===active);
+      if (i===active) s.tab.setAttribute('aria-current','true');
+      else s.tab.removeAttribute('aria-current');
+      sync(s);
+    });
+    const tab = focused().tab;
+    tabs.scrollLeft = tab.offsetLeft-tabs.offsetLeft+(tab.offsetWidth-tabs.clientWidth)/2;
+  }
+  function measure() {
+    if (browser.hidden || !stage.clientWidth) return;
+    const w = stage.clientWidth;
+    const width = w < 680 ? w*.79 : layout === '3d' ? Math.min(w*.392,655) : Math.min(w*.307,470);
+    space.style.setProperty('--column',width+'px');
+    select(active);
+    for (const s of sections) {
+      s.starts = s.cards.map(card=>card.offsetTop - s.cards[0].offsetTop);
+      s.list.style.paddingBottom = Math.max(6,s.list.clientHeight-s.cards.at(-1).offsetHeight)+'px';
+      s.list.scrollTop = s.starts[s.index];
+    }
+  }
+  function pick(s,index) {
+    if (s !== focused()) select(sections.indexOf(s));
+    s.index = Math.max(0,Math.min(index,s.items.length-1));
+    s.list.scrollTop = s.starts[s.index];
+    sync(s);
+  }
+  function openSelected() {
+    const s = focused();
+    openItem(s.items,s.index,s.name);
+  }
+  read.onclick = openSelected;
+  reader.addEventListener('close', () => {
+    if (!browser.hidden && current?.items === focused().items) {
+      pick(focused(),current.i);
+      focused().cards[current.i].focus({preventScroll:true});
+    }
+  },true);
+
+  function makeSection(name,entries,index) {
+    const column = node('section','mo-column');
+    const list = node('div','mo-stack');
+    const tab = node('button','',name);
+    const top = node('div','mo-title');
+    const title = node('h2');
+    const go = node('button','',name);
+    go.onclick = tab.onclick = () => select(index);
+    title.append(go);
+    tabs.append(tab);
+    const s = {name,column,list,tab,items:entries.map(e=>e.item),index:positions.get(name)||0};
+    s.up = control(tr('Previous project')+' · '+name,'↑',()=>pick(s,s.index-1));
+    s.down = control(tr('Next project')+' · '+name,'↓',()=>pick(s,s.index+1));
+    top.append(title,node('span','mo-count',pad(entries.length)),s.up,s.down);
+    s.cards = entries.map(({item,subject,year},i)=>{
+      const card = node('button','mo-tile');
+      const frame = node('span','mo-art ' + (item.style==='mo-logo'||item.style==='mo-plot' ? item.style : ''));
+      if (item.cover) frame.append(image(item.cover,''));
+      const arrow = node('span','mo-enlarge','↗');
+      arrow.setAttribute('aria-hidden','true');
+      frame.append(arrow);
+      const meta = node('span','mo-meta');
+      meta.append(node('span','',group.value==='year'?subject:item.org||subject),node('span','',year));
+      card.append(frame,node('strong','',item.title),meta);
+      card.setAttribute('aria-haspopup','dialog');
+      card.onclick = () => { pick(s,i); openSelected(); };
+      list.append(card);
+      return card;
+    });
+    list.onscroll = () => {
+      if (!s.starts || browser.hidden) return;
+      const y = list.scrollTop;
+      const index = s.starts.reduce((best,x,i) => Math.abs(x-y)<Math.abs(s.starts[best]-y)?i:best,0);
+      if (index !== s.index) {s.index = index; sync(s);}
+    };
+    column.setAttribute('aria-label',name);
+    column.append(top,list);
+    space.append(column);
+    return s;
+  }
+  function rebuild(keep) {
+    sections.length = 0;
+    space.replaceChildren();
+    tabs.replaceChildren();
+    const field = group.value;
+    const names = [...new Set(records.map(e=>e[field]))];
+    if (field==='year') names.sort((a,b)=>(Number(b)||0)-(Number(a)||0));
+    for (const name of names) {
+      const entries = records.filter(e=>e[field]===name);
+      const s = makeSection(name,entries,sections.length);
+      const i = s.items.indexOf(keep);
+      if (i>=0) {active=sections.length; s.index=i;}
+      sections.push(s);
+    }
+    measure();
+  }
+  function setLayout(value) {
+    layout = value;
+    main.dataset.layout = value;
+    browser.hidden = group.hidden = value==='rows';
+    for (const section of Object.values(projectRows)) section.hidden = !browser.hidden;
+    for (const b of layouts.children) b.setAttribute('aria-pressed',String(b.dataset.layout===value));
+    if (!browser.hidden && !sections.length) rebuild(groups.hci[0]);
+    else measure();
+  }
+  const choices = [['rows',tr('Rows')],['columns',tr('Columns')],['3d','3D']];
+  for (const [value,name] of choices) {
+    const b = node('button','',name);
+    b.dataset.layout = value;
+    b.onclick = () => {
+      setLayout(value);
+      const url = new URL(location.href);
+      url.searchParams.set('layout',value);
+      history.replaceState(history.state,'',url);
+    };
+    layouts.append(b);
+  }
+  group.onchange = () => rebuild(selected());
+  const requested = new URLSearchParams(location.search).get('layout');
+  setLayout(choices.some(([value])=>value===requested)?requested:'rows');
+  new ResizeObserver(measure).observe(stage);
+  document.fonts.ready.then(measure);
+
+  // Keep normal page scrolling and the other Mosaic shelves' keyboard controls.
+  document.addEventListener('keydown', e=>{
+    if (browser.hidden || reader.open || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey ||
+        e.target.closest('input,select,textarea') || e.target!==document.body && !browser.contains(e.target) && !layouts.contains(e.target)) return;
+    const rect = stage.getBoundingClientRect();
+    if (rect.bottom<innerHeight/3 || rect.top>innerHeight*.8) return;
+    if (e.key==='ArrowLeft' || e.key==='ArrowRight') select(active+(e.key==='ArrowRight'?1:-1));
+    else if (e.key==='ArrowUp' || e.key==='ArrowDown') pick(focused(),focused().index+(e.key==='ArrowDown'?1:-1));
+    else if (e.key==='Enter' && e.target===document.body) openSelected();
+    else return;
+    e.preventDefault();
+    focused().cards[focused().index].focus({preventScroll:true});
+  });
+  let total=0, last=0, lockedUntil=0;
+  stage.addEventListener('wheel',e=>{
+    const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
+    if (e.ctrlKey || !e.shiftKey && Math.abs(dx)<=Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    const now = performance.now();
+    if (now<lockedUntil) return;
+    if (now-last>150 || Math.sign(total)!==Math.sign(dx)) total=0;
+    last=now;
+    total+=dx*(e.deltaMode ? 28 : 1);
+    if (Math.abs(total)>28) {
+      select(active+Math.sign(total));
+      total=0;
+      lockedUntil=now+320;
+    }
+  },{passive:false});
+  let drag;
+  stage.onpointerdown = e=>{
+    if (e.button===0 && e.isPrimary) drag={x:e.clientX,y:e.clientY,id:e.pointerId};
+  };
+  stage.onpointermove = e=>{
+    if (!drag || e.pointerId!==drag.id || drag.captured) return;
+    const dx=Math.abs(e.clientX-drag.x), dy=Math.abs(e.clientY-drag.y);
+    if (dy>10 && dy>dx) drag=null;
+    else if (dx>10 && dx>dy) {stage.setPointerCapture(e.pointerId); drag.captured=true;}
+  };
+  stage.onpointerup = e=>{
+    if (drag?.captured && Math.abs(e.clientX-drag.x)>30) select(active-Math.sign(e.clientX-drag.x));
+    drag=null;
+  };
+  stage.onpointercancel = () => {drag=null;};
+  stage.onpointerleave = () => {if (!drag?.captured) drag=null;};
+  return section => {
+    if (browser.hidden || !section.hidden) return false;
+    const id = Object.keys(projectRows).find(key=>projectRows[key]===section);
+    if (!id) return false;
+    if (group.value!=='subject') {group.value='subject'; rebuild(selected());}
+    select(sections.findIndex(s=>s.items.includes(groups[id][0])));
+    browser.scrollIntoView({block:'start'});
+    focused().tab.focus({preventScroll:true});
+    return true;
+  };
+}
