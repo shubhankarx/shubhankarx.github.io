@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>A lexer from 32 rules · Shubhankar Singh</title>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Outfit:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+      <script src="/portfolio-frame.js"></script><script src="/flock.js?v=appearance" defer></script>
+      <link rel="stylesheet" href="/portfolio-frame.css"><link rel="stylesheet" href="/shelf.css?v=details-1">
+      <link rel="stylesheet" href="/portfolio-nav.css"><link rel="stylesheet" href="/flock.css"><script src="/shelf.js?v=details-1" defer></script></head>
+      <body class="course-route"><a href="#content" class="skip-link">Skip to content</a>
+<canvas id="flock-sky" aria-hidden="true" hidden></canvas>
+<div class="flock-dock" id="flock-dock" hidden>
+  <a class="chat-open" href="/?chat" data-chat aria-label="Ask me about the work">
+    <img class="chat-face" src="/faces/robot.svg" alt="">
+    <span>Ask me</span>
+  </a>
+  <button class="flock-tab" id="flock-tab" type="button" aria-pressed="false" aria-controls="flock-sky">
+    Flock background <span class="flock-state" aria-hidden="true">Off</span>
+  </button>
+  <details class="flock-options" id="flock-options">
+    <summary aria-label="Flock options">Options</summary>
+    <div class="flock-panel">
+      <p class="flock-off-hint" id="flock-off-hint">Background is off. <button type="button" id="flock-enable">Turn it on</button></p>
+      <fieldset class="bird-options" id="background-birds" hidden></fieldset>
+      <label for="flock-mode">Flight mode</label>
+      <select id="flock-mode">
+        <option value="manual">Use my settings</option>
+        <option value="auto">Vary the rules automatically</option>
+        <option value="still">Pause flight</option>
+      </select>
+      <small class="flock-motion-hint">Your device’s reduced-motion setting keeps the birds still.</small>
+      <div class="flock-rule">
+        <label for="flock-alignment">Alignment <span aria-hidden="true">0.18</span></label>
+        <small id="flock-alignment-help">Match the direction of nearby birds.</small>
+        <input id="flock-alignment" name="alignment" type="range" min="0" max="0.60" step="0.01" value="0.18" aria-describedby="flock-alignment-help">
+      </div>
+      <div class="flock-rule">
+        <label for="flock-separation">Separation <span aria-hidden="true">2.5</span></label>
+        <small id="flock-separation-help">Give neighbors more room.</small>
+        <input id="flock-separation" name="separation" type="range" min="0" max="10" step="0.1" value="2.5" aria-describedby="flock-separation-help">
+      </div>
+      <div class="flock-rule">
+        <label for="flock-cohesion">Cohesion <span aria-hidden="true">0.012</span></label>
+        <small id="flock-cohesion-help">Steer back toward the group.</small>
+        <input id="flock-cohesion" name="cohesion" type="range" min="0" max="0.060" step="0.001" value="0.012" aria-describedby="flock-cohesion-help">
+      </div>
+      <button class="flock-reset" id="flock-reset" type="button">Restore defaults</button>
+    </div>
+  </details>
+</div>
+
+<!-- ——— Nav ——— -->
+<header class="nav">
+  <div class="nav-inner portfolio-bar">
+    <a href="/" class="nav-logo portfolio-identity" aria-label="Shubhankar, home"><span>Shubhankar</span></a>
+    <nav class="portfolio-nav" aria-label="Portfolio views"><a data-view="classic" href="/">Square</a><a data-view="lab" href="/lab.html">Labs</a><a data-view="design" href="/design.html">Design</a><a data-view="mosaic" href="/?view=mosaic">Mosaic</a><a data-view="private" href="/private.html">Private</a></nav>
+    <div class="header-tools">
+      <!-- LANGUAGE_PICKER -->
+      <details class="appearance" name="header-settings">
+        <summary aria-label="Appearance" title="Appearance"></summary>
+        <div class="appearance-panel">
+          <button class="line-switch" type="button" role="switch" aria-checked="true"><span>B&amp;W</span><i aria-hidden="true"></i></button>
+          <button class="theme-toggle" type="button" aria-pressed="false"><span>Dark mode</span><i aria-hidden="true"></i></button>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+      <main id="content" class="course-body" tabindex="-1"><article class="case-page"><header class="case-hero">
+        <div><a class="back-link" href="/?view=vertical#coursework">← All coursework</a>
+        <p class="overline">Compilers · Compiler construction</p>
+        <h1>A lexer from 32 rules</h1><p class="case-intro">A 2014 Lex scanner reconstructed as a live NFA-to-DFA machine.</p></div>
+        <div class="case-cover"><div class="poster-face art-lexer" data-lab-cover="/images/lab-cover-lexer.jpg" aria-hidden="true"><span>32 rules → DFA</span></div><div class="cover-choice" role="group" aria-label="Course covers" hidden>
+    <span aria-hidden="true">Course covers</span>
+    <button type="button" data-covers="original" aria-pressed="true">Original</button>
+    <button type="button" data-covers="lab" aria-pressed="false">Lab</button></div></div></header><dl class="case-facts"><div><dt>Tools</dt><dd>Lex/flex · Regular expressions · Finite automata</dd></div></dl><div class="case-body">
+        <div class="case-main"><div class="evidence"><section><h2>How the scanner makes tokens</h2><dl><dt>Rules</dt><dd>Thirty-two Lex rules describe token classes in a small Java-like teaching language.</dd><dt>Machine</dt><dd>The browser builds an NFA, then a DFA, from those rules.</dd><dt>Decision</dt><dd>The scanner takes the longest match, then the earliest rule.</dd><dt>Check</dt><dd>The page compares its output byte for byte with saved output from flex 2.6.4.</dd></dl></section></div>
+        <section class="case-section" id="part-1"><h2>Method</h2><p>Each token class in fproj.l is a regular expression. Every regular expression can be turned into a finite automaton, so the 32 rule automata can be joined and made deterministic. At every input position the scanner keeps the longest accepted prefix; if two rules accept that prefix, the earlier rule wins. That is why if selects the keyword rule before the identifier rule, and true selects the boolean rule before it. A finite automaton cannot count or match unbounded nesting. The files show the change in approach: proj.l, dated 10 September 2014, tried to match whole declarations with regular expressions; proj3.l is also dated 10 September, proj2.l 13 September, and the 76-line fproj.l on 15 September instead recognises tokens. I wrote the 32 rules; Lex/flex built the machine from them. The signed bonus2.c from 15 September is an unfinished stack-based infix-to-postfix converter for regular expressions using |, ., * and brackets, a first step towards an automaton.</p></section><section class="case-section" id="part-2"><h2>Results</h2><p>The visual reads the real fproj.l text, expands its named definitions, builds a Thompson NFA and subset-construction DFA, then scans the saved 2014 test input character by character. It checks its output byte for byte against flex 2.6.4 on that test and a second probe input. The original file also exposes seven reachable failures: break and continue print return (lines 44 and 45); a comma prints ; (line 67); true and false omit their lexeme (line 48); char is absent from type (line 29); the string rule consumes two quoted strings on one line as one token (line 15); ., @, # and carriage returns fall through and are echoed; and no rule skips comments, so their slashes, stars and words come out as tokens. It also shows a limit of lexing: x ++= 0 becomes + then += because longest matching is local, not grammar-aware.</p></section><section class="case-section" id="part-3"><h2>Conclusion</h2><p>This is the lexer only. It shows what a regular machine can decide and where the 2014 rules make the wrong decision, but it does not parse nesting or validate a program. Later yacc-grammar and code-generation deliverables are not shown because no signed copy was found. No grade or measured result survives for this work. Thompson&#x27;s construction (Ken Thompson, 1968) and the subset construction (Rabin and Scott, 1959) are the constructions used here; Lex, by Lesk and Schmidt, and flex were the 2014 tool family.</p></section><section class="case-section" id="part-4"><h2>Viva practice</h2><p class="note">Questions on this project, with the answers I would give.</p><details><summary>Why does if become a keyword rather than an identifier?</summary><p>Both the keyword rule on line 40 and the identifier rule on line 57 accept if. They accept the same longest lexeme, so the earlier rule, line 40, wins.</p></details><details><summary>Why can the scanner read past an accepted prefix?</summary><p>It keeps reading while a transition exists. It remembers the last accepting state, then returns to that point when a later character leaves the machine with no transition. This is how longest matching chooses == over =.</p></details><details><summary>Why cannot this lexer decide whether x ++= 0 is valid?</summary><p>At each position it takes the longest match it can, so it emits + then +=. Whether that token sequence is allowed is a later grammar question.</p></details></section></div>
+        <aside><h2>In short</h2><p>I wrote the fproj.l rules for Compilers at IIIT Delhi in 2014; Lex/flex generated the scanner.</p>
+        <div class="sources"></div><nav class="case-contents" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#part-1">Method</a></li><li><a href="#part-2">Results</a></li><li><a href="#part-3">Conclusion</a></li><li><a href="#part-4">Viva practice</a></li></ol></nav>
+        <div class="source-note" data-project="lexer">
+        <div class="note-actions" hidden>
+        <button type="button" class="how-trigger">How does it work?<span aria-hidden="true">›</span></button></div>
+        <div class="note-panel how-panel"><p>The Lex rules describe token-shaped character sequences. The Lab visual joins their automata into one machine, then shows the longest-match and earliest-rule decisions at each input position.</p>
+        <h3>On rule order</h3>
+        <figure><blockquote cite="/lab.html#lexer-code">“Precedence issue: bool literal will come before id and keywords will come before id”</blockquote>
+        <figcaption>Shubhankar · <a href="/lab.html#lexer-code">fproj.l, 15 Sep 2014</a></figcaption></figure></div></div></aside></div></article></main><nav class="social-links" aria-label="Contact"><a href="https://linkedin.com/in/shubhankars" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a><a href="mailto:shubhankar12102@iiitd.ac.in" aria-label="Email" title="Email"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></a><a href="https://github.com/shubhankarx" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a></nav></body></html>
