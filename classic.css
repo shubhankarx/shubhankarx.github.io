@@ -56,6 +56,9 @@
 .question-side section{border:1px solid var(--border);background:var(--card-bg);padding:1.1rem clamp(1rem,1.6vw,1.7rem) .45rem;border-radius:8px;min-width:0}
 .question-side h2{font:400 clamp(1.35rem,1.7vw,1.8rem)/1.12 var(--serif);letter-spacing:-.02em;margin-bottom:.35rem;text-wrap:balance}
 .question-side summary::after,.research-note summary::after{width:.8rem;height:.8rem}
+.study-results>details>summary{padding-bottom:.25rem}
+.study-links{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;font-size:.86rem;padding-bottom:.8rem}
+.study-links+details{border-top:1px solid var(--border)}
 .school[open]>summary{color:var(--accent)}
 .deck-questions .mit-link{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.7rem 0;text-decoration:none;border-bottom:1px solid var(--border)}
 .mit-link>span:last-child{font-size:1.3rem}
@@ -231,8 +234,8 @@
 }
 .intro-actions a,.work-links a{display:inline-flex;align-items:center;min-height:40px;font-size:.94rem;font-weight:600;text-decoration:underline;text-underline-offset:.26em;text-decoration-color:var(--border)}
 .intro-actions a:hover,.work-links a:hover{ text-decoration-color:currentColor }
-.intro-actions .intro-cv{background:var(--fg);color:var(--bg);text-decoration:none;border-radius:6px;padding:0 1.1rem;min-height:43px}
-.intro-actions .intro-cv:hover{background:var(--muted)}
+.intro-actions .intro-research{gap:.35em;background:var(--fg);color:var(--bg);text-decoration:none;border-radius:6px;padding:0 1.1rem;min-height:43px}
+.intro-actions .intro-research:hover{background:var(--muted)}
 .work-nav{display:flex;align-items:stretch;gap:clamp(1rem,3vw,3.7rem);border-bottom:1px solid var(--border);margin:clamp(1.4rem,4.5vh,4.6rem) 0 clamp(1.1rem,2.9vh,2.4rem);counter-reset:sample}
 .work-nav a{display:flex;align-items:center;gap:8px;min-height:48px;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--muted);font-size:1rem;font-weight:500;counter-increment:sample}
 .work-nav a::before{content:counter(sample,decimal-leading-zero);font:400 .7rem/1 var(--mono);color:var(--muted)}
@@ -266,7 +269,7 @@
 }
 .deck-about .pub-top{margin:1.3rem 0 0;padding:0;gap:.45rem}
 .deck-home .deck-flow :focus-visible{outline-offset:-2px}
-.deck-home .intro-cv:focus-visible{outline-color:var(--bg);outline-offset:-4px}
+.deck-home .intro-research:focus-visible{outline-color:var(--bg);outline-offset:-4px}
 @media(max-height:810px){
  .deck-home .deck-page{padding-block:2vh;gap:.7rem}
  .work-nav{margin-block:1rem}
@@ -312,23 +315,30 @@
  .work-figure .study-chart caption{font-size:.84rem}
  .intro-resources{margin-top:.65rem;row-gap:.75rem}
  .intro-actions{width:100%;gap:0 .85rem}
- .intro-actions .intro-cv{min-height:40px;padding-inline:.8rem}
+ .intro-actions .intro-research{min-height:40px;padding-inline:.8rem}
 }
 @media(max-width:510px){
- .intro-actions{justify-content:space-between;gap:0 .35rem}
- .intro-actions a{font-size:.81rem}
- .intro-actions .intro-cv{padding-inline:.63rem}
+ .intro-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .75rem}
+ .intro-actions a{justify-content:center;text-align:center;font-size:.81rem}
+ .intro-actions .intro-research{padding-inline:.63rem}
 }
 @media(max-width:370px){
  .intro-about em{display:none}
  .intro-actions a,.work-nav a{font-size:.75rem}
- .intro-actions{justify-content:flex-start;column-gap:.85rem}
- .intro-actions .intro-cv{padding-inline:.46rem}
+ .intro-actions .intro-research{padding-inline:.46rem}
 }
 @media(max-height:510px){
  .deck-home .deck-heading h1{font-size:1.55rem}
  .deck-home .intro-about{inset:0 0 auto auto;grid-template-rows:auto;min-height:44px;align-items:center}
- .intro-about .intro-portrait,.intro-about em,.deck-home .intro-identity{display:none}
+ .intro-about .intro-portrait,.intro-about em{display:none}
+ .deck-home .intro-identity{margin:0 0 .3rem}
+}
+/* On short phones, keep Research in view alongside the introduction. */
+@media(max-height:510px),(max-width:510px) and (max-height:660px){
+ .deck-intro{display:flex;flex-direction:column}
+ .intro-resources{display:contents}
+ .intro-actions{order:-1}
+ .deck-intro .intro-note{margin-block:.65rem}
 }
 .deck-links a,.deck-reading a,.deck-entry a{text-decoration:underline;text-underline-offset:.2em;font-weight:550}
 .deck-links a{font-size:.88rem;padding-block:3px}

@@ -31,6 +31,23 @@
     el('back').onclick = e => { e.preventDefault(); history.back(); };
   }
 
+  if (id === 'search') {
+    // Table 1, page 5. Matches for the title only, both queries and the abstract only.
+    const rows = { direct: [1135, 1750, 2170], links: [1217, 1959, 1579], fusion: [1234, 1676, 2027] };
+    const counts = el('counts');
+    const fmt = n => n.toLocaleString('en-US');
+    function compare() {
+      const method = counts.querySelector('input:checked').value;
+      const [lost, kept, gained] = rows[method];
+      el('title-matches').textContent = `Title matches = ${fmt(lost)} title only + ${fmt(kept)} in both = ${fmt(lost + kept)}.`;
+      el('abstract-matches').textContent = `Abstract matches = ${fmt(gained)} abstract only + ${fmt(kept)} in both = ${fmt(gained + kept)}.`;
+      el('change').textContent = `Switching to abstracts gained ${fmt(gained)} matches and lost ${fmt(lost)}, for a net gain of ${fmt(gained - lost)}.`;
+    }
+    counts.hidden = false;
+    counts.addEventListener('change', compare);
+    compare();
+  }
+
   // The illustrative rules operate on invented notes. The answer key stays fixed
   // when a distracting study moves or the requested source is withheld.
   if (id === 'sources') {
@@ -70,10 +87,11 @@
     example.hidden = false;
     example.addEventListener('change',score);
     score();
-    if (location.hash === '#example') {
-      example.open = true;
-      example.scrollIntoView({block:'start'});
-    }
+  }
+  const exercise = document.querySelector('details:not([hidden])');
+  if (exercise && location.hash === '#' + exercise.id) {
+    exercise.open = true;
+    exercise.scrollIntoView({block:'start'});
   }
 
   const pages = el('pages');

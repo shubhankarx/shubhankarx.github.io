@@ -5,10 +5,11 @@ import { isOn as coverFlowOn, entries as writingEntries, toggleButton, buildCove
 
 // One reading order for the sidebar, the phone selector and the arrow keys.
 const sections = [
-  [tr('Overview'), [['main',tr('Introduction')],['highlights',tr('Highlights')]]],
-  [tr('Work'), [['research',tr('Projects')],['code',tr('Code & demos')],['publications',tr('Publications')]]],
+  ['', [['main',tr('Introduction')]]],
+  [tr('Research'), [['questions',tr('Research questions')],['publications',tr('Publications')]]],
+  [tr('Work'), [['highlights',tr('Highlights')],['research',tr('Projects')],['code',tr('Code & demos')]]],
   [tr('Background'), [['education',tr('Education')],['cv',tr('Experience')],['skills',tr('Skills')]]],
-  [tr('Interests'), [['questions',tr('Research questions')],['writing',tr('Letters for a Start')]]],
+  [tr('Interests'), [['writing',tr('Letters for a Start')]]],
   ['', [['contact',tr('Contact')]]]
 ];
 const chapters = sections.flatMap(([,items])=>items);
@@ -562,7 +563,7 @@ function researchQuestions() {
   group.innerHTML=`
     <div class="question-pair">
       <details class="research-aim">
-        <summary><span><small>AI · Information retrieval</small>Can a literature search challenge a prediction?</span></summary>
+        <summary><span><small>${tr('Proposed study · Information retrieval')}</small>${tr('Can a literature search challenge a prediction?')}</span></summary>
         <div class="research-note">
           <p>I expected freer gestures to give musicians finer control. In a <a href="https://doi.org/10.1145/1978942.1978969">wall-display study</a>, Nancel and colleagues found that participants rated free-space gestures the most tiring. Would fatigue offset any gain in control when musicians sustain a tempo?</p>
           <p><strong>Proposed study.</strong> Given the same research question, I would compare searches using the question alone, the researcher’s prediction, and a plausible rival prediction. Each condition would return ten papers from the same collection.</p>
@@ -570,7 +571,7 @@ function researchQuestions() {
         </div>
       </details>
       <details class="research-aim">
-        <summary><span><small>HCI · Scholarly writing</small>How can a writer trace a missing reference?</span></summary>
+        <summary><span><small>${tr('Proposed study · Scholarly writing')}</small>${tr('How can a writer trace a missing reference?')}</span></summary>
         <div class="research-note">
           <p>A paper can disappear because its rank fell below ten, a filter excluded it, or the system withheld the entire list. Each cause calls for a different response from the writer.</p>
           <p><strong>Proposed study.</strong> After revising a draft, writers would diagnose why a saved reference left the top ten and decide whether to change the query. Both interfaces would preserve the selection and show the two rankings. One would also show the sequence of search operations.</p>
@@ -584,11 +585,11 @@ function researchQuestions() {
         <summary>Citation graph by author</summary>
       </details>
     </div>
-    <aside class="question-side" aria-label="Project inspiration and researchers">
-      <section>
-        <h2>Project inspiration</h2>
+    <aside class="question-side">
+      <section class="study-results">
+        <h2>${tr('Research findings')}</h2>
         <details>
-          <summary>Which References Survive?</summary>
+          <summary id="search-title">Which References Survive?</summary>
           <div class="research-note">
             <p>I replayed searches for 1,919 CHI papers using either the title or the abstract. A match counts one recorded reference in a paper’s first ten results.</p>
             ${retrievalChart()}
@@ -611,8 +612,12 @@ function researchQuestions() {
             </details>
           </div>
         </details>
+        <div class="study-links">
+          <a href="/paper.html?id=search" id="search-paper" aria-labelledby="search-paper search-title">${tr('Working paper · 2026')}</a>
+          <a href="/paper.html?id=search#counts">${tr('Check the counts')}</a>
+        </div>
         <details>
-          <summary>Asking for What Is Already There</summary>
+          <summary id="sources-title">Asking for What Is Already There</summary>
           <div class="research-note">
             <p>I asked a small language model to report two participant counts, then withheld the second source. I reversed two worked examples to see whether the model would follow the evidence or the last example.</p>
             ${evaluationChart()}
@@ -620,6 +625,10 @@ function researchQuestions() {
             <a href="${paperURL('sources',1)}">Working paper · paired results, p. 1</a>
           </div>
         </details>
+        <div class="study-links">
+          <a href="/paper.html?id=sources" id="sources-paper" aria-labelledby="sources-paper sources-title">${tr('Working paper · 2026')}</a>
+          <a href="/paper.html?id=sources#example">${tr('Try a paired test')}</a>
+        </div>
         <details>
           <summary>Tune Crafter</summary>
           <div class="research-note">
@@ -629,6 +638,10 @@ function researchQuestions() {
             <a href="${paperURL('tune',15)}">Thesis · interview findings, reader p. 15</a> · <a href="${route('research/tune')}">Prototype</a>
           </div>
         </details>
+        <div class="study-links">
+          <a href="/paper.html?id=tune">${tr('Master’s thesis · 2024')}</a>
+          <a href="https://youtu.be/Ol-az5jA8v0">${tr('Watch presentation')} ↗</a>
+        </div>
       </section>
       <section>
         <h2>Researchers I’d like to collaborate with</h2>
@@ -803,9 +816,11 @@ function introduction(key) {
   }
   const intro=node('div','deck-intro');
   const links=node('div','intro-actions');
+  const research=document.querySelector('.hero-ctas a[href$="#questions"]').cloneNode(true);
+  research.className='intro-research';
   const cv=document.querySelector('.hero-ctas [download]').cloneNode(true);
-  cv.className='intro-cv';
-  links.append(cv,link(tr('Code & demos'),route('code')),link(tr('Get in touch'),route('contact')));
+  cv.removeAttribute('class');
+  links.append(research,cv,link(tr('Code & demos'),route('code')),link(tr('Get in touch'),route('contact')));
   const resources=node('div','intro-resources');
   resources.append(links,document.querySelector('.hero-inner .affiliations').cloneNode(true));
   intro.append(node('p','intro-note',text('.hero-desc span')),resources);

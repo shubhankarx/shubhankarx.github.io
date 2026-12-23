@@ -15,19 +15,19 @@
 body > .pub-top { margin-top: 64px; }
 body > .pub-top + .cinema { padding-top: 0; }
 
-/* An illustrative pair alongside the writing assistant paper. */
-#example{margin-top:1.5rem;padding:.15rem clamp(.8rem,3vw,2rem);border:1px solid #c3c3c3;background:#fff;scroll-margin:1rem}
-#example summary{font-weight:600;cursor:pointer;padding:.85rem 0}
-#example[open] summary{border-bottom:1px solid #ccc}
-#example h2{font:400 clamp(1.35rem,4vw,1.8rem)/1.12 'DM Serif Display',Georgia,serif;margin:.8rem 0}
-#example p{margin:.65rem 0}
-#example .exercise-meta{font-size:.91rem;color:#505050}
-#example a{color:inherit}
-#example fieldset{border:0;padding:0;margin:1.1rem 0 0;display:flex;gap:0 1.1rem;flex-wrap:wrap;min-width:0}
-#example legend{font-weight:600;padding:0}
-#example label{display:inline-flex;gap:.4rem;align-items:center;min-height:44px;cursor:pointer}
-#example input{accent-color:#151515;margin:0;width:1rem;height:1rem}
-#example .change-order{border-top:1px solid #ddd;width:100%;font-size:.95rem}
+/* Interactive examples in the paper reader. */
+.paper-page details{margin-top:1.5rem;padding:.15rem clamp(.8rem,3vw,2rem);border:1px solid #c3c3c3;background:#fff;scroll-margin:1rem}
+.paper-page details summary{font-weight:600;cursor:pointer;padding:.85rem 0}
+.paper-page details[open] summary{border-bottom:1px solid #ccc}
+.paper-page details h2{font:400 clamp(1.35rem,4vw,1.8rem)/1.12 'DM Serif Display',Georgia,serif;margin:.8rem 0}
+.paper-page details p{margin:.65rem 0}
+.paper-page details .exercise-meta{font-size:.91rem;color:#505050}
+.paper-page details a{color:inherit}
+.paper-page details fieldset{border:0;padding:0;margin:1.1rem 0 0;display:flex;gap:0 1.1rem;flex-wrap:wrap;min-width:0}
+.paper-page details legend{font-weight:600;padding:0}
+.paper-page details label{display:inline-flex;gap:.4rem;align-items:center;min-height:44px;cursor:pointer}
+.paper-page details input{accent-color:#151515;margin:0;width:1rem;height:1rem}
+.paper-page details .change-order{border-top:1px solid #ddd;width:100%;font-size:.95rem}
 #verdict{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid #aaa;padding-block:1rem;gap:1rem}
 #verdict h3,#verdict strong{font-size:1rem;line-height:1.3;margin:0}
 #verdict strong{grid-column:1/-1}
@@ -35,5 +35,5 @@ body > .pub-top + .cinema { padding-top: 0; }
 #verdict section p:first-of-type{color:#444;font:500 .88rem/1.6 monospace;white-space:pre-wrap}
 @media(max-width:600px){
  #verdict{grid-template-columns:1fr;gap:.65rem}
- #example label{font-size:.95rem}
+ .paper-page details label{font-size:.95rem}
 }
