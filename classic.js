@@ -787,8 +787,8 @@ const samples = {
 function introduction(key) {
   if(key==='bio') {
     const about=node('div','deck-about'), profile=node('div','deck-profile');
-    profile.append(aboutRoles,document.querySelector('.hero-photos').cloneNode(true),
-      node('p','deck-bio',tr('I’ve built software for millions of phones and a musical instrument you play with a gesture. Both made me wonder how much a tool should do for you and how much it should leave in your hands.')));
+    profile.append(node('p','deck-bio',tr('I spent six years building Android apps at Samsung in Noida, then studied human-computer interaction in Madrid and Paris. Now I build AI tools for researchers. I want to know how those tools change the questions they ask.')),
+      aboutRoles,document.querySelector('.hero-photos').cloneNode(true));
     about.append(profile,linksFrom('.hero-ctas a'),document.querySelector('.pub-top').cloneNode(true));
     for(const a of all('.deck-links a',about)) {
       if(a.hash==='#tune-crafter') a.href=route('research/tune');
