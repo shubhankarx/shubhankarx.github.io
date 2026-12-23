@@ -232,6 +232,17 @@ html.line .portfolio-identity::before {
   background: currentColor; border-radius: 50%;
 }
 .appearance-panel :is([aria-checked="true"], [aria-pressed="true"]) i::before { transform: translateX(10px); }
+.cover-choices { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--bar-edge); }
+.appearance-panel .cover-choices button { justify-content: start; gap: 10px; min-width: 162px; }
+.cover-choices button::before {
+  content: ''; flex: none; width: 19px; height: 19px; border-radius: 50%;
+  background: var(--swatch, #fafaf7); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent);
+}
+.cover-choices [aria-pressed="true"]::after { content: '✓'; margin-left: auto; }
+/* The same swatches as the Pattern button on Private. */
+[data-cover-choice="ribbon"] { --swatch: linear-gradient(135deg, #123d2e 36%, #dac38f 36% 40%, #902c33 40% 60%, #dac38f 60% 64%, #123d2e 64%); }
+[data-cover-choice="monogram"] { --swatch: repeating-linear-gradient(45deg, transparent 0 5px, #ceaa74 5px 6px), repeating-linear-gradient(-45deg, #41271c 0 5px, #ceaa74 5px 6px); }
+[data-cover-choice="dial"] { --swatch: radial-gradient(circle, #eed096 0 15%, #102337 16% 44%, #eed096 45% 52%, #102337 53%); }
 @media (min-width: 541px) {
   .portfolio-bar:has(> .theme-toggle) > .portfolio-identity span { display: none; }
 }

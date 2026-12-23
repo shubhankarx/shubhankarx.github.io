@@ -1,15 +1,25 @@
 // The color palette (color or B&W) and brightness (light or dark) are independent.
 // Square starts in black and white. Vertical, Labs and Design start in colour.
 // A visitor's own choice is saved on their device and wins everywhere.
+// A theme (Ribbon, Monogram, Dial) keeps its own B&W and dark settings, so going back to Plain
+// brings back the page exactly as it was.
 (() => {
   const root = document.documentElement;
   let line = true;
   let theme = 'light';
+  let cover = '';
   let lineButton, themeButton;
+  let coverButtons = [];
+  const covers = {ribbon: 'light', monogram: 'dark', dial: 'dark'};
 
   function apply() {
     root.dataset.theme = theme;
     root.classList.toggle('line', line);
+    if (cover) root.dataset.cover = cover;
+    else delete root.dataset.cover;
+    for (const button of coverButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.coverChoice === cover));
+    }
     lineButton?.setAttribute('aria-checked', String(line));
     themeButton?.setAttribute('aria-pressed', String(theme === 'dark'));
   }
@@ -17,11 +27,43 @@
   const colourFirst = /\/(lab|design)(\.html)?$/.test(location.pathname) ||
     (/\/(index\.html)?$/.test(location.pathname) && view !== 'classic' && view !== 'guide');
   function restore() {
+    cover = '';
+    try {
+      const saved = JSON.parse(localStorage.getItem('cover'));
+      if (saved && Object.hasOwn(covers, saved.name)) {
+        cover = saved.name;
+        line = saved.line === true;
+        theme = saved.theme === 'dark' ? 'dark' : 'light';
+        apply();
+        return;
+      }
+    } catch {}
     try {
       const palette = localStorage.getItem('line');
       line = palette === null ? !colourFirst : palette === 'on';
       theme = localStorage.getItem('theme') || 'light';
     } catch {}
+    apply();
+  }
+  function save(key, value) {
+    try {
+      if (cover) localStorage.setItem('cover', JSON.stringify({name: cover, line, theme}));
+      else localStorage.setItem(key, value);
+    } catch {}
+  }
+  function chooseCover(name) {
+    if (name === cover) return;
+    if (!name) {
+      try { localStorage.removeItem('cover'); } catch {}
+      restore();
+      return;
+    }
+    cover = name;
+    line = false;
+    theme = covers[name];
+    save();
+    // Private opens with the same pattern.
+    try { localStorage.setItem('private-pattern', name); } catch {}
     apply();
   }
   restore();
@@ -30,19 +72,23 @@
     themeButton = document.querySelector('.theme-toggle');
     lineButton.addEventListener('click', () => {
       line = !line;
-      try { localStorage.setItem('line', line ? 'on' : 'off'); } catch {}
+      save('line', line ? 'on' : 'off');
       apply();
     });
     themeButton.addEventListener('click', () => {
       theme = theme === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem('theme', theme); } catch {}
+      save('theme', theme);
       apply();
     });
+    coverButtons = [...document.querySelectorAll('[data-cover-choice]')];
+    for (const button of coverButtons) {
+      button.addEventListener('click', () => chooseCover(button.dataset.coverChoice));
+    }
     apply();
   });
   window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
   window.addEventListener('storage', event => {
-    if (event.key === null || event.key === 'theme' || event.key === 'line') restore();
+    if (event.key === null || ['theme', 'line', 'cover'].includes(event.key)) restore();
   });
 })();
 

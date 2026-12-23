@@ -240,3 +240,58 @@ html { scroll-padding-top: calc(var(--home-nav-height) + 12px); }
 .project-gallery a{display:block}
 .project-gallery img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:white;border:1px solid var(--border);border-radius:6px}
 .project-gallery figcaption{font-size:.875rem;color:var(--muted);line-height:1.5;margin-top:8px}
+
+/* ——— Themes from the Private cover ———
+   Each one brings its own light and dark colours. The pattern stays faint because, unlike on Private,
+   the text sits straight on it. The drawings are masks, so --cover-ink colours them. */
+html[data-cover="ribbon"][data-theme="light"] { --bg:#f3ead6; --fg:#17302a; --accent:#8a2a2d; --accent-soft:#eed9ca; --muted:#5c5645; --border:#d3c3a0; --card-bg:#fcf8ec; --tag-bg:#e9dec5; --brand:#8a2a2d; --saffron:#b48542; --cover-ink:#a27e42; }
+html[data-cover="ribbon"][data-theme="dark"] { --bg:#102b22; --fg:#f3e8cc; --accent:#efb08f; --accent-soft:#3a2f26; --muted:#bcc0a8; --border:#365241; --card-bg:#173629; --tag-bg:#1f4031; --brand:#ea957f; --saffron:#d9b571; --cover-ink:#cdb176; }
+html[data-cover="monogram"][data-theme="light"] { --bg:#f0e4cf; --fg:#33200f; --accent:#8d3f1d; --accent-soft:#ecd3bb; --muted:#66523b; --border:#cfb994; --card-bg:#fbf4e6; --tag-bg:#e6d6ba; --brand:#8d3f1d; --saffron:#b7813c; --cover-ink:#8a5a24; }
+html[data-cover="monogram"][data-theme="dark"] { --bg:#2a1912; --fg:#f6e9d3; --accent:#eeb37c; --accent-soft:#45291b; --muted:#cdb79c; --border:#574030; --card-bg:#352117; --tag-bg:#42291d; --brand:#e8a06c; --saffron:#deb677; --cover-ink:#deb677; }
+html[data-cover="dial"][data-theme="light"] { --bg:#eef0ea; --fg:#12283c; --accent:#8a5412; --accent-soft:#e9dfcb; --muted:#4f5f6c; --border:#c0cad0; --card-bg:#fbfbf5; --tag-bg:#dfe5e3; --brand:#1d4a6b; --saffron:#a8772c; --cover-ink:#3f6280; }
+html[data-cover="dial"][data-theme="dark"] { --bg:#0d1d2d; --fg:#f7ebd0; --accent:#f0bd88; --accent-soft:#2c3138; --muted:#b3c0cc; --border:#34485b; --card-bg:#14283b; --tag-bg:#1b3348; --brand:#ebcd92; --saffron:#cfaa68; --cover-ink:#e7c88c; }
+html[data-cover][data-theme] {
+  --nav-bg:color-mix(in srgb,var(--bg) 88%,transparent); --nav-bg-solid:color-mix(in srgb,var(--bg) 97%,transparent);
+  --course-caption:var(--muted);
+}
+/* Labs and the course shelves set their own colours; under a theme they take the page's. */
+html[data-cover][data-theme] :is(.lab-page, .course-catalog) {
+  --bg:inherit; --fg:inherit; --accent:inherit; --accent-soft:inherit; --muted:inherit; --border:inherit; --card-bg:inherit; --tag-bg:inherit; --nav-bg:inherit; --nav-bg-solid:inherit; --course-caption:inherit;
+}
+html[data-cover] body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--cover-ink); opacity: var(--cover-strength, .17);
+  -webkit-mask: var(--cover-art); mask: var(--cover-art);
+}
+html[data-cover="ribbon"] {
+  --cover-art: url('/images/cover-cloth.svg') 0 0 / 144px;
+  --cover-trim: linear-gradient(#c4ac71 0 8%, #852a2e 8% 24%, #ceb375 24% 30%, #123d2e 30% 70%, #ceb375 70% 76%, #852a2e 76% 92%, #c4ac71 92%);
+  --cover-trim-size: 12px;
+}
+html[data-cover="monogram"] {
+  --cover-art: url('/images/tool-weave.svg?v=2') 0 0 / 640px;
+  --cover-strength: .12;
+  --cover-trim: repeating-linear-gradient(90deg, var(--saffron) 0 9px, transparent 9px 15px) 0 3px / 100% 2px no-repeat;
+  --cover-trim-size: 8px;
+}
+html[data-cover="dial"] {
+  --cover-art: url('/images/cover-dial.svg') center / max(125vmin, 88vw) no-repeat;
+  --cover-strength: .26;
+  --cover-trim: repeating-linear-gradient(90deg, var(--saffron) 0 1px, transparent 1px 60px) 0 0 / 100% 9px no-repeat,
+    repeating-linear-gradient(90deg, var(--saffron) 0 1px, transparent 1px 12px) 0 0 / 100% 4px no-repeat;
+  --cover-trim-size: 9px;
+}
+html[data-cover] .nav { border-bottom-color: var(--border); }
+html[data-cover] .nav::after {
+  content: ''; position: absolute; inset: 100% 0 auto; height: var(--cover-trim-size);
+  background: var(--cover-trim); pointer-events: none; z-index: -1;
+}
+html[data-cover][data-theme] #whats-new {
+  --night:var(--bg); --panel:var(--card-bg); --ink:var(--fg); --muted:var(--course-caption); --line:var(--border); --mint:var(--accent);
+}
+/* These normally paint the page colour over the whole width and would hide the pattern. */
+html[data-cover] :is(.classic-deck, .course-catalog, .course-catalog .billboard, #whats-new, #whats-new .billboard:not(.feature-parallel)) { background: transparent; }
+html[data-cover] .course-route:has(.case-page) .course-body { background: color-mix(in srgb, var(--bg) 40%, transparent); }
+html[data-cover="dial"][data-theme="light"] { --cover-strength: .14; }
+html[data-cover][data-theme] #whats-new .billboard:not(.feature-parallel) h2 { color: var(--fg); }
+@media print { html[data-cover] body::before, html[data-cover] .nav::after { display: none; } }
