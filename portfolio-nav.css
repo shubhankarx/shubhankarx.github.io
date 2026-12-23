@@ -204,9 +204,27 @@ html.line .portfolio-identity::before {
   cursor: pointer;
 }
 .appearance-panel button:hover, .language-panel a:is(:hover, :focus-visible, [aria-current]) { background: var(--tag-bg); }
+.language-flag {
+  display: block;
+  width: 20px;
+  height: 20px;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--bar-edge);
+}
+.language-globe { position: relative; }
+.language-globe .language-flag { width: 26px; height: 26px; }
+.language-globe::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 33% 24%, #fff6, transparent 44%, #0001 66%, #0006);
+  box-shadow: inset 0 0 0 1px #0002, inset 0 -2px 3px #0002;
+}
 .language-panel { max-height: calc(100dvh - var(--home-nav-height) - 12px); overflow: auto; }
 .language-panel a { justify-content: start; gap: 10px; text-decoration: none; min-width: 10rem; }
-.language-panel span { font-size: 1.05rem; line-height: 1; }
 .language-panel [aria-current]::after { content: '✓'; margin-left: auto; }
 .appearance-panel i { width: 24px; height: 14px; border: 1px solid currentColor; border-radius: 9px; }
 .appearance-panel i::before {
