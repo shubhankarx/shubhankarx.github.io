@@ -154,7 +154,11 @@ function row(id, title, items, extra) {
     tile.append(art,node('strong','',item.title));
     if (item.caption) tile.append(node('span','mo-caption',item.caption));
     tile.setAttribute('aria-haspopup','dialog');
-    tile.onclick = () => openItem(items, i, title);
+    tile.onclick = () => {
+      const visible = item.visibleItems || items;
+      openItem(visible, visible.indexOf(item), title);
+    };
+    item.tile = tile;
     list.append(tile);
   }
   const sync = () => {
@@ -308,7 +312,13 @@ const portraits = {
   'watts': ["Alan Watts","University of Vermont Alumni Magazine","https://commons.wikimedia.org/wiki/File:Alan_Watts_UVM_15_June_1958.jpg",null],
   'forgiveness': ["The Return of the Prodigal Son","Rembrandt, The Return of the Prodigal Son","https://commons.wikimedia.org/wiki/File:Rembrandt_Harmensz_van_Rijn_-_Return_of_the_Prodigal_Son_-_Google_Art_Project.jpg",null],
   'invictus': ["William Ernest Henley","Unknown artist","https://commons.wikimedia.org/wiki/File:Portrait_of_William_Ernest_Henley.jpg",null],
-  'ram-dass': ["Ram Dass","Joan Halifax","https://commons.wikimedia.org/wiki/File:Ram_Dass.jpg","by/2.0"]
+  'ram-dass': ["Ram Dass","Joan Halifax","https://commons.wikimedia.org/wiki/File:Ram_Dass.jpg","by/2.0"],
+  'frankl': ["Viktor Frankl","Prof. Dr. Franz Vesely","https://commons.wikimedia.org/wiki/File:Viktor_Frankl2.jpg","by-sa/3.0/de"],
+  'einstein': ["Albert Einstein","Oren Jack Turner","https://commons.wikimedia.org/wiki/File:Albert_Einstein_Head_cleaned.jpg",null],
+  'patanjali': ["Patanjali","User:Alokprasad","https://commons.wikimedia.org/wiki/File:Patanjali_Statue.jpg","by-sa/3.0"],
+  'gurdjieff': ["G. I. Gurdjieff","Janet Flanner-Solita Solano papers.","https://commons.wikimedia.org/wiki/File:Georges_Gurdjieff.JPG",null],
+  'see-as-we-are': ["Anaïs Nin","Author unknown","https://commons.wikimedia.org/wiki/File:Anaisnin.jpg",null],
+  'lao-tzu': ["Lao-Tzu","Zhang Lu","https://commons.wikimedia.org/wiki/File:Zhang_Lu-Laozi_Riding_an_Ox.jpg",null]
 };
 const posters = {
   'jon-snow': ["Jon Snow in Game of Thrones","HBO","https://en.wikipedia.org/wiki/File:Jon_Snow_Season_8.png","Wikipedia"],
@@ -345,6 +355,20 @@ function writing(entry, shelf) {
   const picture = () => '/images/writing/' + key + (shelf === 'voices' && poster && voicesPicture === 'posters' ? '-poster' : suffix) + '.jpg';
   const verse = lines(one('.writing-verse',entry)).split('\n')[0];
   const caption = shelf === 'poems' ? verse : label(entry,'.writing-credit') || label(entry,'.pub-brief');
+  const tag = entry.dataset.tag;
+  if (shelf === 'books') {
+    const src = '/images/writing/' + key + '.jpg';
+    const cover = entry.dataset.cover;
+    return {title,src,caption,tag,render(container) {
+      const article = node('article','mo-text');
+      const body = one('.pub-content',entry).cloneNode(true);
+      const pic = node('figure');
+      pic.append(image(src,''));
+      if (cover !== 'plain') pic.append(node('figcaption','',tr('Cover via Open Library')));
+      article.append(pic,body);
+      container.append(article);
+    }};
+  }
   return {title,src:picture(),caption,render(container) {
     const article = node('article','mo-text');
     const body = one('.pub-content',entry).cloneNode(true);
@@ -380,8 +404,11 @@ function writing(entry, shelf) {
     container.append(article);
   }};
 }
-for (const [id,title] of [['poems','Poetry'],['voices','Borrowed Voices'],['quotes','Quote Wall'],['mixtapes','Mixtapes'],['stories','Short stories']]) {
+let booksTag = 'fiction';
+try { if (['fiction','self','biography','business','philosophy'].includes(localStorage.getItem('books-tag'))) booksTag = localStorage.getItem('books-tag'); } catch {}
+for (const [id,title] of [['poems','Poetry'],['voices','Borrowed Voices'],['quotes','Quote Wall'],['books','Books'],['mixtapes','Mixtapes'],['stories','Short stories']]) {
   const shelf = one('#shelf-'+id);
+  const rowTitle = document.documentElement.lang === 'en' ? title : label(shelf,'.shelf-title');
   const items = all('.writing-item',shelf).map(entry => writing(entry,id));
   let extra;
   if (id === 'voices') {
@@ -409,7 +436,47 @@ for (const [id,title] of [['poems','Poetry'],['voices','Borrowed Voices'],['quot
     }
     extra = pictures;
   }
-  row(id,document.documentElement.lang === 'en' ? title : label(shelf,'.shelf-title'),items,extra);
+  if (id === 'books') {
+    const kinds = node('span','mo-pictures');
+    kinds.setAttribute('role','group');
+    kinds.setAttribute('aria-label',tr('Kinds'));
+    const choice = value => {
+      booksTag = value;
+      try { localStorage.setItem('books-tag', value); } catch {}
+      const visible = items.filter(item => item.tag === value);
+      for (const item of items) {
+        item.tile.hidden = item.tag !== value;
+        item.visibleItems = visible;
+      }
+      const section = one('#mosaic-books');
+      one('.mo-count',section).textContent = String(visible.length).padStart(2,'0');
+      one('.mo-list',section).scrollTo({left:0,behavior:'smooth'});
+      for (const button of all('button',kinds)) button.setAttribute('aria-pressed',String(button.dataset.kind === value));
+      const pressed = one('button[aria-pressed="true"]',kinds);
+      if (pressed) {
+        const left = pressed.getBoundingClientRect().left - kinds.getBoundingClientRect().left + kinds.scrollLeft;
+        const right = left + pressed.getBoundingClientRect().width;
+        const next = left < kinds.scrollLeft ? left : right > kinds.scrollLeft + kinds.clientWidth ? right - kinds.clientWidth : kinds.scrollLeft;
+        kinds.scrollTo({left: next, behavior: 'smooth'});
+      }
+      if (current?.section === rowTitle) {
+        const index = visible.indexOf(current.item);
+        if (index < 0) reader.close();
+        else openItem(visible,index,rowTitle);
+      }
+    };
+    for (const [value,name] of [['fiction',tr('Fiction')],['self',tr('Self improvement')],['biography',tr('Biographies')],['business',tr('Business and entrepreneurship')],['philosophy',tr('Philosophy')]]) {
+      const button = node('button','',name);
+      button.type = 'button';
+      button.dataset.kind = value;
+      button.setAttribute('aria-pressed',String(booksTag === value));
+      button.onclick = () => choice(value);
+      kinds.append(button);
+    }
+    extra = kinds;
+    setTimeout(() => choice(booksTag));
+  }
+  row(id,rowTitle,items,extra);
 }
 
 const schools = ['mines-mila','graduation','delhi'];

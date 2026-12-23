@@ -45,7 +45,7 @@ html[data-theme="dark"] :is(.mo-figure,.mo-plot) img{filter:invert(1) hue-rotate
   .mo-tile:is(:hover,:focus-visible) img{transform:scale(1.045)}
   .mo-tile:is(:hover,:focus-visible) strong{color:var(--accent)}
 }
-.mo-places,.mo-voices,.mo-quotes,.mo-mixtapes,.mo-skills{--tile:calc((100% - 4 * var(--gap)) / 5)}
+.mo-places,.mo-voices,.mo-quotes,.mo-books,.mo-mixtapes,.mo-skills{--tile:calc((100% - 4 * var(--gap)) / 5)}
 .mo-education{--tile:calc((100% - 2 * var(--gap)) / 3)}
 .mo-experience{--tile:calc((100% - 3 * var(--gap)) / 4)}
 .mo-places{--tile:calc((100% - 5 * var(--gap)) / 5.5)}
@@ -65,6 +65,8 @@ html[data-theme="dark"] :is(.mo-figure,.mo-plot) img{filter:invert(1) hue-rotate
 .mo-glyph{font:400 4.2rem/1 var(--serif)}
 .mo-poems .mo-caption{font:italic 1rem/1.4 var(--serif)}
 :is(.mo-voices,.mo-quotes,.mo-mixtapes) .mo-art{aspect-ratio:1}
+.mo-books .mo-art{aspect-ratio:2/3}
+.mo-books .mo-art img{object-fit:contain}
 :is(.mo-voices,.mo-quotes,.mo-education,.mo-me) img{object-position:center 25%}
 .mo-me .mo-tile:first-child img{object-position:center 80%}
 .mo-me .mo-tile:nth-child(3) img{object-fit:contain;background:white}
@@ -128,12 +130,15 @@ html[data-theme="dark"] :is(.mo-figure,.mo-plot) img{filter:invert(1) hue-rotate
   .mosaic .mo-contact,.mo-top select{font-size:.84rem;padding-inline:11px}
   .mo-top select{width:95px;padding-inline:7px}
   .mo-row{--tile:73%;margin-top:16px}
-  .mo-places,.mo-voices,.mo-quotes,.mo-mixtapes{--tile:44%}
+  .mo-places,.mo-voices,.mo-quotes,.mo-books,.mo-mixtapes{--tile:44%}
   .mo-list{margin-right:calc(-1 * var(--side-pad));padding-right:var(--side-pad);scroll-padding-right:var(--side-pad)}
   .mo-title,.mo-tools{gap:5px}
   .mo-title{margin:0}
   .mo-title h2{font-size:1.32rem}
   .mo-pictures button{padding-inline:7px;font-size:.7rem}
+  .mo-books .mo-title{flex-wrap:wrap}
+  .mo-books .mo-pictures{order:1;flex:1 0 100%;max-width:none;margin-top:5px;overflow-x:auto;scrollbar-width:none}
+  .mo-books .mo-pictures::-webkit-scrollbar{display:none}
   .mo-tile strong{font-size:.95rem}
   .mo-tools{padding-inline:10px}
   .mo-tools span{font-size:.88rem}
