@@ -2,12 +2,27 @@ import * as THREE from './vendor/three.module.min.js';
 import { group, plane, surface, serif, sans, wrapped, fitImage, roundedShape, contact } from './surfaces.js';
 import { frostPhotograph } from './room.js';
 
-export const tabs = ['about', 'books', 'quotes', 'papers', 'photos'];
+// The window holds every section of the portfolio, in the three parts the rest of the site uses.
+export const parts = [
+  ['projects', 'Projects', ['hci', 'ml', 'parallel', 'maths', 'business', 'videos', 'papers']],
+  ['passion', 'Passion', ['poems', 'voices', 'quotes', 'books', 'mixtapes', 'stories']],
+  ['experience', 'Experience', ['photos', 'education', 'jobs', 'skills']]
+];
+export const names = { about: 'About', hci: 'HCI', ml: 'Machine learning', parallel: 'Parallel computing', maths: 'Maths',
+  business: 'Business', videos: 'Live Videos', papers: 'Publications', poems: 'Poetry',
+  voices: 'Borrowed Voices', quotes: 'Quote Wall', books: 'Books', mixtapes: 'Mixtapes', stories: 'Short stories',
+  photos: 'Photos', education: 'Education', jobs: 'Experience', skills: 'Tech Stack' };
+for (const [id, name] of parts) names[id] = name;
+export const tabs = Object.keys(names);
+// A section in this list shows one item at a time, with arrows to turn to the next.
+export const cards = ['hci', 'ml', 'parallel', 'maths', 'business', 'videos', 'poems', 'voices', 'mixtapes', 'stories',
+  'education', 'jobs', 'skills'];
+const railTabs = ['about', ...parts.map(([id]) => id)];
+const partOf = id => parts.find(([part, , ids]) => part === id || ids.includes(id));
 export const categories = [
   ['biography', 'Biographies'], ['business', 'Business and entrepreneurship'],
   ['philosophy', 'Philosophy'], ['self', 'Self improvement'], ['fiction', 'Fiction']
 ];
-const labels = ['About', 'Books', 'Quotes', 'Papers', 'Photos'];
 const about = { name: 'Shubhankar', role: 'Research Scientist · Paris, France',
   vision: 'I build AI tools to accelerate invention.' };
 const paperTitles = ['Which References Survive a New Search? Reading Lists from Titles and Abstracts',
@@ -35,14 +50,30 @@ function fillRound(ctx, x, y, w, h, r, color) {
   ctx.fill();
 }
 
-// Draw the five contours on a common 24-point grid.
+// Draw every contour on a common 24-point grid.
 function glyph(ctx, id, x, y, ink) {
   const paths = {
     about: 'M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M3 21c0-8 18-8 18 0',
     books: 'M6 3h13v17H6c-4 0-4-4 0-4h13 M4 18V6q0-3 3-3',
     quotes: 'M4 15c0-5 2-8 6-10 M4 15h6v5H4z M14 15c0-5 2-8 6-10 M14 15h6v5h-6z',
     papers: 'M5 2h9l5 5v15H5z M14 2v6h5 M8 12h8 M8 16h6',
-    photos: 'M3 4h18v16H3z M4 17l6-6 4 4 3-3 4 4 M14 8h1'
+    photos: 'M3 4h18v16H3z M4 17l6-6 4 4 3-3 4 4 M14 8h1',
+    projects: 'M4 7l8-4 8 4v10l-8 4-8-4z M4 7l8 4 8-4 M12 11v10',
+    passion: 'M12 20C5 15 3 12 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.5C21 12 19 15 12 20z',
+    experience: 'M12 21c-5-6-7-9-7-12a7 7 0 0 1 14 0c0 3-2 6-7 12z M10 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',
+    hci: 'M5 3l14 8-6 2-2 6z',
+    ml: 'M5 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M15 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M5 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M9 7l6 4 M9 17l6-4',
+    parallel: 'M7 7h10v10H7z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4',
+    maths: 'M17 5H7l6 7-6 7h10',
+    business: 'M4 20h16 M7 20v-6 M12 20V9 M17 20V5',
+    videos: 'M3 5h18v14H3z M10 9l5 3-5 3z',
+    poems: 'M5 19c8-1 13-6 14-14c-8 1-13 6-14 14z M5 19l7-7',
+    voices: 'M3 6h18v12H3z M3 10h18 M7 6l-2 4 M12 6l-2 4 M17 6l-2 4',
+    mixtapes: 'M3 6h18v12H3z M6.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0 M14.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0 M7 18l2-3h6l2 3',
+    stories: 'M6 3h12v18l-6-4-6 4z',
+    education: 'M2 9l10-5 10 5-10 5z M6 11v5c3 3 9 3 12 0v-5 M22 9v6',
+    jobs: 'M3 8h18v12H3z M9 8V5h6v3 M3 13h18',
+    skills: 'M8 7l-5 5 5 5 M16 7l5 5-5 5 M13 5l-2 14'
   };
   ctx.save();
   ctx.translate(x - 12, y - 12);
@@ -151,20 +182,103 @@ function drawLibrary(ctx, app, state, pad) {
   return [kind, count, ...visible.map(book => book.title)].join('. ');
 }
 
+// A part opens on its sections, laid out as tiles to pick from.
+function drawHome(ctx, app, state, [, title, ids]) {
+  const { w, h, phone } = app;
+  lines(ctx, title, phone ? w / 2 + 12 : w / 2, 53, w - 80, 32, { weight: 700 });
+  // A phone gets one list to read down. A wider window gets a grid.
+  const cols = phone ? 1 : ids.length === 4 ? 2 : 3, gap = phone ? 8 : 12, x0 = phone ? 46 : 34, x1 = w - (phone ? 14 : 34);
+  const tw = (x1 - x0 - gap * (cols - 1)) / cols, rows = Math.ceil(ids.length / cols);
+  const th = Math.min(phone ? 50 : 120, (h - 100 - gap * (rows - 1)) / rows);
+  const top = 78 + (h - 100 - rows * th - gap * (rows - 1)) / 2;
+  ids.forEach((id, i) => {
+    const x = x0 + (i % cols) * (tw + gap), y = top + Math.floor(i / cols) * (th + gap);
+    const count = (state.lists[id] || state[id] || (id === 'papers' ? state.pages : null))?.length;
+    fillRound(ctx, x, y, tw, th, Math.min(18, th / 2), app.look === 'tab:' + id ? '#ffffff60' : '#ffffff24');
+    if (th < 72) {
+      // A short tile carries its mark and its name on one line.
+      glyph(ctx, id, x + 26, y + th / 2, white);
+      lines(ctx, names[id], x + 50, y + th / 2 + 5, tw - 100, 15, { align: 'left', weight: 600 });
+      if (count) lines(ctx, String(count), x + tw - 16, y + th / 2 + 5, 40, 14, { align: 'right', color: secondary });
+    } else {
+      glyph(ctx, id, x + 26, y + 25, white);
+      if (count) lines(ctx, String(count), x + tw - 16, y + 31, 60, 15, { align: 'right', color: secondary });
+      const size = th < 88 ? 16 : 17;
+      font(ctx, size, 600);
+      // A name that needs two lines starts a line higher, so it ends on the same baseline.
+      const extra = (wrapped(ctx, names[id], tw - 24).length - 1) * size * 1.22;
+      lines(ctx, names[id], x + 14, y + th - 15 - extra, tw - 24, size, { align: 'left', weight: 600 });
+    }
+    region(app.main, 'tab:' + id, x, y, tw, th);
+  });
+  return title + ': ' + ids.map(id => names[id]).join(', ');
+}
+
+// One item of a section at a time: its title, its words, and a quiet line under them.
+function drawCard(ctx, app, state) {
+  const { w, h, phone, tab } = app;
+  const cx = phone ? w / 2 + 12 : w / 2, width = phone ? w - 76 : w - 110;
+  const list = state.lists[tab] || [], at = state.at[tab] || 0, item = list[at];
+  lines(ctx, names[tab], cx, 53, width, phone ? 26 : 32, { weight: 700 });
+  if (!item) return names[tab];
+  const face = tab === 'poems' || tab === 'voices' ? serif : sans, head = phone ? 19 : 23;
+  const rowsAt = size => {
+    font(ctx, size, 400, face);
+    return item.body.split('\n').flatMap(line => line.trim() ? wrapped(ctx, line.trim(), width) : []);
+  };
+  font(ctx, head, 700);
+  const headRows = wrapped(ctx, item.title, width).length;
+  let size = phone ? 18 : 22;
+  const room = h - 158 - headRows * head * 1.22 - (item.note ? 26 : 0);
+  while (size > 13 && rowsAt(size).length * size * 1.3 > room) size--;
+  const rows = rowsAt(size), block = headRows * head * 1.22 + 10 + rows.length * size * 1.3 + (item.note ? 26 : 0);
+  let y = 74 + Math.max(0, (h - 74 - 58 - block) / 2) + head;
+  y += lines(ctx, item.title, cx, y, width, head, { weight: 700 }) - head + 10 + size;
+  font(ctx, size, 400, face);
+  ctx.fillStyle = white;
+  rows.forEach((row, i) => ctx.fillText(row, cx, y + i * size * 1.3));
+  if (item.note) lines(ctx, item.note, cx, y + rows.length * size * 1.3 + 4, width, 15, { color: secondary });
+  lines(ctx, (at + 1) + ' / ' + list.length, cx, h - 38, width, 15, { color: secondary });
+  return [names[tab], item.title, item.body, item.note].filter(Boolean).join('. ');
+}
+
 function content(ctx, app, state) {
   const { w, h, phone, tab } = app;
   const pad = phone ? 42 : 30;
   const cx = phone ? w / 2 + 12 : w / 2;
   const width = phone ? w - 76 : w - 80;
+  const home = partOf(tab);
+  if (home?.[0] === tab) return drawHome(ctx, app, state, home);
+  if (home) {
+    // The way back to the part this section belongs to.
+    const text = phone ? '‹' : '‹  ' + home[1];
+    font(ctx, 15, 600);
+    const cw = ctx.measureText(text).width + 26, x = phone ? 46 : 18;
+    fillRound(ctx, x, 16, cw, 30, 15, app.look === 'tab:' + home[0] ? '#ffffff60' : '#ffffff24');
+    lines(ctx, text, x + 13, 36, 200, 15, { align: 'left', weight: 600 });
+    region(app.main, 'tab:' + home[0], x - 6, 8, cw + 12, 46);
+  }
+  if (cards.includes(tab)) return drawCard(ctx, app, state);
   if (tab === 'about') {
     lines(ctx, about.role, cx, h / 2 - 51, width + 22, 17, { color: secondary });
     lines(ctx, about.name, cx, h / 2 + 11, width, phone ? 37 : 55, { weight: 700 });
     lines(ctx, about.vision, cx, h / 2 + 59, width, phone ? 19 : 23);
+    // The three parts, one tap away from the first thing a visitor sees.
+    const size = phone ? 13 : 15, inset = phone ? 10 : 16, gap = phone ? 6 : 10, y = h - (phone ? 56 : 64);
+    font(ctx, size, 600);
+    const widths = parts.map(([, name]) => ctx.measureText(name).width + inset * 2);
+    let x = cx - (widths.reduce((sum, width) => sum + width) + gap * 2) / 2;
+    parts.forEach(([id, name], i) => {
+      fillRound(ctx, x, y, widths[i], 32, 16, app.look === 'tab:' + id ? '#ffffff60' : '#ffffff24');
+      lines(ctx, name, x + inset, y + 21, 200, size, { align: 'left', weight: 600 });
+      region(app.main, 'tab:' + id, x - gap / 2, y - 6, widths[i] + gap, 44);
+      x += widths[i] + gap;
+    });
     return [about.name, about.role, about.vision].join('. ');
   } else if (tab === 'books') return drawLibrary(ctx, app, state, pad);
   else if (tab === 'quotes') {
     const q = state.quotes[state.quoteIndex];
-    lines(ctx, 'Quotes', cx, 51, width, 30, { weight: 700 });
+    lines(ctx, names.quotes, cx, 51, width, 30, { weight: 700 });
     let size = phone ? 25 : 33;
     font(ctx, size, 400, serif);
     while (size > 17 && wrapped(ctx, q.verse, width).length * size * 1.22 > h - 180) {
@@ -179,7 +293,7 @@ function content(ctx, app, state) {
     return q.verse + ' ' + q.credit;
   } else {
     const papers = tab === 'papers', images = papers ? state.pages : state.photos;
-    lines(ctx, papers ? 'Papers' : 'Photos', cx, 53, width, 32, { weight: 700 });
+    lines(ctx, names[tab], cx, 53, width, 32, { weight: 700 });
     const cell = width / 2;
     images.forEach((map, i) => {
       const x = cx - width / 2 + cell * i;
@@ -194,33 +308,39 @@ function content(ctx, app, state) {
 }
 
 export function redraw(app, state) {
+  // The earlier desk script, held for a few minutes after a release, sends neither of these.
+  state.lists ||= {}; state.at ||= {};
   const { w, h, main, rail, toolbar, bar } = app;
-  const wide = app.look === 'tabs' || app.look?.startsWith('tab:');
+  const wide = app.look === 'tabs' || railTabs.includes(app.look?.replace('tab:', ''));
   app.railGoal = wide ? 156 : 64;
   const rw = app.railWidth;
   const railLeft = -w / 2 + (app.phone ? -24 : -71);
   rail.root.position.set(railLeft + rw / 2, 0, 7);
   const shelfLook = app.look?.startsWith('kind:') ? app.look : '';
-  const contentKey = [app.tab, state.tag, state.page, state.quoteIndex, shelfLook].join('/');
+  const tabLook = app.look?.startsWith('tab:') ? app.look : '';
+  const contentKey = [app.tab, state.tag, state.page, state.quoteIndex, shelfLook, tabLook, state.at[app.tab],
+    state.lists[app.tab]?.length].join('/');
   paint(main, w, h, 25, contentKey, ctx => {
     const description = content(ctx, app, state);
     const mirror = document.getElementById('window-text');
     if (mirror.textContent !== description) mirror.textContent = description;
   });
-  paint(rail, rw, 320, 32, app.tab + (wide ? app.look : ''), ctx => tabs.forEach((id, i) => {
-    const y = 32 + i * 64, hot = app.look === 'tab:' + id;
-    if (id === app.tab || hot) fillRound(ctx, 16, y - 16, rw - 32, 32, 16, hot ? '#ffffff63' : '#ffffff35');
-    glyph(ctx, id, 32, y, hot || id === app.tab ? white : tertiary);
-    if (rw > 75) lines(ctx, labels[i], 58, y + 6, 90, 17, { align: 'left', weight: 600 });
+  paint(rail, rw, 256, 32, app.tab + (wide ? app.look : ''), ctx => railTabs.forEach((id, i) => {
+    const y = 32 + i * 64, hot = app.look === 'tab:' + id, on = id === app.tab || id === partOf(app.tab)?.[0];
+    if (on || hot) fillRound(ctx, 16, y - 16, rw - 32, 32, 16, hot ? '#ffffff63' : '#ffffff35');
+    glyph(ctx, id, 32, y, hot || on ? white : tertiary);
+    if (rw > 75) lines(ctx, names[id], 58, y + 6, 96, 17, { align: 'left', weight: 600 });
     region(rail, 'tab:' + id, 0, y - 32, rw, 64);
   }));
-  toolbar.root.visible = app.tab === 'books' || app.tab === 'quotes';
+  const turning = cards.includes(app.tab) && state.lists[app.tab]?.length > 1;
+  // Books, quotes and every section with more than one item get arrows to turn with.
+  toolbar.root.visible = app.turns = app.tab === 'books' || app.tab === 'quotes' || turning;
   toolbar.root.position.set(0, -h / 2 - 10, 8);
   const toolbarWidth = app.tab === 'books' ? 208 : 144;
   if (toolbar.root.visible) paint(toolbar, toolbarWidth, 64, 32, [app.tab, state.page, app.pages, app.look].join('/'), ctx => {
     const books = app.tab === 'books';
     for (const dir of [-1, 1]) {
-      const x = dir < 0 ? 32 : toolbarWidth - 32, id = (books ? 'page:' : 'quote:') + dir;
+      const x = dir < 0 ? 32 : toolbarWidth - 32, id = (books ? 'page:' : turning ? 'item:' : 'quote:') + dir;
       const disabled = books && (dir < 0 ? !state.page : state.page + 1 >= app.pages);
       fillRound(ctx, x - 16, 16, 32, 32, 16, app.look === id ? '#ffffff60' : '#ffffff24');
       ctx.strokeStyle = disabled ? tertiary : white;

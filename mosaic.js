@@ -51,7 +51,7 @@ picker.setAttribute('aria-label', 'Jump to a section');
 picker.add(new Option(tr('Sections'), ''));
 picker.onchange = () => {
   const section = document.getElementById(picker.value);
-  if (section && !showProjectSection(section)) {
+  if (section && !showInDeck(section)) {
     section.scrollIntoView();
     one('h2', section).focus({preventScroll:true});
   }
@@ -121,6 +121,8 @@ reader.onkeydown = e => {
   }
 };
 
+// What each row holds, for the up-down decks.
+const shelves = new Map();
 function row(id, title, items, extra) {
   const section = node('section', 'mo-row mo-' + id);
   section.id = 'mosaic-' + id;
@@ -129,7 +131,6 @@ function row(id, title, items, extra) {
   name.id = section.id + '-heading';
   name.tabIndex = -1;
   section.setAttribute('aria-labelledby', name.id);
-  picker.add(new Option(title, section.id));
   const list = node('div', 'mo-list');
   const move = dir => list.scrollBy({left:dir * (list.clientWidth - list.firstChild.offsetWidth * .45)});
   const back = control('Scroll ' + title + ' left', '‹', () => move(-1));
@@ -177,6 +178,7 @@ function row(id, title, items, extra) {
   };
   section.append(titleBar, list);
   main.append(section);
+  shelves.set(section,items);
   return section;
 }
 
@@ -245,13 +247,11 @@ for (const source of all('.projects-grid > .project-card')) {
   });
 }
 groups.hci.sort((a,b) => a.rank-b.rank);
-const projectRows = {
-  hci:row('hci','HCI',groups.hci),
-  ml:row('ml',label(document,'#rail-1'),groups.ml),
-  parallel:row('parallel',label(document,'#rail-0'),groups.parallel),
-  maths:row('maths',document.documentElement.lang === 'en' ? 'Maths' : label(document,'#rail-2'),groups.maths),
-  business:row('business',label(document,'#business-heading'),groups.business)
-};
+row('hci','HCI',groups.hci);
+row('ml',label(document,'#rail-1'),groups.ml);
+row('parallel',label(document,'#rail-0'),groups.parallel);
+row('maths',document.documentElement.lang === 'en' ? 'Maths' : label(document,'#rail-2'),groups.maths);
+row('business',label(document,'#business-heading'),groups.business);
 
 const portrait = '/images/shubhankar-profile.jpg';
 const aboutRoles = one('.about-roles');
@@ -532,6 +532,28 @@ row('skills',label(document,'#skills h2'),all('#skills .skill-group').map(source
   }};
 }));
 
+// Every view tells the same story in three parts: what I built, what I love, where I have been.
+const parts = [
+  ['projects',tr('Projects'),['hci','ml','parallel','maths','business','videos','papers']],
+  ['passion',tr('Passion'),['poems','voices','quotes','books','mixtapes','stories']],
+  ['experience',tr('Experience'),['me','places','education','experience','skills']]
+];
+for (const [id,title,names] of parts) {
+  const part = node('div','mo-part',title);
+  part.id = 'mosaic-part-' + id;
+  part.setAttribute('role','heading');
+  part.setAttribute('aria-level','2');
+  const jump = document.createElement('optgroup');
+  jump.label = title;
+  const rows = names.map(name => one('#mosaic-' + name,main)).filter(Boolean);
+  for (const section of rows) {
+    one('h2',section).setAttribute('aria-level','3');
+    jump.append(new Option(label(section,'h2'),section.id));
+  }
+  picker.append(jump);
+  main.append(part,...rows);
+}
+
 const end = node('footer','mo-end');
 const write = contact.cloneNode(true);
 write.onclick = contact.onclick;
@@ -545,17 +567,48 @@ one('.portfolio-nav [data-view="mosaic"]').setAttribute('aria-current','page');
 document.title = 'Mosaic · ' + label(document,'.nav-logo span');
 document.documentElement.classList.add('mosaic-active');
 document.documentElement.classList.remove('view-pending');
-const showProjectSection = projectViews();
+const showRoom = xrRoom();
+const showInDeck = views();
 if (location.hash.startsWith('#mosaic-')) {
   const target = document.getElementById(location.hash.slice(1));
-  if (target && !showProjectSection(target)) target.scrollIntoView();
+  if (target && !showInDeck(target)) target.scrollIntoView();
+}
+
+// XR is the desk room, live in the page and alone on it: the style sheet puts every row away while it shows.
+// A touch phone gets the room's picture, which opens the room full screen.
+function xrRoom() {
+  const phone = navigator.maxTouchPoints > 0 && matchMedia('(max-width: 767px), (max-height: 500px) and (pointer: coarse)').matches;
+  const section = node('section','mo-room');
+  section.setAttribute('aria-label',tr('My desk room in 3D'));
+  const full = node('a','mo-room-open',tr('Full screen') + ' ↗');
+  full.href = '/desk.html#xr';
+  const stage = node('div','mo-room-stage');
+  section.append(stage,full);
+  heading.after(section);
+  function place() {
+    if (phone) {
+      const still = node('a','mo-room-still');
+      still.href = full.href;
+      still.append(node('span','',tr('Look around the room') + ' ↗'));
+      return still;
+    }
+    const frame = document.createElement('iframe');
+    frame.src = '/desk.html';
+    frame.title = tr('My desk room in 3D');
+    frame.allow = 'xr-spatial-tracking; fullscreen; accelerometer; gyroscope';
+    return frame;
+  }
+  return on => {
+    if (!on) stage.replaceChildren();
+    else if (!stage.firstChild) stage.append(place());
+  };
 }
 
 // Rows, columns and the perspective view share the project records and the same reader.
-function projectViews() {
+function views() {
   const layouts = node('div','mo-pictures mo-layouts');
   layouts.setAttribute('role','group');
-  layouts.setAttribute('aria-label',tr('Project layout'));
+  layouts.setAttribute('aria-label',tr('View'));
   const group = node('select','mo-group');
   group.setAttribute('aria-label',tr('Group projects'));
   group.add(new Option(tr('By subject'),'subject'));
@@ -563,170 +616,260 @@ function projectViews() {
   const options = node('div','mo-options');
   options.append(layouts,group);
   heading.insertBefore(options,actions);
+  let layout = 'rows';
+  // With three decks on the page, the one nearest the middle of the screen takes the arrow keys.
+  const offCentre = el => { const r = el.getBoundingClientRect(); return Math.abs((r.top+r.bottom)/2 - innerHeight/2); };
+  const takesKeys = stage => decks.every(d => offCentre(stage) <= offCentre(d.stage));
 
-  const browser = node('div','mo-projects');
-  const nav = node('div','mo-browse');
-  const tabs = node('div','mo-subjects');
-  const stage = node('div','mo-stage');
-  const space = node('div','mo-space');
-  const bar = node('div','mo-status');
-  const status = node('span');
-  status.setAttribute('aria-live','polite');
-  const read = node('button','mo-contact',tr('Open project') + ' ↗');
-  nav.append(control(tr('Previous section'),'←',()=>select(active-1)),tabs,
-    control(tr('Next section'),'→',()=>select(active+1)));
-  stage.append(space);
-  bar.append(node('span','mo-hint','← → ' + tr('Sections') + '　 ↑ ↓ ' + tr('Projects')),status,read);
-  browser.append(nav,stage,bar);
-  projectRows.hci.before(browser);
+  // One up-down deck for each part: left and right between its sections, up and down inside one.
+  function deck([id,title,names]) {
+    const rows = names.map(name => one('#mosaic-' + name,main)).filter(Boolean);
+    const browser = node('div','mo-projects');
+    const nav = node('div','mo-browse');
+    const tabs = node('div','mo-subjects');
+    const stage = node('div','mo-stage');
+    const space = node('div','mo-space');
+    const bar = node('div','mo-status');
+    const status = node('span');
+    status.setAttribute('aria-live','polite');
+    const read = node('button','mo-contact');
+    nav.append(control(tr('Previous section'),'←',()=>select(active-1)),tabs,
+      control(tr('Next section'),'→',()=>select(active+1)));
+    stage.append(space);
+    bar.append(node('span','mo-hint','← → ' + tr('Sections') + '　 ↑ ↓ ' + title),status,read);
+    browser.append(nav,stage,bar);
+    rows[0].before(browser);
 
-  const records = ['business','parallel','hci','ml','maths'].flatMap(key => {
-    const subject = label(projectRows[key],'h2');
-    return groups[key].map(item => ({
-      item,subject,year:item.date?.match(/(?:19|20)\d{2}/g)?.at(-1) || tr('Undated')
-    }));
-  });
-  const sections = [];
-  const positions = new Map();
-  let active = 0, layout = 'rows';
-  const focused = () => sections[active];
-  const selected = () => focused().items[focused().index];
-  const pad = value => String(value).padStart(2,'0');
-  function sync(section) {
-    const {items,index,cards,up,down} = section;
-    positions.set(section.name, index);
-    up.disabled = index === 0;
-    down.disabled = index === items.length - 1;
-    cards.forEach((card,i) => {
-      card.tabIndex = section === focused() && i === index ? 0 : -1;
-      card.classList.toggle('is-current',i === index);
+    // The projects open on HCI, in the middle of their carousel.
+    const order = id === 'projects' ? ['business','parallel','hci','ml','maths','videos','papers'] : names;
+    const records = order.flatMap(name => {
+      const section = one('#mosaic-' + name,main);
+      const subject = label(section,'h2');
+      return (shelves.get(section) || []).map(item => ({
+        item,subject,row:name,year:(item.date || item.caption || '').match(/(?:19|20)\d{2}/g)?.at(-1) || tr('Undated')
+      }));
     });
-    if (section === focused()) status.textContent = pad(index+1)+' / '+pad(items.length)+'　'+items[index].title;
-  }
-  function select(index) {
-    active = (index+sections.length)%sections.length;
-    const narrow = stage.clientWidth < 680;
-    const depth = layout === '3d';
-    const width = Number.parseFloat(space.style.getPropertyValue('--column'));
-    sections.forEach((s,i) => {
-      // Wrap the far side of the carousel out of sight, never through the centre.
-      let offset = i - active;
-      if (Math.abs(offset) > sections.length/2) offset -= Math.sign(offset)*sections.length;
-      if (s.offset == null || Math.abs(s.offset-offset)>1) {
-        s.column.style.transition = 'none';
-        requestAnimationFrame(()=>requestAnimationFrame(()=>s.column.style.transition=''));
+    const sections = [];
+    const positions = new Map();
+    let active = 0;
+    const focused = () => sections[active];
+    const selected = () => focused().items[focused().index];
+    const pad = value => String(value).padStart(2,'0');
+    function sync(section) {
+      const {items,index,cards,up,down} = section;
+      positions.set(section.name, index);
+      up.disabled = index === 0;
+      down.disabled = index === items.length - 1;
+      cards.forEach((card,i) => {
+        card.tabIndex = section === focused() && i === index ? 0 : -1;
+        card.classList.toggle('is-current',i === index);
+      });
+      if (section === focused()) {
+        status.textContent = pad(index+1)+' / '+pad(items.length)+'　'+items[index].title;
+        read.textContent = ('cover' in items[index] ? tr('Open project') : tr('Open')) + ' ↗';
       }
-      s.offset = offset;
-      const x = offset*width*(depth && !narrow ? 1.095 : 1.055);
-      const z = depth ? -width*.58*Math.abs(offset) : 0;
-      const angle = depth ? Math.sign(offset)*27 : 0;
-      s.column.style.transform = 'translate3d('+x+'px,0,'+z+'px) rotateY('+angle+'deg)';
-      s.column.inert = Math.abs(offset)>1 || (narrow && offset!==0);
-      s.column.classList.toggle('is-far',Math.abs(offset)>1);
-      s.column.classList.toggle('is-front',i===active);
-      if (i===active) s.tab.setAttribute('aria-current','true');
-      else s.tab.removeAttribute('aria-current');
-      sync(s);
-    });
-    const tab = focused().tab;
-    tabs.scrollLeft = tab.offsetLeft-tabs.offsetLeft+(tab.offsetWidth-tabs.clientWidth)/2;
-  }
-  function measure() {
-    if (browser.hidden || !stage.clientWidth) return;
-    const w = stage.clientWidth;
-    const width = w < 680 ? w*.79 : layout === '3d' ? Math.min(w*.392,655) : Math.min(w*.307,470);
-    space.style.setProperty('--column',width+'px');
-    select(active);
-    for (const s of sections) {
-      s.starts = s.cards.map(card=>card.offsetTop - s.cards[0].offsetTop);
-      s.list.style.paddingBottom = Math.max(6,s.list.clientHeight-s.cards.at(-1).offsetHeight)+'px';
+    }
+    function select(index) {
+      active = (index+sections.length)%sections.length;
+      const narrow = stage.clientWidth < 680;
+      const width = Number.parseFloat(space.style.getPropertyValue('--column'));
+      sections.forEach((s,i) => {
+        // Wrap the far side of the carousel out of sight, never through the centre.
+        let offset = i - active;
+        if (Math.abs(offset) > sections.length/2) offset -= Math.sign(offset)*sections.length;
+        if (s.offset == null || Math.abs(s.offset-offset)>1) {
+          s.column.style.transition = 'none';
+          requestAnimationFrame(()=>requestAnimationFrame(()=>s.column.style.transition=''));
+        }
+        s.offset = offset;
+        const x = offset*width*(narrow ? 1.055 : 1.095);
+        const z = -width*.58*Math.abs(offset);
+        const angle = Math.sign(offset)*27;
+        s.column.style.transform = 'translate3d('+x+'px,0,'+z+'px) rotateY('+angle+'deg)';
+        s.column.inert = Math.abs(offset)>1 || (narrow && offset!==0);
+        s.column.classList.toggle('is-far',Math.abs(offset)>1);
+        s.column.classList.toggle('is-front',i===active);
+        if (i===active) s.tab.setAttribute('aria-current','true');
+        else s.tab.removeAttribute('aria-current');
+        sync(s);
+      });
+      const tab = focused().tab;
+      tabs.scrollLeft = tab.offsetLeft-tabs.offsetLeft+(tab.offsetWidth-tabs.clientWidth)/2;
+    }
+    function measure() {
+      if (browser.hidden || !stage.clientWidth) return;
+      const w = stage.clientWidth;
+      const width = w < 680 ? w*.79 : Math.min(w*.392,655);
+      space.style.setProperty('--column',width+'px');
+      select(active);
+      for (const s of sections) {
+        s.starts = s.cards.map(card=>card.offsetTop - s.cards[0].offsetTop);
+        s.list.style.paddingBottom = Math.max(6,s.list.clientHeight-s.cards.at(-1).offsetHeight)+'px';
+        s.list.scrollTop = s.starts[s.index];
+      }
+    }
+    function pick(s,index) {
+      if (s !== focused()) select(sections.indexOf(s));
+      s.index = Math.max(0,Math.min(index,s.items.length-1));
       s.list.scrollTop = s.starts[s.index];
+      sync(s);
     }
-  }
-  function pick(s,index) {
-    if (s !== focused()) select(sections.indexOf(s));
-    s.index = Math.max(0,Math.min(index,s.items.length-1));
-    s.list.scrollTop = s.starts[s.index];
-    sync(s);
-  }
-  function openSelected() {
-    const s = focused();
-    openItem(s.items,s.index,s.name);
-  }
-  read.onclick = openSelected;
-  reader.addEventListener('close', () => {
-    if (!browser.hidden && current?.items === focused().items) {
-      pick(focused(),current.i);
-      focused().cards[current.i].focus({preventScroll:true});
+    function openSelected() {
+      const s = focused();
+      openItem(s.items,s.index,s.name);
     }
-  },true);
+    read.onclick = openSelected;
+    reader.addEventListener('close', () => {
+      if (!browser.hidden && current?.items === focused().items) {
+        pick(focused(),current.i);
+        focused().cards[current.i].focus({preventScroll:true});
+      }
+    },true);
 
-  function makeSection(name,entries,index) {
-    const column = node('section','mo-column');
-    const list = node('div','mo-stack');
-    const tab = node('button','',name);
-    const top = node('div','mo-title');
-    const title = node('h2');
-    const go = node('button','',name);
-    go.onclick = tab.onclick = () => select(index);
-    title.append(go);
-    tabs.append(tab);
-    const s = {name,column,list,tab,items:entries.map(e=>e.item),index:positions.get(name)||0};
-    s.up = control(tr('Previous project')+' · '+name,'↑',()=>pick(s,s.index-1));
-    s.down = control(tr('Next project')+' · '+name,'↓',()=>pick(s,s.index+1));
-    top.append(title,node('span','mo-count',pad(entries.length)),s.up,s.down);
-    s.cards = entries.map(({item,subject,year},i)=>{
-      const card = node('button','mo-tile');
-      const frame = node('span','mo-art ' + (item.style==='mo-logo'||item.style==='mo-plot' ? item.style : ''));
-      if (item.cover) frame.append(image(item.cover,''));
-      const arrow = node('span','mo-enlarge','↗');
-      arrow.setAttribute('aria-hidden','true');
-      frame.append(arrow);
-      const meta = node('span','mo-meta');
-      meta.append(node('span','',group.value==='year'?subject:item.org||subject),node('span','',year));
-      card.append(frame,node('strong','',item.title),meta);
-      card.setAttribute('aria-haspopup','dialog');
-      card.onclick = () => { pick(s,i); openSelected(); };
-      list.append(card);
-      return card;
-    });
-    list.onscroll = () => {
-      if (!s.starts || browser.hidden) return;
-      const y = list.scrollTop;
-      const index = s.starts.reduce((best,x,i) => Math.abs(x-y)<Math.abs(s.starts[best]-y)?i:best,0);
-      if (index !== s.index) {s.index = index; sync(s);}
-    };
-    column.setAttribute('aria-label',name);
-    column.append(top,list);
-    space.append(column);
-    return s;
-  }
-  function rebuild(keep) {
-    sections.length = 0;
-    space.replaceChildren();
-    tabs.replaceChildren();
-    const field = group.value;
-    const names = [...new Set(records.map(e=>e[field]))];
-    if (field==='year') names.sort((a,b)=>(Number(b)||0)-(Number(a)||0));
-    for (const name of names) {
-      const entries = records.filter(e=>e[field]===name);
-      const s = makeSection(name,entries,sections.length);
-      const i = s.items.indexOf(keep);
-      if (i>=0) {active=sections.length; s.index=i;}
-      sections.push(s);
+    function makeSection(name,entries,index) {
+      const column = node('section','mo-column');
+      const list = node('div','mo-stack');
+      const tab = node('button','',name);
+      const top = node('div','mo-title');
+      const title = node('h2');
+      const go = node('button','',name);
+      go.onclick = tab.onclick = () => select(index);
+      title.append(go);
+      tabs.append(tab);
+      const s = {name,column,list,tab,items:entries.map(e=>e.item),index:positions.get(name)||0};
+      if (new Set(entries.map(e=>e.row)).size===1) column.classList.add('mo-'+entries[0].row);
+      s.up = control((id === 'projects' ? tr('Previous project') : tr('Previous'))+' · '+name,'↑',()=>pick(s,s.index-1));
+      s.down = control((id === 'projects' ? tr('Next project') : tr('Next'))+' · '+name,'↓',()=>pick(s,s.index+1));
+      top.append(title,node('span','mo-count',pad(entries.length)),s.up,s.down);
+      s.cards = entries.map(({item,subject,year},i)=>{
+        const card = node('button','mo-tile');
+        // A project shows its cover photograph; every other shelf shows the tile it has in its row.
+        const project = 'cover' in item;
+        const frame = node('span','mo-art ' + (!project || item.style==='mo-logo' || item.style==='mo-plot' ? item.style || '' : ''));
+        const picture = project ? item.cover : item.src;
+        if (picture) frame.append(image(picture,''));
+        if (picture && !project && item.position) frame.lastChild.style.objectPosition = item.position;
+        if (!project && item.art) frame.append(item.art.cloneNode(true));
+        const arrow = node('span','mo-enlarge','↗');
+        arrow.setAttribute('aria-hidden','true');
+        frame.append(arrow);
+        card.append(frame,node('strong','',item.title));
+        if (project) {
+          const meta = node('span','mo-meta');
+          meta.append(node('span','',group.value==='year'?subject:item.org||subject),node('span','',year));
+          card.append(meta);
+        } else if (item.caption) card.append(node('span','mo-caption',item.caption));
+        card.setAttribute('aria-haspopup','dialog');
+        card.onclick = () => { pick(s,i); openSelected(); };
+        list.append(card);
+        return card;
+      });
+      list.onscroll = () => {
+        if (!s.starts || browser.hidden) return;
+        const y = list.scrollTop;
+        const index = s.starts.reduce((best,x,i) => Math.abs(x-y)<Math.abs(s.starts[best]-y)?i:best,0);
+        if (index !== s.index) {s.index = index; sync(s);}
+      };
+      column.setAttribute('aria-label',name);
+      column.append(top,list);
+      space.append(column);
+      return s;
     }
-    measure();
+    function rebuild(keep) {
+      sections.length = 0;
+      space.replaceChildren();
+      tabs.replaceChildren();
+      const field = id === 'projects' ? group.value : 'subject';
+      const names = [...new Set(records.map(e=>e[field]))];
+      if (field==='year') names.sort((a,b)=>(Number(b)||0)-(Number(a)||0));
+      for (const name of names) {
+        const entries = records.filter(e=>e[field]===name);
+        const s = makeSection(name,entries,sections.length);
+        const i = s.items.indexOf(keep);
+        if (i>=0) {active=sections.length; s.index=i;}
+        sections.push(s);
+      }
+      measure();
+    }
+    new ResizeObserver(measure).observe(stage);
+    document.fonts.ready.then(measure);
+
+    // Keep normal page scrolling and the other Mosaic shelves' keyboard controls.
+    document.addEventListener('keydown', e=>{
+      // Wherever the focus was left, the deck nearest the middle of the screen takes the key.
+      const mine = takesKeys(stage) && (e.target===document.body || layouts.contains(e.target) || e.target.closest('.mo-projects'));
+      if (browser.hidden || !mine || reader.open || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey ||
+          e.target.closest('input,select,textarea')) return;
+      const rect = stage.getBoundingClientRect();
+      if (rect.bottom<innerHeight/3 || rect.top>innerHeight*.8) return;
+      if (e.key==='ArrowLeft' || e.key==='ArrowRight') select(active+(e.key==='ArrowRight'?1:-1));
+      else if (e.key==='ArrowUp' || e.key==='ArrowDown') pick(focused(),focused().index+(e.key==='ArrowDown'?1:-1));
+      else if (e.key==='Enter' && e.target===document.body) openSelected();
+      else return;
+      e.preventDefault();
+      focused().cards[focused().index].focus({preventScroll:true});
+    });
+    let total=0, last=0, lockedUntil=0;
+    stage.addEventListener('wheel',e=>{
+      const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
+      if (e.ctrlKey || !e.shiftKey && Math.abs(dx)<=Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      const now = performance.now();
+      if (now<lockedUntil) return;
+      if (now-last>150 || Math.sign(total)!==Math.sign(dx)) total=0;
+      last=now;
+      total+=dx*(e.deltaMode ? 28 : 1);
+      if (Math.abs(total)>28) {
+        select(active+Math.sign(total));
+        total=0;
+        lockedUntil=now+320;
+      }
+    },{passive:false});
+    let drag;
+    stage.onpointerdown = e=>{
+      if (e.button===0 && e.isPrimary) drag={x:e.clientX,y:e.clientY,id:e.pointerId};
+    };
+    stage.onpointermove = e=>{
+      if (!drag || e.pointerId!==drag.id || drag.captured) return;
+      const dx=Math.abs(e.clientX-drag.x), dy=Math.abs(e.clientY-drag.y);
+      if (dy>10 && dy>dx) drag=null;
+      else if (dx>10 && dx>dy) {stage.setPointerCapture(e.pointerId); drag.captured=true;}
+    };
+    stage.onpointerup = e=>{
+      if (drag?.captured && Math.abs(e.clientX-drag.x)>30) select(active-Math.sign(e.clientX-drag.x));
+      drag=null;
+    };
+    stage.onpointercancel = () => {drag=null;};
+    stage.onpointerleave = () => {if (!drag?.captured) drag=null;};
+    return {
+      stage,
+      show(on) {
+        browser.hidden = !on;
+        for (const row of rows) row.hidden = on;
+        if (on && !sections.length) rebuild(id === 'projects' ? groups.hci[0] : null);
+        else measure();
+      },
+      regroup: () => rebuild(selected()),
+      reveal(section) {
+        if (!rows.includes(section)) return false;
+        if (id === 'projects' && group.value !== 'subject') {group.value = 'subject'; rebuild(selected());}
+        select(sections.findIndex(s => s.items.includes(shelves.get(section)[0])));
+        browser.scrollIntoView({block:'start'});
+        focused().tab.focus({preventScroll:true});
+        return true;
+      }
+    };
   }
+  const decks = parts.map(deck);
   function setLayout(value) {
     layout = value;
     main.dataset.layout = value;
-    browser.hidden = group.hidden = value==='rows';
-    for (const section of Object.values(projectRows)) section.hidden = !browser.hidden;
+    group.hidden = value!=='3d';
+    showRoom(value==='xr');
+    for (const d of decks) d.show(value==='3d');
     for (const b of layouts.children) b.setAttribute('aria-pressed',String(b.dataset.layout===value));
-    if (!browser.hidden && !sections.length) rebuild(groups.hci[0]);
-    else measure();
   }
-  const choices = [['rows',tr('Rows')],['columns',tr('Columns')],['3d','3D']];
+  const choices = [['rows','2D'],['3d','3D'],['xr','XR']];
   for (const [value,name] of choices) {
     const b = node('button','',name);
     b.dataset.layout = value;
@@ -738,65 +881,9 @@ function projectViews() {
     };
     layouts.append(b);
   }
-  group.onchange = () => rebuild(selected());
-  const requested = new URLSearchParams(location.search).get('layout');
+  group.onchange = () => decks[0].regroup();
+  // Older links name the flat columns view, which 3D replaced.
+  const requested = new URLSearchParams(location.search).get('layout')?.replace('columns','3d');
   setLayout(choices.some(([value])=>value===requested)?requested:'rows');
-  new ResizeObserver(measure).observe(stage);
-  document.fonts.ready.then(measure);
-
-  // Keep normal page scrolling and the other Mosaic shelves' keyboard controls.
-  document.addEventListener('keydown', e=>{
-    if (browser.hidden || reader.open || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey ||
-        e.target.closest('input,select,textarea') || e.target!==document.body && !browser.contains(e.target) && !layouts.contains(e.target)) return;
-    const rect = stage.getBoundingClientRect();
-    if (rect.bottom<innerHeight/3 || rect.top>innerHeight*.8) return;
-    if (e.key==='ArrowLeft' || e.key==='ArrowRight') select(active+(e.key==='ArrowRight'?1:-1));
-    else if (e.key==='ArrowUp' || e.key==='ArrowDown') pick(focused(),focused().index+(e.key==='ArrowDown'?1:-1));
-    else if (e.key==='Enter' && e.target===document.body) openSelected();
-    else return;
-    e.preventDefault();
-    focused().cards[focused().index].focus({preventScroll:true});
-  });
-  let total=0, last=0, lockedUntil=0;
-  stage.addEventListener('wheel',e=>{
-    const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
-    if (e.ctrlKey || !e.shiftKey && Math.abs(dx)<=Math.abs(e.deltaY)) return;
-    e.preventDefault();
-    const now = performance.now();
-    if (now<lockedUntil) return;
-    if (now-last>150 || Math.sign(total)!==Math.sign(dx)) total=0;
-    last=now;
-    total+=dx*(e.deltaMode ? 28 : 1);
-    if (Math.abs(total)>28) {
-      select(active+Math.sign(total));
-      total=0;
-      lockedUntil=now+320;
-    }
-  },{passive:false});
-  let drag;
-  stage.onpointerdown = e=>{
-    if (e.button===0 && e.isPrimary) drag={x:e.clientX,y:e.clientY,id:e.pointerId};
-  };
-  stage.onpointermove = e=>{
-    if (!drag || e.pointerId!==drag.id || drag.captured) return;
-    const dx=Math.abs(e.clientX-drag.x), dy=Math.abs(e.clientY-drag.y);
-    if (dy>10 && dy>dx) drag=null;
-    else if (dx>10 && dx>dy) {stage.setPointerCapture(e.pointerId); drag.captured=true;}
-  };
-  stage.onpointerup = e=>{
-    if (drag?.captured && Math.abs(e.clientX-drag.x)>30) select(active-Math.sign(e.clientX-drag.x));
-    drag=null;
-  };
-  stage.onpointercancel = () => {drag=null;};
-  stage.onpointerleave = () => {if (!drag?.captured) drag=null;};
-  return section => {
-    if (browser.hidden || !section.hidden) return false;
-    const id = Object.keys(projectRows).find(key=>projectRows[key]===section);
-    if (!id) return false;
-    if (group.value!=='subject') {group.value='subject'; rebuild(selected());}
-    select(sections.findIndex(s=>s.items.includes(groups[id][0])));
-    browser.scrollIntoView({block:'start'});
-    focused().tab.focus({preventScroll:true});
-    return true;
-  };
+  return section => layout === '3d' && decks.some(d => d.reveal(section));
 }

@@ -5,10 +5,16 @@ import { buildRoom, filterWindowLight, frameRoomForPhone,
 import { surface, plane, sans } from './desk-assets/surfaces.js';
 import { buildObjects, prepareCover, pianoNotes } from './desk-assets/objects.js';
 import { buildApp, redraw, categories, pickApp, tabs } from './desk-assets/windows.js';
+import * as windowFile from './desk-assets/windows.js';
 
 let objects, books, quotes, app;
-const state = { tag: 'biography', quoteIndex: 0, page: 0 };
+const state = { tag: 'biography', quoteIndex: 0, page: 0, lists: {}, at: {} };
 const $ = selector => document.querySelector(selector);
+// Inside another page the desk is a picture on that page: it offers no way out of its own, adds no steps
+// to that page's history, and rests while it is scrolled out of sight.
+const framed = window.top !== window.self;
+let outOfSight = false;
+document.documentElement.classList.toggle('framed', framed);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, .025, 60);
 const vector = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -68,6 +74,8 @@ const desiredEye = vector(0, 0, 0);
 const desiredAim = vector(0, 0, 0);
 const raycaster = new THREE.Raycaster();
 const rootPlaces = new Map();
+// A visitor can hold the earlier window file for a few minutes after a release. It has no list of names.
+const names = windowFile.names || {};
 const focusNames = [...tabs, 'piano'];
 
 let portrait = false;
@@ -227,7 +235,7 @@ function animatePanes(time, weight) {
   const elapsed = introStart === null ? 20 : time - introStart;
   for (const [part, delay] of [[app.main, 2], [app.bar, 2], [app.rail, 4], [app.toolbar, 6]]) {
     const age = elapsed - delay;
-    const show = part !== app.toolbar || ['books','quotes'].includes(app.tab);
+    const show = part !== app.toolbar || app.turns;
     part.root.visible = age > 0 && show && focused !== 'piano';
     const fade = clamp(age / .9, 0, 1);
     part.root.scale.setScalar(reducedMotion.matches || age > 2 ? 1 :
@@ -280,14 +288,16 @@ function focusOn(name, instant = false, writeHash = true) {
   if (writeHash) {
     const url = new URL(location.href);
     url.hash = name;
-    if (url.href !== location.href) history.pushState(null, '', url);
+    if (url.href !== location.href) history[framed ? 'replaceState' : 'pushState'](null, '', url);
   }
   $('#enter').classList.toggle('xr-entry', location.hash === '#xr');
   $('#back').hidden = !name;
   $('#replay').hidden = !!name;
   arrangeScene();
-  for (const b of document.querySelectorAll('[data-kind], [data-look^="page:"], [data-look^="quote:"]')) {
-    b.parentElement.hidden = app.tab !== (b.dataset.look.startsWith('quote:') ? 'quotes' : 'books');
+  for (const b of document.querySelectorAll('[data-kind], [data-look^="page:"], [data-look^="quote:"], [data-look^="item:"]')) {
+    const look = b.dataset.look;
+    b.parentElement.hidden = look.startsWith('item:') ? !state.lists[app.tab] :
+      app.tab !== (look.startsWith('quote:') ? 'quotes' : 'books');
   }
   for (const button of document.querySelectorAll('[data-tab]')) {
     button.setAttribute('aria-pressed', String(button.dataset.tab === app.tab));
@@ -319,6 +329,15 @@ function changeQuote(direction) {
   redraw(app, state);
   const quote = quotes[state.quoteIndex];
   $('#announce').textContent = quote.verse + ' ' + quote.credit;
+}
+
+function changeItem(direction) {
+  const list = state.lists[app.tab];
+  if (!list?.length) return;
+  state.at[app.tab] = ((state.at[app.tab] || 0) + direction + list.length) % list.length;
+  redraw(app, state);
+  const item = list[state.at[app.tab]];
+  $('#announce').textContent = [item.title, item.body, item.note].filter(Boolean).join('. ');
 }
 
 function changePage(direction) {
@@ -387,6 +406,7 @@ function activate(hit) {
   const [type, arg] = hit.action.split(':');
   if (type === 'kind') setKind(arg);
   if (type === 'quote') changeQuote(Number(arg));
+  if (type === 'item') changeItem(Number(arg));
   if (type === 'page') changePage(Number(arg));
 }
 
@@ -485,7 +505,7 @@ function wireControls() {
   $('#back').onclick = () => focusOn('');
   $('#replay').onclick = () => replay();
   for (const tab of tabs) {
-    const b = accessibleButton(tab[0].toUpperCase() + tab.slice(1), () => focusOn(tab), { tab, look: 'tab:' + tab });
+    const b = accessibleButton(names[tab] || tab[0].toUpperCase() + tab.slice(1), () => focusOn(tab), { tab, look: 'tab:' + tab });
     b.setAttribute('aria-pressed', String(tab === app.tab));
   }
   for (const [name, root] of Object.entries(objects)) {
@@ -498,6 +518,7 @@ function wireControls() {
   for (const [direction, label] of [[-1, 'Previous'], [1, 'Next']]) {
     accessibleButton(label + ' quote', () => { focusOn('quotes'); changeQuote(direction); }, { look: 'quote:' + direction });
     accessibleButton(label + ' book page', () => { focusOn('books'); changePage(direction); }, { look: 'page:' + direction });
+    accessibleButton(label + ' item', () => changeItem(direction), { look: 'item:' + direction });
   }
   pianoNotes.forEach((name, i) => accessibleButton('Play ' + name, () => playNote(i), { look: 'note:' + i }));
   accessibleButton('Return to the desk', () => focusOn(''), { look: 'close' });
@@ -667,6 +688,7 @@ function prepareInteraction() {
 }
 
 function render(timestamp, frame) {
+  if (outOfSight && !renderer.xr.isPresenting) { previousTime = 0; return; }
   const time = timestamp / 1000;
   const dt = Math.max(0, time - (previousTime || time));
   previousTime = time;
@@ -712,7 +734,7 @@ async function start() {
   const context = canvas.getContext('webgl2', { antialias: true, alpha: false, xrCompatible: true });
   if (!context) {
     document.body.classList.add('unavailable');
-    $('#status').innerHTML = 'This desk needs WebGL 2. <a href="index.html?view=mosaic">Return to the portfolio</a>';
+    $('#status').innerHTML = 'This desk needs WebGL 2. <a href="index.html?view=mosaic" target="_top">Return to the portfolio</a>';
     return;
   }
   renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true });
@@ -734,6 +756,55 @@ async function start() {
   ]);
   books = writing.shelves.find(shelf => shelf.id === 'books').items;
   quotes = writing.shelves.find(shelf => shelf.id === 'quotes').items;
+  // Everything but the books and the quotes is written once, on the home page. The window reads it from there.
+  fetch('index.html').then(r => r.text()).then(html => {
+    const page = new DOMParser().parseFromString(html, 'text/html');
+    const text = (root, selector) => root.querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim() || '';
+    const timeline = id => [...page.querySelectorAll('#' + id + ' .timeline-item')].map(item => ({
+      title: text(item, '.timeline-role'), body: text(item, '.timeline-org'), note: text(item, '.timeline-date') }));
+    // A verse keeps its line breaks.
+    const verse = item => {
+      const lines = item.querySelector('.writing-verse')?.cloneNode(true);
+      for (const br of lines?.querySelectorAll('br') || []) br.replaceWith('\n');
+      return lines?.textContent.trim() || '';
+    };
+    const shelf = (id, card) => [...page.querySelectorAll('#shelf-' + id + ' .writing-item')].map(item => ({
+      title: text(item, 'h4'), ...card(item) }));
+    Object.assign(state.lists, {
+      poems: shelf('poems', item => ({ body: verse(item), note: text(item, '.pub-year') })),
+      voices: shelf('voices', item => ({ body: verse(item) || text(item, '.pub-brief'), note: text(item, '.writing-credit') })),
+      mixtapes: shelf('mixtapes', item => ({ note: text(item, '.pub-brief'),
+        body: [...item.querySelectorAll('.tape-tracks li')].slice(0, 6).map(song =>
+          text(song, '.track-title') + ' — ' + text(song, '.track-artist')).join('\n') })),
+      stories: shelf('stories', item => ({ body: text(item, '.pub-brief'), note: text(item, '.writing-credit') || text(item, '.pub-year') })),
+      education: timeline('education'), jobs: timeline('cv'),
+      skills: [...page.querySelectorAll('#skills .skill-group')].map(group => ({ title: text(group, 'h3'),
+        body: [...group.querySelectorAll('.skill-tag')].map(tag => tag.textContent.trim()).join(' · ') })),
+      videos: [...page.querySelectorAll('#live-videos .live-row figure')].map(figure => ({
+        title: text(figure, 'strong'), body: text(figure, 'figcaption span') })),
+      hci: [], ml: [], parallel: [], maths: [], business: []
+    });
+    // The same subjects as the rows of the page: course work by its rail, projects by their own subject.
+    ['parallel', 'ml', 'maths'].forEach((subject, i) => {
+      const rail = page.querySelector('#rail-' + i)?.closest('.project-rail');
+      for (const card of rail?.querySelectorAll('a.shelf-card') || []) {
+        state.lists[subject].push({ title: text(card, 'strong'), body: text(card, '.shelf-description'),
+          note: [text(card, 'small'), card.dataset.when].filter(Boolean).join(' · ') });
+      }
+    });
+    const subjects = { 0: 'parallel', 1: 'ml', samsung: 'hci', dream: 'ml', mining: 'ml', gpu: 'parallel', gamma: 'maths' };
+    const first = ['tune', 'rangoli', 'naviband', 'cityevents', 'mirrorpt'];
+    for (const card of page.querySelectorAll('.projects-grid > .project-card')) {
+      const key = card.querySelector('.source-note')?.dataset.project;
+      const subject = subjects[key] || subjects[card.dataset.shelf] || card.dataset.shelf;
+      state.lists[subject]?.push({ title: text(card, '.project-title'),
+        body: text(card, '.study-question') || text(card, '.project-desc'),
+        note: [text(card, '.project-org'), text(card, '.project-year')].filter(Boolean).join(' · '),
+        rank: first.includes(key) ? first.indexOf(key) : first.length });
+    }
+    state.lists.hci.sort((a, b) => a.rank - b.rank);
+    if (app) redraw(app, state);
+  }).catch(() => {});
   await Promise.all(books.map(async book => {
     // IDs already contain the book prefix used by the public manifest.
     const map = book.cover === 'plain' ? null : await photo('images/writing/' + book.id + '.jpg');
@@ -765,12 +836,13 @@ async function start() {
   setupXR();
   updateCamera(performance.now() / 1000, 1, true);
   renderer.setAnimationLoop(render);
+  if (framed) new IntersectionObserver(([entry]) => { outOfSight = !entry.isIntersecting; }).observe($('#scene'));
 }
 
 window.desk = {
   ready: start().catch(error => {
     document.body.classList.add('unavailable');
-    $('#status').innerHTML = 'The desk couldn’t load. <a href="index.html?view=mosaic">Return to the portfolio</a>';
+    $('#status').innerHTML = 'The desk couldn’t load. <a href="index.html?view=mosaic" target="_top">Return to the portfolio</a>';
     $('#status').hidden = false;
     throw error;
   }),
