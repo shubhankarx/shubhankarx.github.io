@@ -141,6 +141,25 @@ doorBird.addEventListener('animationiteration',event=>{if(event.target===doorBir
 roomCard.append(doorBird,badge,caption);
 door.append(roomCard);
 chapterList.after(door);
+// Where I worked and studied. A tall window has room under the door; elsewhere the marks follow the introduction.
+function placeMarks() {
+  const marks=document.querySelector('.hero-inner .affiliations').cloneNode(true);
+  for(const [name,file,entry,label] of [
+    ['Université Paris-Saclay','saclay-mark','2',tr('HCI student')],
+    ['Universidad Politécnica de Madrid','upm-mark','2',tr('HCI student')],
+    ['IIIT-Delhi','delhi-mark','3',tr('Computer science')]
+  ]) {
+    const a=link('',route('education/'+entry)), mark=new Image();
+    mark.src='/images/'+file+'.png';mark.alt=name;mark.className=file;
+    a.append(mark,node('span','',label));
+    marks.append(a);
+  }
+  for(const a of marks.children) a.title=a.querySelector('img').alt+' · '+text('span',a);
+  return marks;
+}
+const railMarks=placeMarks();
+railMarks.classList.add('rail-marks');
+door.after(railMarks);
 function pointDoor(toDesk) {
   doorToDesk=toDesk;
   door.setAttribute('href',toDesk?'/desk.html#xr':route('main/bio'));
@@ -872,6 +891,17 @@ function cvChoice() {
   choice.querySelector('summary').removeAttribute('class');
   return choice;
 }
+// The CV as a sheet of paper: its corner has folded into one of the birds in the background.
+function cvSheet() {
+  const choice=cvChoice(), summary=choice && choice.querySelector('summary');
+  if(!summary) return choice;
+  const name=summary.textContent.replace('▾','').trim();
+  summary.className='cv-sheet';summary.title=name;summary.setAttribute('aria-label',name);
+  summary.innerHTML='<svg width="58" height="58" viewBox="0 0 50 50" aria-hidden="true"><path class="sheet" d="M4 8H24L36 20V48H4Z"/><path class="fold" d="M24 8V20H36Z"/>'+
+    '<text x="20" y="35">CV</text><path class="lines" d="M10 40H30M10 44H23"/>'+
+    '<g class="sheet-bird"><path transform="translate(41 9) rotate(-32) scale(1.75)" d="M4.2 0Q1.6-1.3-2.8-6.2Q-2.5-2.4-.8-.6L-3.8 0L-.8.6Q-2.5 2.4-2.8 6.2Q1.6 1.3 4.2 0Z"/></g></svg>';
+  return choice;
+}
 
 function introduction(key) {
   if(key==='bio') {
@@ -891,10 +921,16 @@ function introduction(key) {
   const links=node('div','intro-actions');
   const research=document.querySelector('.hero-ctas a[href$="#questions"]').cloneNode(true);
   research.className='intro-research';
-  links.append(research,cvChoice(),link(tr('Code & demos'),route('code')),link(tr('Get in touch'),route('contact')));
+  links.append(cvSheet(),link(tr('Code & demos'),route('code')),link(tr('Get in touch'),route('contact')));
   const resources=node('div','intro-resources');
-  resources.append(links,document.querySelector('.hero-inner .affiliations').cloneNode(true));
-  intro.append(node('p','intro-note',text('.hero-desc span')),resources);
+  resources.append(links,placeMarks());
+  // Research ends the last sentence. The final word stays with it, so the button never starts a line alone.
+  const words=text('.hero-desc span'), space=words.lastIndexOf(' ');
+  const cut=words.length-space<16?space+1:words.length-4, ending=node('span','intro-ending',words.slice(cut));
+  ending.append(research);
+  const note=node('p','intro-note',words.slice(0,cut));
+  note.append(ending);
+  intro.append(note,resources);
 
   const nav=node('nav','work-nav');
   nav.setAttribute('aria-label',tr('Selected work'));

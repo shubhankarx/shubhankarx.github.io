@@ -314,19 +314,57 @@
 .deck-intro{padding:0 4px .25rem 0}
 .intro-note{max-width:min(76%,68ch);font-size:clamp(1rem,1.32vw,1.28rem);line-height:1.5;text-wrap:pretty}
 .intro-actions,.work-links,.deck-about .pub-top{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1.4rem}
-.intro-resources{display:flex;align-items:center;flex-wrap:wrap;gap:1rem 2rem;margin-top:clamp(.8rem,2.4vh,1.8rem)}
-@media(min-width:1024px){
- .intro-resources{column-gap:clamp(1rem,12vw - 8rem,2rem)}
- .intro-resources .affiliations{flex:1 1 20rem;max-width:28rem;padding-left:1rem;border-left:1px solid var(--border)}
+.intro-resources{display:flex;align-items:center;flex-wrap:wrap;gap:.8rem 2rem;margin-top:clamp(.5rem,1.8vh,1.3rem)}
+/* Marks: under the door in a tall window, in one row beside the links in a short one, below them on a phone. */
+.affiliations .saclay-mark{width:5.6rem}
+.affiliations .delhi-mark{object-fit:cover;width:5rem}
+html:not([data-theme="dark"]) .affiliations .delhi-mark{filter:brightness(0)}
+/* The UPM crest is a solid shape, so it turns grey instead of black. */
+.affiliations .upm-mark,html[data-theme="dark"] .affiliations .upm-mark{filter:grayscale(1)}
+.rail-marks{display:none}
+.rail-marks .delhi-mark{width:3.6rem}
+@media(min-width:801px){
+ .intro-resources .affiliations{flex:1 1 24rem;width:auto;max-width:40rem;grid-template-columns:repeat(6,minmax(0,1fr));gap:.8rem;padding-left:1rem;border-left:1px solid var(--border)}
+ .intro-resources .affiliations a{grid-template-rows:2.2rem}
+ .intro-resources .affiliations img{max-width:100%}
+ .intro-resources .affiliations span{display:none}
 }
-@media(min-width:1024px) and (max-width:1150px){
- .intro-actions{column-gap:.8rem}
- .intro-resources .affiliations{gap:.4rem}
+@media(min-width:801px) and (min-height:776px){
+ .intro-resources .affiliations{display:none}
+ .deck-home .rail-marks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem .35rem;width:calc(100% - 12px);max-width:14rem;margin-top:clamp(.8rem,2vh,1.4rem)}
+ .rail-marks a{grid-template-rows:1.65rem;font-size:.69rem;gap:.12rem}
+ .rail-marks img{max-width:92%}
+ .rail-marks span{display:none}
+}
+/* A shorter laptop window: a flatter door leaves room for two rows of small marks. */
+@media(min-width:1200px) and (min-height:690px) and (max-height:775px){
+ .intro-resources .affiliations{display:none}
+ .room-door .room-card{aspect-ratio:1.9}
+ .deck-home .rail-marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem .5rem;width:calc(100% - 12px);max-width:14rem;margin-top:.6rem}
+ .rail-marks a{grid-template-rows:1.5rem}
+ .rail-marks img{max-width:100%}
+ .rail-marks span{display:none}
+}
+@media(min-width:1200px) and (min-height:870px){
+ .rail-marks a{grid-template-rows:2rem auto}
+ .rail-marks span{display:block}
 }
 .intro-actions :is(a,summary),.work-links a{display:inline-flex;align-items:center;min-height:40px;font-size:.94rem;font-weight:600;text-decoration:underline;text-underline-offset:.26em;text-decoration-color:var(--border)}
 .intro-actions :is(a,summary):hover,.work-links a:hover{ text-decoration-color:currentColor }
-.intro-actions .intro-research{gap:.35em;background:var(--fg);color:var(--bg);text-decoration:none;border-radius:6px;padding:0 1.1rem;min-height:43px}
-.intro-actions .intro-research:hover{background:var(--muted)}
+.intro-ending{white-space:nowrap}
+.intro-note .intro-research{display:inline-flex;align-items:center;gap:.35em;margin-left:.7rem;padding:0 .95rem;min-height:33px;vertical-align:middle;font-size:.94rem;font-weight:600;line-height:1;background:var(--fg);color:var(--bg);border-radius:6px}
+.intro-note .intro-research:hover{background:var(--muted)}
+.intro-actions .cv-sheet{text-decoration:none;min-height:58px}
+.cv-sheet svg{width:58px;height:58px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.cv-sheet .sheet{fill:var(--card-bg)}
+.cv-sheet .fold{fill:var(--border)}
+.cv-sheet .lines{stroke-width:1.3;opacity:.55}
+.cv-sheet text{fill:currentColor;stroke:none;font:400 15px var(--serif);text-anchor:middle}
+.cv-sheet .sheet-bird{fill:currentColor;stroke:none}
+@media(prefers-reduced-motion:no-preference){
+ .cv-sheet .sheet-bird{transition:transform .45s cubic-bezier(.2,.8,.3,1)}
+ .cv-choice:is(:hover,[open]) .sheet-bird,.cv-sheet:focus-visible .sheet-bird{transform:translate(9px,-7px)}
+}
 .work-nav{display:flex;align-items:stretch;gap:clamp(1rem,3vw,3.7rem);border-bottom:1px solid var(--border);margin:clamp(1.4rem,4.5vh,4.6rem) 0 clamp(1.1rem,2.9vh,2.4rem);counter-reset:sample}
 .work-nav a{display:flex;align-items:center;gap:8px;min-height:48px;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--muted);font-size:1rem;font-weight:500;counter-increment:sample}
 .work-nav a::before{content:counter(sample,decimal-leading-zero);font:400 .7rem/1 var(--mono);color:var(--muted)}
@@ -416,31 +454,20 @@
  .work-figure .study-chart caption{font-size:.84rem}
  .intro-resources{margin-top:.65rem;row-gap:.75rem}
  .intro-actions{width:100%;gap:0 .85rem}
- .intro-actions .intro-research{min-height:40px;padding-inline:.8rem}
 }
 @media(max-width:510px){
- .intro-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .75rem}
- .intro-actions :is(a,summary){justify-content:center;text-align:center;font-size:.81rem}
- .intro-actions .cv-choice{justify-self:center}
- .intro-actions .intro-research{padding-inline:.63rem}
+ .intro-actions{justify-content:space-between}
+ .intro-actions :is(a,summary){font-size:.88rem}
 }
 @media(max-width:370px){
  .intro-about em{display:none}
  .intro-actions :is(a,summary),.work-nav a{font-size:.75rem}
- .intro-actions .intro-research{padding-inline:.46rem}
 }
 @media(max-height:510px){
  .deck-home .deck-heading h1{font-size:1.55rem}
  .deck-home .intro-about{inset:0 0 auto auto;grid-template-rows:auto;min-height:44px;align-items:center}
  .intro-about .intro-portrait,.intro-about em{display:none}
  .deck-home .intro-identity{margin:0 0 .3rem}
-}
-/* On short phones, keep Research in view alongside the introduction. */
-@media(max-height:510px),(max-width:510px) and (max-height:660px){
- .deck-intro{display:flex;flex-direction:column}
- .intro-resources{display:contents}
- .intro-actions{order:-1}
- .deck-intro .intro-note{margin-block:.65rem}
 }
 .deck-links :is(a,summary),.deck-reading a,.deck-entry a{text-decoration:underline;text-underline-offset:.2em;font-weight:550}
 .deck-links :is(a,summary){font-size:.88rem;padding-block:3px}
