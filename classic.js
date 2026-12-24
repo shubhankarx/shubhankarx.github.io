@@ -127,7 +127,18 @@ const badge=node('span','room-badge',tr('3D'));
 const caption=node('span','room-caption');
 const doorTitle=node('strong','',tr('About me')), doorNote=node('small','',tr('Step into my room'));
 caption.append(doorTitle,doorNote);
-roomCard.append(badge,caption);
+// A paper bird flies out of the room and back in: the picture is a place, not a photograph.
+function roomBird() {
+  const bird=node('span','room-bird');
+  bird.setAttribute('aria-hidden','true');
+  bird.innerHTML='<svg viewBox="-5 -7.5 10 15"><path d="M4.2 0Q1.6-1.3-2.8-6.2Q-2.5-2.4-.8-.6L-3.8 0L-.8.6Q-2.5 2.4-2.8 6.2Q1.6 1.3 4.2 0Z"/></svg>';
+  return bird;
+}
+const doorBird=roomBird();
+let flightStart=0;
+doorBird.addEventListener('animationstart',event=>{if(event.target===doorBird) flightStart=performance.now();});
+doorBird.addEventListener('animationiteration',event=>{if(event.target===doorBird) flightStart=performance.now();});
+roomCard.append(doorBird,badge,caption);
 door.append(roomCard);
 chapterList.after(door);
 function pointDoor(toDesk) {
@@ -146,11 +157,18 @@ door.onpointermove=event=>{
   roomCard.style.setProperty('--pitch',(-y*8-2)+'deg');
 };
 door.onpointerleave=()=>{roomCard.style.removeProperty('--yaw');roomCard.style.removeProperty('--pitch');};
+// Reaching for the room sends the bird out at once, unless it is already in the air.
+door.onpointerenter=()=>{
+  if(!doorToDesk||performance.now()-flightStart<7000) return;
+  doorBird.style.animation='none';
+  doorBird.offsetWidth;
+  doorBird.style.animation='';
+};
 
 const deskEntry=link('','/desk.html#xr');
 deskEntry.className='desk-entry';
 const deskAction=node('span','desk-action',deskWords);
-deskEntry.append(deskAction);
+deskEntry.append(roomBird(),deskAction);
 navigator.xr?.isSessionSupported?.('immersive-vr').then(supported=>{
   if(supported) {
     badge.textContent=tr('XR');

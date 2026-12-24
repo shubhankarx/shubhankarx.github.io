@@ -268,6 +268,46 @@
 @container (max-width:118px){
  .room-caption small{display:none}
 }
+/* A paper bird flies out of the room and back in, and the still drifts: a place, not a photograph.
+   Under the rail it leaves the frame over the entries above. In the banner it stays inside,
+   because the scrolling page would cut it off at the banner's top edge. */
+.room-bird{position:absolute;left:20%;top:26%;width:14%;min-width:20px;max-width:30px;opacity:0;pointer-events:none}
+.room-bird svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 3px 3px #0000004d)}
+.room-bird path{fill:var(--accent);stroke:var(--bg);stroke-width:.45;stroke-linejoin:round;transform-box:fill-box;transform-origin:center}
+.desk-entry{perspective:650px}
+@media(prefers-reduced-motion:no-preference){
+ .to-desk .room-bird{animation:bird-out 11s linear infinite}
+ .desk-entry .room-bird{animation:bird-within 11s linear infinite}
+ :is(.to-desk,.desk-entry) .room-bird path{animation:bird-flap .24s ease-in-out infinite alternate}
+ .to-desk .room-card{animation:room-breathe 16s ease-in-out infinite alternate}
+ .desk-entry{animation:banner-breathe 16s ease-in-out infinite alternate}
+}
+@keyframes bird-flap{from{transform:scaleY(1.05)}to{transform:scaleY(.5)}}
+@keyframes room-breathe{from{background-size:auto 104%;background-position:50% 50%}to{background-size:auto 120%;background-position:40% 58%}}
+@keyframes banner-breathe{from{background-size:100% auto;background-position:50% 62%}to{background-size:112% auto;background-position:44% 66%}}
+@keyframes bird-out{
+ 0%{left:20%;top:26%;opacity:0;transform:translateZ(0) rotate(25deg) scale(.14)}
+ 4%{opacity:.9}
+ 16%{left:52%;top:44%;opacity:1;transform:translateZ(30px) rotate(12deg) scale(.5)}
+ 25%{left:82%;top:26%;transform:translateZ(70px) rotate(-45deg) scale(.85)}
+ 32%{left:78%;top:-22%;transform:translateZ(95px) rotate(-125deg) scale(1.05)}
+ 40%{left:40%;top:-38%;transform:translateZ(100px) rotate(-178deg) scale(1.1)}
+ 46%{left:6%;top:-14%;transform:translateZ(90px) rotate(-250deg) scale(.95)}
+ 53%{left:20%;top:30%;opacity:1;transform:translateZ(32px) rotate(-305deg) scale(.45)}
+ 57%{left:27%;top:36%;opacity:.9;transform:translateZ(0) rotate(-335deg) scale(.14)}
+ 60%,100%{left:27%;top:36%;opacity:0;transform:translateZ(0) rotate(-335deg) scale(.1)}
+}
+@keyframes bird-within{
+ 0%{left:12%;top:18%;opacity:0;transform:translateZ(0) rotate(15deg) scale(.14)}
+ 4%{opacity:.9}
+ 16%{left:40%;top:30%;opacity:1;transform:translateZ(30px) rotate(10deg) scale(.5)}
+ 27%{left:72%;top:20%;transform:translateZ(75px) rotate(-20deg) scale(.95)}
+ 35%{left:80%;top:42%;transform:translateZ(95px) rotate(80deg) scale(1.1)}
+ 43%{left:64%;top:58%;transform:translateZ(85px) rotate(170deg) scale(1)}
+ 52%{left:34%;top:38%;opacity:1;transform:translateZ(32px) rotate(212deg) scale(.5)}
+ 57%{left:22%;top:24%;opacity:.9;transform:translateZ(0) rotate(215deg) scale(.14)}
+ 60%,100%{left:22%;top:24%;opacity:0;transform:translateZ(0) rotate(215deg) scale(.1)}
+}
 .deck-home .deck-heading h1{letter-spacing:-.032em;max-width:24ch;font-size:clamp(2.55rem,min(5.1vw,7.3vh),5.25rem);line-height:1.05}
 .intro-identity,.work-copy .deck-date{font:500 .74rem/1.45 var(--mono);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
 .intro-identity{margin:0 0 .8rem}
