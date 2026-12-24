@@ -865,7 +865,9 @@ function introduction(key) {
   research.className='intro-research';
   const cv=document.querySelector('.hero-ctas [download]').cloneNode(true);
   cv.removeAttribute('class');
-  links.append(research,cv,link(tr('Code & demos'),route('code')),link(tr('Get in touch'),route('contact')));
+  const onePage=document.querySelector('.hero-ctas a[href$="CV-One-Page.pdf"]').cloneNode(true);
+  onePage.removeAttribute('class');
+  links.append(research,cv,onePage,link(tr('Code & demos'),route('code')),link(tr('Get in touch'),route('contact')));
   const resources=node('div','intro-resources');
   resources.append(links,document.querySelector('.hero-inner .affiliations').cloneNode(true));
   intro.append(node('p','intro-note',text('.hero-desc span')),resources);
