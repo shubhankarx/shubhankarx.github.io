@@ -1,0 +1,68 @@
+/* Help for every page: the page dims and each control worth using lights up. See help.js. */
+.help-open,.help-card button{display:grid;place-items:center;flex:none;min-width:44px;height:44px;padding:0;border:0;box-shadow:none;backdrop-filter:none;background:none;color:inherit;cursor:pointer}
+.help-open{font:500 24px/1 var(--sans,'Outfit',system-ui,sans-serif);border-radius:50%}
+.help-open:hover,.help-card button:hover{background:var(--tag-bg,color-mix(in srgb,currentColor 10%,transparent))}
+.help-layer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;
+  overflow:hidden;background:none;color:var(--fg,CanvasText);pointer-events:none}
+.help-layer::backdrop{background:none;pointer-events:none}
+.help-dim{position:absolute;inset:0;width:100%;height:100%}
+/* Even-odd makes the lit shapes real holes, so the controls under them show and can be pressed. */
+.help-dim path{fill:rgb(0 0 0/.62);fill-rule:evenodd;pointer-events:auto}
+.help-light{position:absolute;top:0;left:0;border-radius:12px;box-shadow:0 0 0 2px #fff,0 0 14px 2px rgb(255 255 255/.45)}
+.help-light[hidden]{display:none}
+.help-light span,.help-number{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;color:#111;font:600 .82rem/1 var(--sans,system-ui,sans-serif)}
+.help-light span{position:absolute;top:-12px;left:var(--at);box-shadow:0 1px 4px rgb(0 0 0/.5)}
+.help-light.below span{top:auto;bottom:-12px}
+.help-light.inset span{top:auto;bottom:7px}
+.help-light.active{box-shadow:0 0 0 3px #fff,0 0 26px 7px rgb(255 255 255/.6)}
+.help-light.tried span{font-size:0}
+.help-light.tried span::before{content:"✓";font-size:.82rem}
+.help-card{position:absolute;top:0;left:0;box-sizing:border-box;width:min(330px,100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;
+  padding:10px 8px 6px 14px;border:1px solid var(--border,#8884);border-radius:16px;background:var(--card-bg,Canvas);box-shadow:0 8px 34px rgb(0 0 0/.4);pointer-events:auto}
+.help-wide{width:min(440px,100vw - 24px)}
+.help-row{display:flex;align-items:flex-start;gap:10px}
+.help-row:last-child{align-items:center;gap:2px}
+.help-number{flex:none;margin-top:9px;background:var(--fg,CanvasText);color:var(--bg,Canvas)}
+.help-tip{flex:1;min-width:0;padding-block:9px;font:400 1rem/1.45 var(--sans,system-ui,sans-serif)}
+.help-card .help-close{font-size:1.4rem;border-radius:50%}
+.help-hint{margin:0 8px 2px 34px;color:var(--muted,color-mix(in srgb,currentColor 68%,transparent));font:400 .86rem/1.4 var(--sans,system-ui,sans-serif)}
+.help-hint[hidden]{display:none}
+.help-dots{display:flex;gap:7px;margin:0 auto 0 34px}
+.help-dots i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--muted,color-mix(in srgb,currentColor 68%,transparent))}
+.help-dots .tried{background:var(--muted,color-mix(in srgb,currentColor 68%,transparent))}
+.help-dots .active{background:var(--fg,CanvasText);box-shadow:none;transform:scale(1.25)}
+.help-card .help-step{border-radius:50%;font-size:1.05rem}
+.help-card :focus-visible{outline:2px solid var(--fg,CanvasText);outline-offset:-3px}
+.help-views a{display:grid;grid-template-columns:4rem 1fr;gap:10px;align-items:center;min-height:44px;padding:6px 6px 6px 0;color:inherit;text-decoration:none;font-size:.93rem;line-height:1.35}
+.help-views a+a{border-top:1px solid var(--border,#8884)}
+.help-views a:hover{background:var(--tag-bg,transparent)}
+.help-views strong{font-weight:600}
+@media(prefers-reduced-motion:no-preference){
+ .help-layer{animation:help-in .22s ease-out}
+ .help-card{transition:transform .22s cubic-bezier(.2,.8,.3,1)}
+ .help-light.active{animation:help-glow 1.7s ease-in-out infinite}
+ @keyframes help-in{from{opacity:0}}
+ @keyframes help-glow{50%{box-shadow:0 0 0 3px #fff,0 0 12px 2px rgb(255 255 255/.35)}}
+}
+/* A place for the button. The shared header keeps it beside the settings. */
+.help-corner{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:5}
+.help-corner .help-open{border:1px solid color-mix(in srgb,currentColor 30%,transparent);background:color-mix(in srgb,Canvas 82%,transparent);color:CanvasText}
+.header-tools:has(>.theme-toggle){gap:4px}
+@media(min-width:541px){
+ .portfolio-bar:has(.header-tools>.help-open){grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr)}
+ .portfolio-bar:has(>.header-tools>.theme-toggle)>.portfolio-identity span{display:none}
+}
+@media(min-width:751px){
+ .portfolio-bar:has(>.header-tools>.theme-toggle) .portfolio-nav a{padding-inline:12px}
+}
+/* The language menu, the settings and this button together leave the tabs a little less room. */
+@media(min-width:541px) and (max-width:580px){.portfolio-bar:has(.language-picker):has(.help-open) .portfolio-nav a{padding-inline:5px}}
+/* On Desk the corner is taken by Back to desk when the window is this narrow. */
+@media(max-width:360px){body:has(#back:not([hidden])) .help-corner{top:68px}}
+@media(forced-colors:active){
+ .help-light{outline:2px solid Highlight}
+ .help-light.active{outline-width:4px}
+ .help-dots i{border:1px solid CanvasText}
+ .help-dots .active{forced-color-adjust:none;background:Highlight}
+}
+@media print{.help-open,.help-layer{display:none!important}}

@@ -391,6 +391,8 @@ html.line .course-body .source-note{--star:var(--fg)}
 html.with-track{scrollbar-color:var(--muted) var(--bg);scrollbar-width:thin}
 /* Reserve the title and mobile picker space before the chapter track mounts. */
 html:not([data-portfolio-view="vertical"]) .vertical-title{display:none}
+.old-version{margin:0;padding:0 var(--side-pad) 16px;font-size:1.05rem}
+.old-version a{display:inline-block;padding-block:10px;color:inherit;text-decoration:underline;text-underline-offset:.2em}
 .vertical-title{margin-top:var(--home-nav-height);padding:clamp(23px,3.3vw,52px) var(--side-pad) 12px}
 /* Use the navigation font so loading the body font cannot rewrap the publication links. */
 [data-portfolio-view="vertical"] body>.pub-top{margin-top:0;padding-inline:var(--side-pad);font-family:system-ui,sans-serif}

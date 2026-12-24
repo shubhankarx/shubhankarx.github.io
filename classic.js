@@ -1,6 +1,7 @@
 import { projectScene } from './project-motion.js?v=mosaic-1';
 import { languageMarks } from './skill-marks.js';
 import { tr } from './square-text.js';
+import { mountHelp } from './help.js?v=1';
 import { isOn as coverFlowOn, entries as writingEntries, toggleButton, buildCoverFlow, MIN_COVERS, lines } from './coverflow.js?v=mosaic-1';
 
 // One reading order for the sidebar, the phone selector and the arrow keys.
@@ -103,6 +104,11 @@ picker.onclick=()=>{
 };
 chapterList.addEventListener('click',event=>{
   if(event.target.closest('a')) closePicker();
+  // In the sidebar, opening a group also shows its first section. The phone menu stays open to choose from.
+  const summary=event.target.closest('summary');
+  if(!summary||summary.parentElement.open||picker.getAttribute('aria-expanded')==='true') return;
+  const first=summary.nextElementSibling.hash;
+  if(location.hash!==first) {history.pushState(null,'',first);render(false);}
 });
 function dismissPicker(event) {
   if(!rail.contains(event.target)) closePicker();
@@ -913,7 +919,7 @@ function introduction(key) {
     for(const a of all('.deck-links a',about)) {
       if(a.hash==='#tune-crafter') a.href=route('research/tune');
       if(a.hash==='#contact') a.href=route('contact');
-      if(a.hash==='#coursework') a.href='/?view=vertical#coursework';
+      if(a.hash==='#coursework') a.href='/coursework/';
     }
     return about;
   }
@@ -921,7 +927,7 @@ function introduction(key) {
   const links=node('div','intro-actions');
   const research=document.querySelector('.hero-ctas a[href$="#questions"]').cloneNode(true);
   research.className='intro-research';
-  links.append(cvSheet(),link(tr('Code & demos'),route('code')),link(tr('Get in touch'),route('contact')));
+  links.append(cvSheet());
   const resources=node('div','intro-resources');
   resources.append(links,placeMarks());
   // Research ends the last sentence. The final word stays with it, so the button never starts a line alone.
@@ -951,6 +957,33 @@ function introduction(key) {
   story.append(copy,figure);
   intro.append(nav,story);
   return intro;
+}
+
+// The three ways to reach me: each mark sits on a small drawing of what it leads to.
+const contactScenes=[
+  ['mailto:','<path class="trail" d="M8 80C22 44 40 88 62 56M138 42C152 36 160 24 170 22"/>'+
+    '<path class="solid lift" transform="translate(180 17) rotate(-28) scale(2)" d="M4.2 0Q1.6-1.3-2.8-6.2Q-2.5-2.4-.8-.6L-3.8 0L-.8.6Q-2.5 2.4-2.8 6.2Q1.6 1.3 4.2 0Z"/>'],
+  ['github.com','<path d="M6 48H194M22 48C36 48 34 20 50 20H150C166 20 164 48 178 48M34 48C48 48 46 76 62 76H138C154 76 152 48 166 48"/>'+
+    '<g class="solid"><circle cx="22" cy="48" r="4"/><circle cx="56" cy="20" r="4"/><circle cx="146" cy="20" r="4"/><circle cx="66" cy="76" r="4"/><circle cx="134" cy="76" r="4"/><circle class="lift" cx="178" cy="48" r="5"/></g>'],
+  ['linkedin.com','<path d="M100 48L30 26M100 48L30 74M100 48L170 26M100 48L170 74"/>'+
+    [[30,26],[30,74],[170,26],[170,74]].map(([x,y])=>`<g class="person" transform="translate(${x} ${y})"><circle r="14"/><path class="solid" d="M0-7.5a3.6 3.6 0 1 1 0 7.2a3.6 3.6 0 1 1 0-7.2ZM-7 8a7 6.4 0 0 1 14 0Z"/></g>`).join('')]
+];
+function contactCards() {
+  const cards=node('div','contact-cards');
+  for(const source of all('.contact-links a')) {
+    const href=source.getAttribute('href'), a=link('',href), art=node('span','contact-art');
+    const scene=contactScenes.find(([key])=>href.includes(key)), handle=node('small');
+    // The address may break before its @, never inside a word.
+    const [name,host]=(source.dataset.email||href.split('/').pop()).split('@');
+    handle.append(name,...(host?[node('wbr'),'@'+host]:[]));
+    art.setAttribute('aria-hidden','true');
+    art.innerHTML='<svg viewBox="0 0 200 96">'+(scene?scene[1]:'')+'<circle class="disc" cx="100" cy="48" r="33"/>'+
+      '<g class="mark" transform="translate(76 24) scale(2)">'+source.querySelector('svg').innerHTML+'</g></svg>';
+    if(source.target) {a.target=source.target;a.rel='noopener';}
+    a.append(art,node('strong','',source.textContent.trim()),handle);
+    cards.append(a);
+  }
+  return cards;
 }
 
 function chapterContent(id,key,entryKey) {
@@ -1020,8 +1053,8 @@ function chapterContent(id,key,entryKey) {
     el.append(row);return el;
   });
   const group=node('div','deck-contact');
-  group.append(node('p','deck-bio',text('.contact-desc')),contactForm,
-    linksFrom('.contact-links a'),node('p','deck-date',text('.footer-text')));
+  group.append(node('p','deck-bio',text('.contact-desc')),contactCards(),contactForm,
+    node('p','deck-date',text('.footer-text')));
   return group;
 }
 function sectionIndex() {return chapters.findIndex(([id])=>id===current);}
@@ -1070,10 +1103,9 @@ function sectionTips() {
     case 'main':
       if(!back.hidden) return [['.deck-about .cv-choice',tr('Open my CV for a summary of my work and education.')],list];
       return [
+        ['.cv-sheet',tr('Open my CV for a summary of my work and education.')],
         ['.work-nav a[href="#main/music"]',tr('Choose HCI to see how interviews with musicians shaped Tune Crafter.')],
-        ['.work-links a[href$="#example"]',paired],
-        ['.intro-actions a[href$="#code"]',tr('Try the demos or explore the source code.')],
-        ['.layout-switch',tr('Switch to Vertical to read the portfolio as one continuous page.')]
+        ['.work-links a[href$="#example"]',paired]
       ];
     case 'highlights': return [
       [item,tr('Open a highlight to read the result in full.')],
@@ -1129,54 +1161,7 @@ function sectionTips() {
   }
 }
 
-// Keep the guide in the same order, language and destination as the live navigation.
-function portfolioGuide() {
-  const descriptions={
-    classic:tr('Read by section. Select Square again to scroll in Vertical.'),
-    lab:tr('Run experiments and edit Python code.'),
-    design:tr('See sketches become working prototypes.'),
-    mosaic:tr('Browse projects, poems and music by cover.'),
-    private:tr('For admissions reviewers with an access code.')
-  };
-  const guide=node('nav','tour-views');
-  guide.setAttribute('aria-labelledby','tour-heading');
-  for(const item of all('.portfolio-nav a[data-view]',header)) {
-    const row=link('',item.href);
-    row.append(node('strong','',item.textContent.trim()),node('span','',descriptions[item.dataset.view]));
-    guide.append(row);
-  }
-  return guide;
-}
-const help=node('button','tour-open'), tour=node('div','tour');
-help.append(node('span','','?'));
-help.type='button';
-help.title=tr('Explore the portfolio');
-help.setAttribute('aria-label',help.title);
-tour.popover='auto';
-tour.setAttribute('role','dialog');
-tour.setAttribute('aria-labelledby','tour-heading');
-tour.setAttribute('aria-describedby','tour-tip');
-tour.innerHTML=`
-  <div class="tour-spot" aria-hidden="true"></div>
-  <svg class="tour-arrow" viewBox="0 0 28 32" aria-hidden="true">
-    <path d="M22 31Q5 24 7 3M1 10L7 3L14 10"/>
-  </svg>
-  <div class="tour-card">
-    <div class="tour-row"><strong id="tour-heading"></strong><button class="tour-close" type="button">×</button></div>
-    <div id="tour-tip" aria-live="polite" aria-atomic="true"></div>
-    <div class="tour-row"><span class="tour-count"></span><button class="tour-back" type="button"></button>
-      <button class="tour-next" type="button" autofocus></button></div>
-  </div>`;
-const spot=tour.querySelector('.tour-spot'), tip=tour.querySelector('#tour-tip');
-const dismiss=tour.querySelector('.tour-close'), prior=tour.querySelector('.tour-back'), advance=tour.querySelector('.tour-next');
-dismiss.setAttribute('aria-label',tr('Close tips'));
-prior.textContent=tr('Previous');
-help.popoverTargetElement=tour;
-if('showPopover' in tour) {
-  header.querySelector('.header-tools').append(help);
-  shell.append(tour);
-}
-let tips=[], step=0, tourFrame, tourActive=false;
+// Help lights up the controls of the section on screen. In a paged section only this page counts.
 function tipTarget(selector) {
   const bounds=frame.getBoundingClientRect();
   return all(selector,shell).find(el=>{
@@ -1184,79 +1169,12 @@ function tipTarget(selector) {
     return r.width && r.height && (!flow.contains(el) || (r.left>=bounds.left-2 && r.left<bounds.right));
   });
 }
-function positionTip() {
-  if(!tourActive) return;
-  const target=tipTarget(tips[step][0]);
-  if(!target) return tour.hidePopover();
-  const r=target.getBoundingClientRect();
-  // Never point at unrelated content if the reader scrolls past the highlighted control.
-  if(flow.contains(target)) {
-    const bounds=frame.getBoundingClientRect(), viewport=shell.querySelector('.deck-page').getBoundingClientRect();
-    const middle=r.top+r.height/2;
-    if(middle<Math.max(bounds.top,viewport.top) || middle>Math.min(bounds.bottom,viewport.bottom)) return tour.hidePopover();
-  }
-  const padding=4, margin=12, gap=42;
-  const below=innerHeight-r.bottom, above=r.top;
-  const flipped=above>below;
-  const center=r.left+r.width/2;
-  const left=Math.max(margin,Math.min(innerWidth-tour.offsetWidth-margin,center-tour.offsetWidth/2));
-  tour.classList.toggle('tour-above',flipped);
-  tour.style.setProperty('--arrow-x',Math.max(12,Math.min(tour.offsetWidth-24,center-left))+'px');
-  tour.style.setProperty('--room',Math.max(84,Math.max(above,below)-gap-margin)+'px');
-  tour.style.left=left+'px';
-  tour.style.top=(flipped?r.top-gap-tour.offsetHeight:r.bottom+gap)+'px';
-  Object.assign(spot.style,{transform:`translate(${r.left-padding}px,${r.top-padding}px)`,
-    width:r.width+2*padding+'px',height:r.height+2*padding+'px'});
-  tour.style.opacity='';
-}
-function scheduleTip() {
-  cancelAnimationFrame(tourFrame);
-  tourFrame=requestAnimationFrame(positionTip);
-}
-function showTip(index) {
-  step=index;
-  const [selector,message]=tips[step];
-  const target=tipTarget(selector);
-  if(!target) return tour.hidePopover();
-  target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
-  const overview=selector==='.portfolio-nav';
-  if(tip.contains(document.activeElement)) advance.focus({preventScroll:true});
-  tour.classList.toggle('tour-overview',overview);
-  tour.querySelector('#tour-heading').textContent=overview?help.title:chapters[sectionIndex()][1];
-  tip.replaceChildren(message);
-  tour.querySelector('.tour-count').textContent=(step+1)+' / '+tips.length;
-  if(!step && document.activeElement===prior) advance.focus();
-  prior.hidden=!step;
-  advance.textContent=overview?tr('Section tips')+' →':step===tips.length-1?tr('Done'):tr('Next');
-  tip.parentElement.scrollTop=0;
-  scheduleTip();
-}
-tour.addEventListener('beforetoggle',event=>{
-  tourActive=event.newState==='open';
-  if(tourActive) {
-    // Wait for the open popover to have a measured size before its first paint.
-    tour.style.opacity='0';
-    tips=sectionTips().filter(([selector])=>tipTarget(selector));
-    if(!tips.length) tips.push(['.deck-arrows',tr('Use these arrows to turn the page or move to the next section.')]);
-    tips.unshift(['.portfolio-nav',portfolioGuide()]);
-    showTip(0);
-    shell.addEventListener('scroll',scheduleTip,{capture:true,passive:true});
-    addEventListener('resize',scheduleTip);
-  } else {
-    shell.removeEventListener('scroll',scheduleTip,true);
-    removeEventListener('resize',scheduleTip);
-  }
-});
-function closeTips() {tour.hidePopover();help.focus({preventScroll:true});}
-dismiss.onclick=closeTips;
-prior.onclick=()=>showTip(step-1);
-advance.onclick=()=>step===tips.length-1?closeTips():showTip(step+1);
-tour.addEventListener('focusout',event=>{
-  if(event.relatedTarget && event.relatedTarget!==help && !tour.contains(event.relatedTarget)) tour.hidePopover();
-});
+const help=mountHelp({tools:header.querySelector('.header-tools'),root:shell,find:tipTarget,
+  scope:()=>currentProject?'project':entryIndex>=0?'entry':current,
+  tips:()=>[...sectionTips(),['.deck-arrows',tr('Use these arrows to turn the page or move to the next section.')]]});
 
 function render(focus,startPage=0) {
-  if(tourActive) tour.hidePopover();
+  help?.close();
   const raw=location.hash.slice(1);
   const [section,key,sub]= (raw==='tune-crafter'?'research/tune':raw).split('/');
   current=chapters.some(([id])=>id===section)?section:'main';
@@ -1350,7 +1268,7 @@ previous.onclick=()=>move(-1);next.onclick=()=>move(1);
 
 // Keep scrolling within Publications. Only the deck controls can cross sections.
 function pagingPublications() {
-  return current==='publications' && entryIndex<0 && pages>1 && !tourActive;
+  return current==='publications' && entryIndex<0 && pages>1;
 }
 function dominantDelta(x,y) {return Math.abs(x)>Math.abs(y)?x:y;}
 const gestureThreshold=40;
@@ -1379,13 +1297,6 @@ frame.addEventListener('touchend',event=>{
 },{passive:true});
 addEventListener('keydown',event=>{
   if(event.defaultPrevented||event.altKey||event.metaKey||event.ctrlKey||event.shiftKey) return;
-  if(tourActive) {
-    if(event.key==='Escape') {event.preventDefault();closeTips();return;}
-    if(event.key==='ArrowRight' && step+1<tips.length) showTip(step+1);
-    if(event.key==='ArrowLeft' && step) showTip(step-1);
-    if(['ArrowLeft','ArrowRight'].includes(event.key)) event.preventDefault();
-    return;
-  }
   if(event.target.closest('select,input,textarea,video,.project-gallery,#flock-dock,.portfolio-nav')) return;
   if(event.key==='Escape'&&rail.contains(event.target)) {
     const group=rail.querySelector('details[open]');

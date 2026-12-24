@@ -87,8 +87,23 @@
   .looks { position:absolute; z-index:2; top:4px; grid-template-columns:none; gap:16px; margin:0 0 0 4px; }
   .looks a { grid-template-columns:auto 1fr; place-items:center start; gap:14px; font-size:.93rem; }
   .looks:has(+ .book:not([data-closed=front])) { display:none; }
-  .book[data-closed=front] { translate:-25% 0; }
-  .book[data-closed=back] { translate:25% 0; }
+  .book { translate:var(--slide, 0%) 0; }
+  .book[data-closed=front] { --slide:-25%; }
+  .book[data-closed=back] { --slide:25%; }
+  .book.turning:not(.raised) { z-index:3; }      /* over the covers beside it, which a lifted corner must leave free to press */
+  /* The edges of the pages already read lie on the left, and those still to come on the right. */
+  .book::before, .book::after { content:''; position:absolute; z-index:-1; top:3px; bottom:3px; width:calc(var(--left, 0) * 1.4px); right:100%;
+    background:repeating-linear-gradient(to right, #cfc8b8 0 .7px, #fffefa .7px 1.4px); box-shadow:0 8px 26px #1a19172e; }
+  .book::after { right:auto; left:100%; width:calc(var(--right, 0) * 1.4px); }
+  .turning .leaf { will-change:transform, clip-path; }
+  .turning, .turning * { user-select:none; -webkit-user-select:none; }
+  .paper, .paper * { position:absolute; inset:0; pointer-events:none; }
+  .paper { z-index:auto; }
+  .book:not(.turning) > .paper { display:none; }
+  .paper .under { z-index:1; right:auto; width:50%; }
+  .paper .shadow { z-index:3; filter:blur(13px); }
+  .paper .shadow i { inset:-100px; background:#1a191766; }      /* the script knows this margin */
+  .paper .shade { z-index:5; right:auto; width:50%; }
 }
 /* A low window has room for smaller pictures only. */
 @media (min-width:1000px) and (min-height:540px) and (max-height:679.9px) {
@@ -96,9 +111,10 @@
   .looks a::before { width:44px; }
 }
 @media (min-width:1000px) and (min-height:540px) and (prefers-reduced-motion:no-preference) {
-  .book { transition:translate .64s cubic-bezier(.45,.05,.35,1); }
+  .book::before, .book::after { transition:width .4s; }
 }
 /* One page under another. */
+@media (max-width:999.9px), (max-height:539.9px) { .paper { display:none; } }
 @media (max-width:999.9px), (max-height:539.9px) {
   .pager { display:none; }
   .book { display:grid; gap:28px; max-width:760px; margin:auto; }
