@@ -1,6 +1,6 @@
 // The design work as a comic book, with one page for each project between two covers.
 // The drawings and captions come from comic/book.py. Titles and questions come from design.html.
-import {pages, spots, covers} from './comic/pages.js?v=2';
+import {pages, spots, covers} from './comic/pages.js?v=3';
 
 const wide = matchMedia('(min-width:1000px) and (min-height:540px)');
 const still = matchMedia('(prefers-reduced-motion:reduce)');
