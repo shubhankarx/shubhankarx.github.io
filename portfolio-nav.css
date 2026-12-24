@@ -22,6 +22,27 @@ html.line { --brand: var(--fg); --saffron: var(--fg); }
   height: .74em;
   color: var(--brand);
 }
+/* Each view's symbol moves when the pointer reaches it, as the Design mark does. The parts move inside
+   the symbol's own box, so the box under the pointer stays still. */
+.view-title > svg { overflow: visible; }
+.view-title > svg > * { transform-box: view-box; transform-origin: center; }
+/* The Labs atom is drawn around zero, so its parts turn about zero. */
+.lab-title .view-title > svg > * { transform-origin: 0 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .view-title > svg > * {
+    transition: rotate .8s var(--ease-out, cubic-bezier(.16, 1, .3, 1)), scale .8s var(--ease-out, cubic-bezier(.16, 1, .3, 1)),
+      translate .8s var(--ease-out, cubic-bezier(.16, 1, .3, 1));
+  }
+  .view-title > svg:hover > * { rotate: 90deg; }
+  .view-title > svg:hover > path { scale: .86; }
+  .view-title > svg:hover > circle { scale: 1.65; }
+  /* The layers of Vertical part instead of turning. */
+  .vertical-title > svg:hover > path { rotate: 0deg; scale: 1 1.22; }
+  .vertical-title > svg:hover > path + path { scale: 1.12 1; }
+  /* The Private lock opens: the shackle lifts and the lock tips. */
+  #heading.view-title > svg:hover > path { rotate: -8deg; scale: 1; }
+  #heading.view-title > svg:hover > path:first-child { translate: 0 -6px; }
+}
 @media (max-width: 760px) {
   :root { --view-size: clamp(52px, 12vw, 72px); }
 }
