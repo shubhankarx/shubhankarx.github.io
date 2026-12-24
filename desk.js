@@ -258,8 +258,8 @@ function skipIntro() {
   }
 }
 
-function replay() {
-  focusOn('', true);
+function replay(writeHash = true) {
+  focusOn('', true, writeHash);
   freezeCamera = false;
   if (reducedMotion.matches) return;
   introStart = performance.now() / 1000;
@@ -282,6 +282,7 @@ function focusOn(name, instant = false, writeHash = true) {
     url.hash = name;
     if (url.href !== location.href) history.pushState(null, '', url);
   }
+  $('#enter').classList.toggle('xr-entry', location.hash === '#xr');
   $('#back').hidden = !name;
   $('#replay').hidden = !!name;
   arrangeScene();
@@ -482,7 +483,7 @@ function wireControls() {
   accessibleButton('Look around', head.enable);
   accessibleButton('Recentre', () => { pointer.set(0, 0); head.centre(); });
   $('#back').onclick = () => focusOn('');
-  $('#replay').onclick = replay;
+  $('#replay').onclick = () => replay();
   for (const tab of tabs) {
     const b = accessibleButton(tab[0].toUpperCase() + tab.slice(1), () => focusOn(tab), { tab, look: 'tab:' + tab });
     b.setAttribute('aria-pressed', String(tab === app.tab));
@@ -525,7 +526,7 @@ function wireControls() {
   reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches) skipIntro();
   });
-  addEventListener('hashchange', () => focusOn(location.hash.slice(1), false, false));
+  addEventListener('hashchange', () => focusOn(location.hash === '#xr' ? '' : location.hash.slice(1), false, false));
   wirePointer();
   wireDial();
 }
@@ -757,7 +758,7 @@ async function start() {
   scene.position.z = -.70;
   const initial = location.hash.slice(1);
   if (focusNames.includes(initial)) focusOn(initial, true, false);
-  else if (!reducedMotion.matches && !sessionStorage.getItem('desk-visited')) replay();
+  else if (!reducedMotion.matches && !sessionStorage.getItem('desk-visited')) replay(false);
   else skipIntro();
   sessionStorage.setItem('desk-visited', '1');
   $('#status').hidden = true;

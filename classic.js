@@ -114,6 +114,51 @@ const identity=node('p','intro-identity',text('.hero-label'));
 const aboutLink=link('',route('main/bio'));
 aboutLink.className='intro-about';
 aboutLink.append(node('span','intro-portrait'),node('em','',tr('From code to poetry')),node('span','about-label',tr('About me')));
+
+// The door: a still of the desk room under the last rail entry. It leads to About me, and from
+// About me into the room itself. Without the rail, About me shows a banner (deskEntry) for that.
+const touchPhone=navigator.maxTouchPoints>0 && matchMedia('(max-width: 767px), (max-height: 500px) and (pointer: coarse)').matches;
+let deskWords=touchPhone?tr('Look around the room'):tr('Open the 3D room');
+let doorToDesk=false;
+const door=link('',route('main/bio'));
+door.className='room-door';
+const roomCard=node('span','room-card');
+const badge=node('span','room-badge',tr('3D'));
+const caption=node('span','room-caption');
+const doorTitle=node('strong','',tr('About me')), doorNote=node('small','',tr('Step into my room'));
+caption.append(doorTitle,doorNote);
+roomCard.append(badge,caption);
+door.append(roomCard);
+chapterList.after(door);
+function pointDoor(toDesk) {
+  doorToDesk=toDesk;
+  door.setAttribute('href',toDesk?'/desk.html#xr':route('main/bio'));
+  doorTitle.textContent=toDesk?deskWords:tr('About me');
+  doorNote.hidden=toDesk;
+  door.classList.toggle('to-desk',toDesk);
+}
+door.onpointermove=event=>{
+  if(event.pointerType==='touch') return;
+  const bounds=door.getBoundingClientRect();
+  const x=(event.clientX-bounds.left)/bounds.width-.5;
+  const y=(event.clientY-bounds.top)/bounds.height-.5;
+  roomCard.style.setProperty('--yaw',(x*10+2)+'deg');
+  roomCard.style.setProperty('--pitch',(-y*8-2)+'deg');
+};
+door.onpointerleave=()=>{roomCard.style.removeProperty('--yaw');roomCard.style.removeProperty('--pitch');};
+
+const deskEntry=link('','/desk.html#xr');
+deskEntry.className='desk-entry';
+const deskAction=node('span','desk-action',deskWords);
+deskEntry.append(deskAction);
+navigator.xr?.isSessionSupported?.('immersive-vr').then(supported=>{
+  if(supported) {
+    badge.textContent=tr('XR');
+    deskWords=tr('Enter in XR');
+    deskAction.textContent=deskWords;
+    pointDoor(doorToDesk);
+  }
+}).catch(()=>{});
 title.before(identity);
 title.after(aboutLink);
 title.id='classic-heading';skips.href='#classic-heading';
@@ -806,7 +851,7 @@ function introduction(key) {
     const about=node('div','deck-about'), profile=node('div','deck-profile');
     profile.append(aboutRoles,document.querySelector('.hero-photos').cloneNode(true),
       node('p','deck-bio',tr('I’ve built software for millions of phones and a musical instrument you play with a gesture. Both made me wonder how much a tool should do for you and how much it should leave in your hands.')));
-    about.append(profile,linksFrom('.hero-ctas a'),document.querySelector('.pub-top').cloneNode(true));
+    about.append(deskEntry,profile,linksFrom('.hero-ctas a:not([href$="desk.html"])'),document.querySelector('.pub-top').cloneNode(true));
     for(const a of all('.deck-links a',about)) {
       if(a.hash==='#tune-crafter') a.href=route('research/tune');
       if(a.hash==='#contact') a.href=route('contact');
@@ -1169,6 +1214,7 @@ function render(focus,startPage=0) {
   const label=chapters[sectionIndex()][1], bio=current==='main'&&key==='bio';
   const home=current==='main'&&!bio;
   shell.classList.toggle('deck-home',home);
+  pointDoor(bio);
   if(languages) languages.hidden=!home;
   const mit=current==='questions'&&key==='mit';
   let content=mit?mediaMap(sub):chapterContent(current,key,entryKey);

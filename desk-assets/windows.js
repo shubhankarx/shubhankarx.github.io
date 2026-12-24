@@ -8,7 +8,7 @@ export const categories = [
   ['philosophy', 'Philosophy'], ['self', 'Self improvement'], ['fiction', 'Fiction']
 ];
 const labels = ['About', 'Books', 'Quotes', 'Papers', 'Photos'];
-const about = { name: 'Shubhankar', role: 'Software engineer · Paris, France',
+const about = { name: 'Shubhankar', role: 'Research Scientist · Paris, France',
   vision: 'I build AI tools to accelerate invention.' };
 const paperTitles = ['Which References Survive a New Search? Reading Lists from Titles and Abstracts',
   'Asking for What Is Already There — A Paired Test of Source Use in a Writing Assistant'];
