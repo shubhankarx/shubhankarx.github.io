@@ -323,8 +323,8 @@
  .intro-actions{column-gap:.8rem}
  .intro-resources .affiliations{gap:.4rem}
 }
-.intro-actions a,.work-links a{display:inline-flex;align-items:center;min-height:40px;font-size:.94rem;font-weight:600;text-decoration:underline;text-underline-offset:.26em;text-decoration-color:var(--border)}
-.intro-actions a:hover,.work-links a:hover{ text-decoration-color:currentColor }
+.intro-actions :is(a,summary),.work-links a{display:inline-flex;align-items:center;min-height:40px;font-size:.94rem;font-weight:600;text-decoration:underline;text-underline-offset:.26em;text-decoration-color:var(--border)}
+.intro-actions :is(a,summary):hover,.work-links a:hover{ text-decoration-color:currentColor }
 .intro-actions .intro-research{gap:.35em;background:var(--fg);color:var(--bg);text-decoration:none;border-radius:6px;padding:0 1.1rem;min-height:43px}
 .intro-actions .intro-research:hover{background:var(--muted)}
 .work-nav{display:flex;align-items:stretch;gap:clamp(1rem,3vw,3.7rem);border-bottom:1px solid var(--border);margin:clamp(1.4rem,4.5vh,4.6rem) 0 clamp(1.1rem,2.9vh,2.4rem);counter-reset:sample}
@@ -383,7 +383,7 @@
  .work-nav a::before{display:none}
  .work-nav{justify-content:space-between;gap:.3rem}
  .work-story{gap:1.4rem}
- .work-nav a,.intro-actions a,.work-links a{font-size:.88rem}
+ .work-nav a,.intro-actions :is(a,summary),.work-links a{font-size:.88rem}
  .intro-actions{column-gap:.9rem}
 }
 @media(min-width:801px){
@@ -420,12 +420,13 @@
 }
 @media(max-width:510px){
  .intro-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .75rem}
- .intro-actions a{justify-content:center;text-align:center;font-size:.81rem}
+ .intro-actions :is(a,summary){justify-content:center;text-align:center;font-size:.81rem}
+ .intro-actions .cv-choice{justify-self:center}
  .intro-actions .intro-research{padding-inline:.63rem}
 }
 @media(max-width:370px){
  .intro-about em{display:none}
- .intro-actions a,.work-nav a{font-size:.75rem}
+ .intro-actions :is(a,summary),.work-nav a{font-size:.75rem}
  .intro-actions .intro-research{padding-inline:.46rem}
 }
 @media(max-height:510px){
@@ -441,8 +442,10 @@
  .intro-actions{order:-1}
  .deck-intro .intro-note{margin-block:.65rem}
 }
-.deck-links a,.deck-reading a,.deck-entry a{text-decoration:underline;text-underline-offset:.2em;font-weight:550}
-.deck-links a{font-size:.88rem;padding-block:3px}
+.deck-links :is(a,summary),.deck-reading a,.deck-entry a{text-decoration:underline;text-underline-offset:.2em;font-weight:550}
+.deck-links :is(a,summary){font-size:.88rem;padding-block:3px}
+/* About me ends near the bottom of the window, so its CV menu opens upwards. */
+.deck-links .cv-choice>div{top:auto;bottom:calc(100% + 6px)}
 .deck-entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2.2vh,24px) clamp(20px,3vw,50px)}
 .deck-entry{border-top:1px solid var(--border);padding-top:.65rem;break-inside:avoid}
 .deck-entry p{max-width:64ch;font-size:.98rem}.deck-entry .deck-links{margin:0}
@@ -519,7 +522,7 @@
  .deck-counter{max-width:calc(100% - 214px)}
  .deck-status{gap:5px}.deck-counter{font-size:.75rem}.deck-arrows{gap:4px}.deck-arrows span{display:none}.deck-arrows button{padding:0;min-width:40px}
  .deck-page{padding-inline:16px;padding-block:clamp(8px,1.6vh,16px);gap:8px}.deck-bio{font-size:.95rem;line-height:1.45}
- .deck-links a{display:inline-flex;align-items:center;min-height:40px;padding-block:0}
+ .deck-links :is(a,summary){display:inline-flex;align-items:center;min-height:40px;padding-block:0}
  .deck-back{display:inline-flex;align-items:center;min-height:40px;margin-bottom:2px}
  .deck-projects,.deck-tight .deck-projects,.deck-spread{display:block}
  .deck-project-list,.deck-tight .deck-project-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}

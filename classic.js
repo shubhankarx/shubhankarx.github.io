@@ -864,12 +864,22 @@ const samples = {
   }
 };
 
+function cvChoice() {
+  const source=document.querySelector('.hero-ctas .cv-choice');
+  if(!source) return ''; // A page cached before the menu existed.
+  const choice=source.cloneNode(true);
+  choice.open=false;
+  choice.querySelector('summary').removeAttribute('class');
+  return choice;
+}
+
 function introduction(key) {
   if(key==='bio') {
     const about=node('div','deck-about'), profile=node('div','deck-profile');
     profile.append(aboutRoles,document.querySelector('.hero-photos').cloneNode(true),
       node('p','deck-bio',tr('I’ve built software for millions of phones and a musical instrument you play with a gesture. Both made me wonder how much a tool should do for you and how much it should leave in your hands.')));
-    about.append(deskEntry,profile,linksFrom('.hero-ctas a:not([href$="desk.html"])'),document.querySelector('.pub-top').cloneNode(true));
+    about.append(deskEntry,profile,linksFrom('.hero-ctas > a:not([href$="desk.html"])'),document.querySelector('.pub-top').cloneNode(true));
+    about.querySelector('.deck-links').children[0].after(cvChoice());
     for(const a of all('.deck-links a',about)) {
       if(a.hash==='#tune-crafter') a.href=route('research/tune');
       if(a.hash==='#contact') a.href=route('contact');
@@ -881,11 +891,7 @@ function introduction(key) {
   const links=node('div','intro-actions');
   const research=document.querySelector('.hero-ctas a[href$="#questions"]').cloneNode(true);
   research.className='intro-research';
-  const cv=document.querySelector('.hero-ctas [download]').cloneNode(true);
-  cv.removeAttribute('class');
-  const onePage=document.querySelector('.hero-ctas a[href$="CV-One-Page.pdf"]').cloneNode(true);
-  onePage.removeAttribute('class');
-  links.append(research,cv,onePage,link(tr('Code & demos'),route('code')),link(tr('Get in touch'),route('contact')));
+  links.append(research,cvChoice(),link(tr('Code & demos'),route('code')),link(tr('Get in touch'),route('contact')));
   const resources=node('div','intro-resources');
   resources.append(links,document.querySelector('.hero-inner .affiliations').cloneNode(true));
   intro.append(node('p','intro-note',text('.hero-desc span')),resources);
@@ -1026,7 +1032,7 @@ function sectionTips() {
   ];
   switch(current) {
     case 'main':
-      if(!back.hidden) return [['.deck-about .deck-links a[href$=".pdf"]',tr('Open my CV for a summary of my work and education.')],list];
+      if(!back.hidden) return [['.deck-about .cv-choice',tr('Open my CV for a summary of my work and education.')],list];
       return [
         ['.work-nav a[href="#main/music"]',tr('Choose HCI to see how interviews with musicians shaped Tune Crafter.')],
         ['.work-links a[href$="#example"]',paired],
