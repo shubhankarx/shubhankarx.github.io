@@ -65,8 +65,14 @@ const pages={
   'literature-review':[
     ['.weeks','Pick a paper from the series to jump to it.'],
     ['.cutter fieldset','Choose a paper to see how it cuts the same sentence.'],
-    ['.papers a','Open the original paper.'],
+    ['.papers .more a','Read a longer entry on this paper.'],
+    ['.papers .by a','Open the original paper.'],
     ['.links a','See what these ideas became.']
+  ],
+  entry:[
+    ['.group a','Go back to all twelve papers.'],
+    ['.paper a','Open the original paper.'],
+    ['.entries a:last-child','Go on to another entry.']
   ],
   course:[
     ['.back-link','Go back to all the coursework.'],
@@ -115,6 +121,7 @@ function pageName() {
   const path=location.pathname.replace(/\/index\.html$/,'/'), file=path.split('/').pop().replace(/\.html$/,'');
   if(path.includes('/coursework/')) return 'course';
   if(path.includes('/case/')) return 'case';
+  if(path.includes('/review/')) return 'entry';
   // The earlier front page names its own view. It is at /classic.html, and at /fr/ and the other languages.
   return document.documentElement.dataset.portfolioView||file||'home';
 }
