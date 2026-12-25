@@ -58,7 +58,7 @@ html[data-theme="dark"] :is(.mo-figure,.mo-plot) img{filter:invert(1) hue-rotate
   .mo-tile:is(:hover,:focus-visible) img{transform:scale(1.045)}
   .mo-tile:is(:hover,:focus-visible) strong{color:var(--accent)}
 }
-.mo-places,.mo-voices,.mo-quotes,.mo-books,.mo-mixtapes,.mo-skills{--tile:calc((100% - 4 * var(--gap)) / 5)}
+.mo-places,.mo-voices,.mo-quotes,.mo-books,.mo-songs,.mo-mixtapes,.mo-skills{--tile:calc((100% - 4 * var(--gap)) / 5)}
 .mo-education{--tile:calc((100% - 2 * var(--gap)) / 3)}
 .mo-experience{--tile:calc((100% - 3 * var(--gap)) / 4)}
 .mo-places{--tile:calc((100% - 5 * var(--gap)) / 5.5)}
@@ -77,7 +77,7 @@ html[data-theme="dark"] :is(.mo-figure,.mo-plot) img{filter:invert(1) hue-rotate
 .mo-papers button:nth-child(3) .mo-art{background:#20473d;color:#d1f0c2}
 .mo-glyph{font:400 4.2rem/1 var(--serif)}
 .mo-poems .mo-caption{font:italic 1rem/1.4 var(--serif)}
-:is(.mo-voices,.mo-quotes,.mo-mixtapes) .mo-art{aspect-ratio:1}
+:is(.mo-voices,.mo-quotes,.mo-songs,.mo-mixtapes) .mo-art{aspect-ratio:1}
 .mo-books .mo-art{aspect-ratio:2/3}
 .mo-books .mo-art img,.mo-column.mo-mixtapes .mo-art img{object-fit:contain}
 .mo-column.mo-mixtapes .mo-art{background:#fff}
@@ -113,6 +113,7 @@ html[data-theme="dark"] :is(.mo-figure,.mo-plot) img{filter:invert(1) hue-rotate
 .mo-panel .mo-marks{max-width:620px;margin:18px auto;padding:0;gap:22px 12px}
 .mo-panel .mo-marks small{font-size:1rem;text-align:center}
 .mo-panel .mo-marks svg{width:48px;margin-bottom:8px}
+.mo-panel .song-player{display:block;width:100%;border:0;border-radius:10px;margin-bottom:16px}
 .mo-panel .mo-player,.mo-panel>video{display:block;width:100%;max-height:54dvh;aspect-ratio:16/9;border:none;background:#111;border-radius:10px;margin-bottom:16px}
 .mo-panel> a,.mo-text figcaption a{text-decoration:underline;text-underline-offset:3px}
 .mo-panel :is(h2,h4){font:400 clamp(1.5rem,3vw,2.15rem)/1.2 var(--serif);margin-bottom:14px}
@@ -150,7 +151,7 @@ html[data-theme="dark"] :is(.mo-figure,.mo-plot) img{filter:invert(1) hue-rotate
   .mosaic .mo-contact,.mo-top select{font-size:.84rem;padding-inline:11px}
   .mo-top select{width:95px;padding-inline:7px}
   .mo-row{--tile:73%;margin-top:16px}
-  .mo-places,.mo-voices,.mo-quotes,.mo-books,.mo-mixtapes{--tile:44%}
+  .mo-places,.mo-voices,.mo-quotes,.mo-books,.mo-songs,.mo-mixtapes{--tile:44%}
   .mo-list{margin-right:calc(-1 * var(--side-pad));padding-right:var(--side-pad);scroll-padding-right:var(--side-pad)}
   .mo-title,.mo-tools{gap:5px}
   .mo-title{margin:0}

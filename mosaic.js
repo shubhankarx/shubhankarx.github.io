@@ -1,6 +1,7 @@
 import { languageMarks } from './skill-marks.js';
 import { lines } from './coverflow.js?v=mosaic-1';
 import { tr } from './square-text.js';
+import { songPlayer } from './song-player.js';
 
 const one = (selector, root = document) => root.querySelector(selector);
 const all = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -413,12 +414,14 @@ function writing(entry, shelf) {
     }
     article.append(pic,body);
     container.append(article);
+    if (entry.dataset.sound) container.prepend(songPlayer(entry.dataset.sound,title));
   }};
 }
 let booksTag = 'biography';
 try { if (['fiction','self','biography','business','philosophy'].includes(localStorage.getItem('books-tag'))) booksTag = localStorage.getItem('books-tag'); } catch {}
-for (const [id,title] of [['poems','Poetry'],['voices','Borrowed Voices'],['quotes','Quote Wall'],['books','Books'],['mixtapes','Mixtapes'],['stories','Short stories']]) {
+for (const [id,title] of [['poems','Poetry'],['voices','Borrowed Voices'],['quotes','Quote Wall'],['books','Books'],['songs','My songs'],['mixtapes','Mixtapes'],['stories','Short stories']]) {
   const shelf = one('#shelf-'+id);
+  if (!shelf) continue; // a page cached before this shelf existed
   const rowTitle = document.documentElement.lang === 'en' ? title : label(shelf,'.shelf-title');
   const items = all('.writing-item',shelf).map(entry => writing(entry,id));
   let extra;
@@ -447,6 +450,7 @@ for (const [id,title] of [['poems','Poetry'],['voices','Borrowed Voices'],['quot
     }
     extra = pictures;
   }
+  if (id === 'songs') extra = link('SoundCloud ↗','https://soundcloud.com/coolestmax');
   if (id === 'books') {
     const kinds = node('span','mo-pictures');
     kinds.setAttribute('role','group');
@@ -535,9 +539,9 @@ row('skills',label(document,'#skills h2'),all('#skills .skill-group').map(source
 // Every view tells the same story in three parts: what I built, what I love, where I have been.
 const parts = [
   ['projects',tr('Projects'),['hci','ml','parallel','maths','business','videos','papers']],
-  ['passion',tr('Passion'),['poems','voices','quotes','books','mixtapes','stories']],
+  ['passion',tr('Passion'),['poems','voices','quotes','books','songs','mixtapes','stories']],
   ['experience',tr('Experience'),['me','places','education','experience','skills']]
-];
+].map(([id,title,names]) => [id,title,names.filter(name => one('#mosaic-' + name,main))]);
 for (const [id,title,names] of parts) {
   const part = node('div','mo-part',title);
   part.id = 'mosaic-part-' + id;

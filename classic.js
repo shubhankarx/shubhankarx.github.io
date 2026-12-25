@@ -2,6 +2,7 @@ import { projectScene } from './project-motion.js?v=mosaic-1';
 import { languageMarks } from './skill-marks.js';
 import { tr } from './square-text.js';
 import { mountHelp } from './help.js?v=1';
+import { songPlayer } from './song-player.js';
 import { isOn as coverFlowOn, entries as writingEntries, toggleButton, buildCoverFlow, MIN_COVERS, lines } from './coverflow.js?v=mosaic-1';
 
 // One reading order for the sidebar, the phone selector and the arrow keys.
@@ -1022,6 +1023,13 @@ function chapterContent(id,key,entryKey) {
       el.classList.add('deck-writing-'+shelf.id);
       const songs=text('.tape-tracks summary',item);
       if(songs) el.querySelector('.deck-links').before(node('p','deck-credit',songs+'. Switch on Cover Flow to play them.'));
+      if(item.dataset.sound) {
+        const play=node('button','deck-song-play',tr('Play'));
+        play.type='button';
+        play.setAttribute('aria-label',tr('Play')+' '+text('h4',item));
+        play.onclick=()=>play.replaceWith(songPlayer(item.dataset.sound,text('h4',item)));
+        el.querySelector('.deck-links').before(play);
+      }
       const verse=lines(item.querySelector('.writing-verse')), credit=text('.writing-credit',item);
       if(verse) el.querySelector('h2').after(node('p','deck-verse',verse));
       const rest=item.querySelector('.poem-rest');
