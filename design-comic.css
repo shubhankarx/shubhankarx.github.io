@@ -47,7 +47,7 @@
 /* A small picture of each cover. The six pictures are side by side in one file. */
 .looks { display:grid; grid-template-columns:repeat(6,1fr); gap:14px 0; max-width:760px; margin:0 auto 16px; }
 .looks a { display:grid; justify-items:center; gap:7px; font-size:.87rem; font-weight:550; white-space:nowrap; color:var(--quiet); }
-.looks a::before { content:''; width:64px; aspect-ratio:1288/1430; border-radius:2px; background:url('comic/covers.webp?v=2') calc(var(--n) * 100% / 5) 0 / 600% 100%; box-shadow:0 0 0 1px #1a191726, 0 2px 8px #1a191733; }
+.looks a::before { content:''; width:64px; aspect-ratio:1288/1430; border-radius:2px; background:url('comic/covers.webp?v=3') calc(var(--n) * 100% / 5) 0 / 600% 100%; box-shadow:0 0 0 1px #1a191726, 0 2px 8px #1a191733; }
 .looks a[aria-current] { color:var(--fg); }
 .looks a[aria-current]::before { outline:2px solid var(--brand); outline-offset:3px; }
 .looks a:hover { color:var(--safe-red); }
