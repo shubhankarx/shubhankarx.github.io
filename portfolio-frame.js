@@ -25,7 +25,7 @@
   }
   const view = new URLSearchParams(location.search).get('view') || 'classic';
   const colourFirst = /\/(lab|design)(\.html)?$/.test(location.pathname) ||
-    (/\/(index\.html)?$/.test(location.pathname) && view !== 'classic' && view !== 'guide');
+    (/\/((index|classic)(\.html)?)?$/.test(location.pathname) && view !== 'classic' && view !== 'guide');
   function restore() {
     cover = '';
     try {

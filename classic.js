@@ -90,7 +90,8 @@ for(const [heading,items] of sections) {
     group.append(node('summary','',heading));
     chapterList.append(group);
   }
-  for(const [id,label] of items) group.append(link(label,'#'+id));
+  // The introduction is the new first page. The other languages do not have it yet, so there it stays here.
+  for(const [id,label] of items) group.append(link(label,id==='main'&&document.documentElement.lang.startsWith('en')?'/':'#'+id));
 }
 function closePicker() {
   if(picker.getAttribute('aria-expanded')==='true') picker.setAttribute('aria-expanded','false');

@@ -1,0 +1,21 @@
+/* The chat window, as it is styled in classic.css. chat.js builds the window.
+   Only its place differs: here it opens above its button. */
+.chat-window { box-sizing:border-box;width:380px;height:min(560px,calc(100dvh - 150px));position:fixed;inset:auto auto 64px max(clamp(20px,4vw,64px),calc(50vw - 756px));z-index:300;margin:0;padding:0;overflow:hidden;border:1.5px solid var(--fg);border-radius:16px;background:var(--bg);color:var(--fg);box-shadow:0 18px 55px color-mix(in srgb,var(--fg) 20%,transparent) }
+.chat-window:popover-open { display:grid;grid-template-rows:auto minmax(0,1fr) auto auto }
+.chat-window button,.chat-window form,.chat-window input { font:inherit }
+.chat-window__footer,.chat-window__form,.chat-window__head { padding:12px 14px;border-bottom:1px solid var(--border) }
+.chat-window__head { display:flex;align-items:center;gap:9px;font-weight:600 }
+.chat-window .chat-window__close { margin-left:auto;width:44px;height:44px;border:0;background:0 0;color:inherit;cursor:pointer;font-size:1.6rem }
+.chat-thread { overflow:auto;overscroll-behavior:contain;padding:14px;display:flex;flex-direction:column;gap:9px }
+.chat-message { overflow-wrap:anywhere;align-self:flex-start;max-width:92%;padding:9px 11px;border:1px solid var(--border);border-radius:12px;line-height:1.4 }
+.chat-message p { margin:4px 0 6px }
+.chat-message a { margin-right:8px }
+.chat-message--user { align-self:flex-end;background:var(--fg);color:var(--bg);border-color:var(--fg) }
+.chat-starters { display:flex;flex-wrap:wrap;gap:6px }
+.chat-starters button { border:1px solid var(--border);background:var(--card-bg);color:var(--fg);border-radius:999px;padding:7px 10px;cursor:pointer }
+.chat-window__form { display:flex;gap:7px }
+.chat-window__form input { min-width:0;flex:1;font-size:16px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--card-bg);color:var(--fg) }
+.chat-window__form button { border:0;border-radius:8px;padding:10px 13px;background:var(--fg);color:var(--bg);cursor:pointer }
+.chat-window__footer { border-bottom:0;color:var(--muted);font-size:.8rem }
+.chat-message a,.chat-window__footer a { color:inherit;text-decoration:underline;text-underline-offset:.2em }
+@media (max-width: 600px) { .chat-window { width: auto; inset: auto 8px 8px; height: min(75dvh, 560px); } .chat-window__head { padding-block: 6px; } }

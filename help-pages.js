@@ -5,6 +5,13 @@ import { mountHelp } from './help.js?v=1';
 import { tr } from './square-text.js';
 
 const pages={
+  home:[
+    ['.seat .ball','Pull this to open a window, or press it for the next one.'],
+    ['.pane.research h2','Press a window to look inside.'],
+    ['.dock .sections','Open the list of sections.'],
+    ['.strip .chat-open','Ask a question about my work.'],
+    ['.strip .inside','See what each page is about.']
+  ],
   lab:[
     ['.lab-actions','Pick something to do and jump straight to it.'],
     ['.hero .scatter','Press the sky to scatter the birds.'],
@@ -16,7 +23,7 @@ const pages={
   design:[
     ['.play','Play a 45-second reel of the design projects.'],
     ['.views','Switch between the gallery and the comic book.'],
-    ['.collections','Show all the work, the UPM Madrid projects or the pitch decks.'],
+    ['.collections','Show all the work, the projects from one place or the pitch decks.'],
     ['.wall .print:first-child','Choose a picture to open its project.'],
     ['.words-switch','Show the gallery with its text, or the pictures alone.'],
     ['.looks','Pick a different cover for the comic book.'],
@@ -54,6 +61,12 @@ const pages={
     ['#board','Follow the message down three checks until one can handle it.'],
     ['.outcome:not([hidden])','Read what happened and the figures reported for that path.'],
     ['footer a[href^="/paper.html"]','Open the thesis behind this demonstration.']
+  ],
+  'literature-review':[
+    ['.weeks','Pick a paper from the series to jump to it.'],
+    ['.cutter fieldset','Choose a paper to see how it cuts the same sentence.'],
+    ['.papers a','Open the original paper.'],
+    ['.links a','See what these ideas became.']
   ],
   course:[
     ['.back-link','Go back to all the coursework.'],
@@ -102,7 +115,8 @@ function pageName() {
   const path=location.pathname.replace(/\/index\.html$/,'/'), file=path.split('/').pop().replace(/\.html$/,'');
   if(path.includes('/coursework/')) return 'course';
   if(path.includes('/case/')) return 'case';
-  return file||new URLSearchParams(location.search).get('view')||'classic';
+  // The earlier front page names its own view. It is at /classic.html, and at /fr/ and the other languages.
+  return document.documentElement.dataset.portfolioView||file||'home';
 }
 
 // The shared header has a place for the button. The demo pages get one, and pages without a header use their top corner.

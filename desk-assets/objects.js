@@ -104,7 +104,8 @@ function bookGroups(scene, books) {
   box(row, .183, .128, .003, bronze, -.012, .065, offset - .004);
   const stack = group(scene, .205, top, -.888);
   let stackH = 0;
-  for (const [i, book] of [books[9], books[10], books[12]].entries()) {
+  const stacked = ['book-rich-dad-poor-dad', 'book-naval', 'book-capital'];
+  for (const [i, book] of books.filter(book => stacked.includes(book.id)).entries()) {
     const b = buildBook(stack, book, i);
     const turn = group(stack, 0, stackH + b.d / 2, 0);
     turn.rotation.y = radians([10, 4, -5][i]);
