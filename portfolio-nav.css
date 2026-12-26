@@ -90,8 +90,8 @@ body > .social-links { padding: 16px 0 calc(24px + env(safe-area-inset-bottom));
 html.line .portfolio-identity::before {
   background: currentColor;
   border-radius: 0;
-  -webkit-mask: var(--portfolio-outline);
-  mask: var(--portfolio-outline);
+  -webkit-mask: url('/home/portrait-line.png') center / contain no-repeat;
+  mask: url('/home/portrait-line.png') center / contain no-repeat;
 }
 /* The page itself takes the focus after a click or the skip link. It needs no frame when a key is pressed next. */
 main[tabindex="-1"]:focus-visible { outline: none; }
@@ -159,6 +159,18 @@ main[tabindex="-1"]:focus-visible { outline: none; }
 }
 .portfolio-bar :focus-visible { outline: 2px solid var(--bar-ink); outline-offset: 2px; }
 .header-tools { display: flex; align-items: center; }
+/* Room for the ? button, which comes a moment later, so the buttons beside it stay where they are. */
+.header-tools:not(:has(.help-open)) { padding-right: 44px; }
+/* The columns and the narrower tabs it brings with it (help.css), from the start, so the menu in the middle stays where it is too. */
+@media (min-width: 541px) { .portfolio-bar:has(> .header-tools > details) { grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); } }
+@media (min-width: 541px) and (max-width: 580px) { .portfolio-bar:has(> .header-tools > .language-picker) .portfolio-nav a { padding-inline: 5px; } }
+/* While a slow page is still arriving, a menu without its button would show the browser's own word, "Details". */
+.header-tools details:not(:has(summary)) { visibility: hidden; }
+/* Going from one page to the next, the bar stays and the rest fades. Browsers that cannot do this change pages as before. */
+@view-transition { navigation: auto; }
+header.nav { view-transition-name: site-bar; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .2s; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 .header-tools details { position: relative; }
 .header-tools summary {
   display: grid;

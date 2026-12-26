@@ -368,15 +368,15 @@ measure();
 new ResizeObserver(() => { const was = wide; measure(); if (was !== wide) tellBelow(); }).observe(square);
 document.fonts?.ready.then(measure);
 new MutationObserver(inks).observe(root, {attributes: true, attributeFilter: ['class', 'data-theme', 'data-cover']});
-// The opening waits for the typefaces, but not for long.
+// The opening waits for the typefaces, but not for long: they come with the page.
 if (root.classList.contains('opening')) {
   playing = true;
-  Promise.race([document.fonts?.ready, new Promise(ready => setTimeout(ready, 900))]).then(() => {
+  Promise.race([document.fonts?.ready, new Promise(ready => setTimeout(ready, 300))]).then(() => {
     measure();
     opening({first, square, views, wake, wide, W, H, G, wire: home.line + 1.5, rects: Object.fromEntries(names.map(name => [name, rect(name)])),
       // The birds on the line hop as the full stop rolls past them.
       hop: x => { for (const bird of birds) if (!bird.at && !bird.jumped && x < first.getBoundingClientRect().left + perch(bird)[0] + 8) { bird.jumped = true; bird.hop = 1; } },
-      done: () => { playing = false; cross.du = .01; cross.dv = .013; wake(); }});
+      done: () => { playing = false; wake(); }});
   });
 }
 try { sessionStorage.setItem('square-seen', '1'); } catch {}

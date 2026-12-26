@@ -3,8 +3,8 @@ import { all, calm, hold, rgb, give, PIECES } from './pieces.js';
 
 const from = (folder, ...names) => names.map(name => `/images/${folder}${name}.jpg`);
 const parts = [
-  [...from('', 'lab-cover-parallel'), ...from('case/', 'nb-arrow'), ...from('', 'lab-cover-spark'), ...from('case/', 'rg-hand'), ...from('', 'lab-cover-ml', 'codesign-workshop', 'lab-cover-time'), ...from('gallery/', 'tune-crafter-01'),
-    ...from('', 'lab-cover-gpu'), ...from('case/', 'rg-table'), ...from('', 'lab-cover-solver'), ...from('gallery/', 'tune-crafter-02')],
+  // The wall that shows first has its pictures ready at the size they are drawn, 400 x 300.
+  ['lab-cover-parallel', 'nb-arrow', 'lab-cover-spark', 'rg-hand', 'lab-cover-ml', 'codesign-workshop', 'lab-cover-time', 'tune-crafter-01', 'lab-cover-gpu', 'rg-table', 'lab-cover-solver', 'tune-crafter-02'].map(name => `/home/wall/${name}.jpg`),
   from('writing/', 'two-roads-photo', 'mix-tape', 'aqua-photo', 'two-roads', 'book-meditations', 'poem-1', 'poem-1-photo', 'thursday-walk', 'book-alchemist', 'om-photo', 'cinta-mixta', 'thursday-walk-photo'),
   from('gallery/', 'graduation-01', 'mines-piano-01', 'florida-01', 'upm-teamwork-01', 'mines-google-01', 'student-ambassador-03', 'delhi-02', 'mines-mila-01', 'florida-04', 'graduation-02', 'delhi-03', 'student-ambassador-09')
 ];

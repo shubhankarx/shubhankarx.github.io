@@ -4,6 +4,7 @@
 import { one, all, hold, mix } from './pieces.js';
 
 export const LONG = 1750;
+const PACE = 1.4; // the drawing's own clock runs this much faster than the wall's
 const span = (time, from, to) => hold((time - from) / (to - from)), out = t => 1 - (1 - t) ** 3, both = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
 
 // The drawing, in units of a hundredth of the distance between two dots, which stand at (±50, ±50).
@@ -90,12 +91,9 @@ export default function opening({first, square, views, rects, wire, wide, W, H, 
   // ——— What the page does meanwhile. These are ordinary animations, held still and set to the same time. ———
   const parts = [];
   const bring = (what, frames, delay, duration, easing = 'cubic-bezier(.2, .8, .2, 1)') => { for (const part of [what].flat()) { const move = part.animate(frames, {delay, duration, easing, fill: 'both'}); move.pause(); parts.push(move); } };
-  const appear = [{opacity: 0}, {opacity: 1}], settle = [{opacity: 0, translate: '0 10px'}, {opacity: 1, translate: '0 0'}];
-  bring(one('.stand', first), [{clipPath: 'inset(-60px -60vw -3px -60vw)'}, {clipPath: 'inset(-60px -60vw -3px -60vw)'}], 0, LONG);
-  bring(one('h1', first), [{translate: '0 104%'}, {translate: '0 0'}], 1040, 380);
+  // The words are there from the start. Only the windows, the ball and the line wait for the drawing.
+  const appear = [{opacity: 0}, {opacity: 1}];
   bring(one('.wire', first), appear, 1180, 60);
-  bring([one('.role', first), one('.contents', first), one('.birds', first)], appear, 1150, 260);
-  bring([one('.about', first), one('.places', first), one('.strip', first), one('.below', first)], settle, 1200, 320);
   bring(all('.pane', first), appear, 1160, 130, 'linear');
   bring([one('.seat svg', first), one('.ball', first)], [{scale: 0}, {scale: 1.12, offset: .65}, {scale: 1}], 1150, 330);
   const stop = one('h1 b', first);
@@ -154,7 +152,7 @@ export default function opening({first, square, views, rects, wire, wide, W, H, 
   }
   function step() {
     if (finished) return;
-    const time = performance.now() - began;
+    const time = (performance.now() - began) * PACE;
     if (time >= LONG) return finish();
     for (const part of parts) part.currentTime = time;
     draw(time);

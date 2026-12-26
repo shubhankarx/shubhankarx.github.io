@@ -228,7 +228,7 @@
 
   /* ——— The opening. If the script never comes, the page shows itself after three seconds. ——— */
   .powder { position: absolute; top: 0; z-index: 5; pointer-events: none; }
-  html.opening & :is(.pane, .seat, .stand, .hang > *, .contents, .strip, .below, .birds) { opacity: 0; animation: arrive 0s 3s forwards; }
+  html.opening & :is(.pane, .seat, .wire, h1 b) { opacity: 0; animation: arrive 0s 3s forwards; }
 
   /* ——— Going in: the window becomes the page ——— */
   .pane.whole { position: fixed; z-index: 200; margin: 0; }
