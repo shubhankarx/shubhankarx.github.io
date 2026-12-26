@@ -94,6 +94,8 @@ for(const [heading,items] of sections) {
   // The introduction is the new first page. The other languages do not have it yet, so there it stays here.
   for(const [id,label] of items) group.append(link(label,id==='main'&&document.documentElement.lang.startsWith('en')?'/':'#'+id));
 }
+// The minimal version is a page of its own: listed with the research sections, outside their reading order.
+chapterList.querySelector('[href="#publications"]').after(link(tr('Minimal version'),'/research.html'));
 function closePicker() {
   if(picker.getAttribute('aria-expanded')==='true') picker.setAttribute('aria-expanded','false');
 }
@@ -219,6 +221,9 @@ compactPapers.type='checkbox';
 compactPapers.setAttribute('role','switch');
 compactLabel.append(compactPapers);
 title.after(compactLabel);
+const minimalLink=link(tr('Minimal version'),'/research.html');
+minimalLink.className='minimal-link';
+title.after(minimalLink);
 let paperPage=0;
 try {compactPapers.checked=localStorage.getItem('compact-papers')==='1';} catch {}
 compactPapers.onchange=()=>{
@@ -1220,6 +1225,7 @@ function render(focus,startPage=0) {
     const a=link(entryTitle(el),route(base+'/'+(i+1)));
     a.className='deck-entry-link';el.classList.add('deck-index-entry');el.prepend(a);
   });
+  minimalLink.hidden=current!=='questions'||mit;
   back.hidden=!(mit||currentProject||entryIndex>=0||bio);back.href=route(base);
   back.textContent=currentProject?'← All projects':'← '+(current==='writing'?shelf.title:label);
   tabs.hidden=!currentProject;
