@@ -3,8 +3,14 @@
 import { one, all, calm, hold, mix, hex, blend, rgb, pieces, stamp, give, PIECES, PARTS } from './pieces.js';
 
 const ARM = Math.PI / 8, WHOLE = 1.035; // how far the longest petal reaches, in wheel radii
-const plain = [[255, 255, 255], [178, 178, 178], [112, 112, 112]], colour = [hex('#fff4de'), hex('#ffb248'), hex('#5c1008')];
-const papers = [hex('#262626'), hex('#b5331a')], whites = [hex('#ffffff'), hex('#fff6e6')];
+const charcoal = {
+  paper: [hex('#262626'), hex('#b5331a')], ink: [hex('#ffffff'), hex('#fff6e6')],
+  plain: [hex('#ffffff'), hex('#b2b2b2'), hex('#707070')], colour: [hex('#fff4de'), hex('#ffb248'), hex('#5c1008')]
+};
+const pearl = {
+  paper: [hex('#d6d6d6'), hex('#ead4c0')], ink: [hex('#171717'), hex('#571c1d')],
+  plain: [hex('#171717'), hex('#505050'), hex('#858585')], colour: [hex('#811f2a'), hex('#b14a23'), hex('#b68b45')]
+};
 
 // One arm: a lotus, then two rows of pointed arches, each row standing between the arches of the other.
 // Every piece is [distance from the centre, sideways place in the arm, lean, length, width, shape, tone]. 36 to an arm.
@@ -43,7 +49,8 @@ export default function design(view, {wake}) {
     const pad = small ? 10 : 14, end = room - pad, closed = Math.min(w - 2 * pad, room * 1.5), opened = Math.min(view.full ? w - 2 * pad : w * .53 - 14, end), across = mix(closed, opened, view.at);
     // At rest the flower rises from the lower edge, cut just under the photograph in its middle. Open, it is whole.
     R = across / 2 / WHOLE; cx = mix(w / 2, view.full ? w / 2 : 16 + opened / 2, view.at); cy = top + mix(Math.max(closed, end), end, view.at) / 2;
-    const inks = [0, 1, 2].map(i => blend(plain[i], colour[i], view.tone));
+    const {plain, colour} = view.dark ? pearl : charcoal;
+    const inks = plain.map((start, i) => blend(start, colour[i], view.tone));
     arm(seed).forEach(([r, o, lean, long, wide, shape, tone], piece) => {
       for (let a = 0; a < 16; a++) set.put(piece * 16 + a, r * R, o + a * ARM, long * R / (shape === 'petal' ? 1.3 : 1), wide * R / (shape === 'petal' ? .8 : 1), lean, shape, inks[tone]);
     });
@@ -68,19 +75,19 @@ export default function design(view, {wake}) {
       const [x, y, lift] = give(view.at > .5 ? hand : still, cx + Math.cos(turn) * far, cy + Math.sin(turn) * far, 60, 9);
       const away = Math.abs(Math.atan2(Math.sin(turn - point()), Math.cos(turn - point()))), big = grow * (1 + lift * .4);
       stamp(ctx, dpr, x, y, now[k + 2] * big, now[k + 3] * big, turn + now[k + 4], now[k + 5], now[k + 6], now[k + 7], now[k + 8], now[k + 9]);
-      ctx.fillStyle = tone > .2 && away < ARM / 2 + .001 ? '#fff' : rgb([now[k + 10], now[k + 11], now[k + 12]]);
+      ctx.fillStyle = tone > .2 && away < ARM / 2 + .001 ? rgb(view.ink) : rgb([now[k + 10], now[k + 11], now[k + 12]]);
       ctx.fill();
     }
     ctx.restore();
     // In the opening the window's dot becomes the middle of the wheel.
     if (bloom < 1) {
       const t = hold(bloom * 2);
-      ctx.fillStyle = '#fff'; ctx.globalAlpha = hold(2.4 - bloom * 3);
+      ctx.fillStyle = rgb(view.ink); ctx.globalAlpha = hold(2.4 - bloom * 3);
       ctx.beginPath(); ctx.arc(mix(w / 2, cx, t), mix(h / 2, cy, t), mix(view.dot, R * .335, t), 0, 7); ctx.fill(); ctx.globalAlpha = 1;
     }
     // The petal points along a line: the project's name stands on it and its question hangs from it, as on the page itself.
     if (view.at > .8 && !view.full) {
-      ctx.fillStyle = '#fff'; ctx.globalAlpha = view.at * 5 - 4;
+      ctx.fillStyle = rgb(view.ink); ctx.globalAlpha = view.at * 5 - 4;
       ctx.fillRect(cx + R * WHOLE + 4, Math.round(cy), w - view.pad - cx - R * WHOLE - 4, 1); ctx.globalAlpha = 1;
     }
     rotor.style.transform = `rotate(${turned}rad)`;
@@ -144,5 +151,9 @@ export default function design(view, {wake}) {
   function load() { if (!asked) { asked = true; for (const petal of petals) new Image().src = petal.dataset.photo; } }
   for (const type of ['pointerenter', 'focusin']) view.pane.addEventListener(type, load, {once: true});
   pick(1); goal = spin = -ARM; // Rangoli first
-  return {draw, play: () => turnTo(at + 1), colours: tone => [blend(papers[0], papers[1], tone), blend(whites[0], whites[1], tone)], test: () => at};
+  function colours(tone) {
+    const {paper, ink} = view.dark ? pearl : charcoal;
+    return [blend(paper[0], paper[1], tone), blend(ink[0], ink[1], tone)];
+  }
+  return {draw, play: () => turnTo(at + 1), colours, test: () => at};
 }

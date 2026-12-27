@@ -2,7 +2,10 @@
 import { one, calm, hold, mix, hex, blend, rgb } from './pieces.js';
 
 const REACH = 26, ALIGN = .18, GATHER = .012;
-const night = [hex('#171717'), hex('#10303b')], light = [hex('#ffffff'), hex('#fff4de')], sunlight = [hex('#f1f1f1'), hex('#ffab45')];
+// In dark mode this is one of the two pale windows. Keep the flock legible on both sides of the disc.
+const night = {paper: hex('#171717'), ink: hex('#ffffff'), disc: hex('#f1f1f1'), sky: hex('#10303b'), birds: hex('#fff4de'), sun: hex('#ffab45')};
+const day = {paper: hex('#d6d6d6'), ink: hex('#171717'), disc: hex('#141414'), sky: hex('#c2d8d8'), birds: hex('#10303b'), sun: hex('#10303b')};
+const gold = hex('#ffb651');
 
 export default function labs(view, {wake}) {
   const many = view.full ? 260 : 576;
@@ -84,13 +87,14 @@ export default function labs(view, {wake}) {
     }
     const disc = sun(), grown = 1 - (1 - hold(bloom * 1.3)) ** 3;
     ctx.save(); ctx.beginPath(); ctx.rect(0, top - 6, w, room + 6); ctx.clip();
-    ctx.fillStyle = rgb(blend(light[0], light[1], tone)); ctx.fill(flock);
+    ctx.fillStyle = rgb(view.ink); ctx.fill(flock);
     ctx.restore();
-    // Birds are light against the night and dark against the disc. In the opening the window's dot grows into the disc.
+    // Reverse the birds as they cross the disc.
+    const palette = view.dark ? day : night;
     ctx.save();
     ctx.beginPath(); ctx.arc(mix(w / 2, disc.x, grown), mix(view.h / 2, disc.y, grown), mix(view.dot, disc.r, grown), 0, 7); ctx.clip();
-    ctx.fillStyle = rgb(blend(sunlight[0], sunlight[1], tone)); ctx.fillRect(0, 0, w, view.h);
-    ctx.fillStyle = rgb(blend(night[0], night[1], tone)); ctx.fill(flock);
+    ctx.fillStyle = rgb(blend(palette.disc, palette.sun, tone)); ctx.fillRect(0, 0, w, view.h);
+    ctx.fillStyle = rgb(view.dark ? blend(day.paper, gold, tone) : view.paper); ctx.fill(flock);
     ctx.restore();
     return flying;
   }
@@ -118,5 +122,9 @@ export default function labs(view, {wake}) {
   }
   one('#still').addEventListener('click', () => setFlying(!flying));
   if (!flying) setFlying(false);
-  return {draw, play, colours: tone => [blend(night[0], night[1], tone), blend(light[0], light[1], tone)], test: () => ({flying, separation})};
+  function colours(tone) {
+    const {paper, ink, sky, birds} = view.dark ? day : night;
+    return [blend(paper, sky, tone), blend(ink, birds, tone)];
+  }
+  return {draw, play, colours, test: () => ({flying, separation})};
 }

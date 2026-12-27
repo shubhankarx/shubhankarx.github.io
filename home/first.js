@@ -2,8 +2,8 @@
 // What is inside each window is in its own file.
 import { cover, one, all, calm, hold, mix, ease, rgb } from './pieces.js';
 import research from './research.js';
-import labs from './labs.js';
-import design from './design.js';
+import labs from './labs.js?v=window-ink';
+import design from './design.js?v=window-ink';
 import mosaic from './mosaic.js';
 import opening from './opening.js';
 
@@ -56,6 +56,7 @@ const makers = {research, labs, design, mosaic};
 for (const name of names) scenes[name] = makers[name](views[name], {red, wake: () => wake(name), told: words => { news.textContent = words; }});
 const read = colour => colour.match(/[\d.]+/g).slice(0, 3).map(Number);
 function inks() {
+  for (const name of names) views[name].dark = root.dataset.theme === 'dark';
   for (const name of ['research', 'mosaic']) { const look = getComputedStyle(panes[name]); views[name].ink = read(look.color); views[name].paper = read(look.backgroundColor); }
   wake();
 }
@@ -320,8 +321,9 @@ function drawView(view, size, ms, moving) {
   const dpr = Math.min(view.full && name !== 'labs' ? 3 : 2, devicePixelRatio || 1);
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
   Object.assign(view, size, {dpr, moving, small: w < 330, pad: w > 380 ? 20 : 16});
-  // Closed windows are black and white, unless the visitor has turned the site's B&W setting off.
-  const tone = Math.max(view.at, lit === name || open === name || leaving === name ? 1 : 0, root.classList.contains('line') ? 0 : 1);
+  // Colour follows the pull or the open window. Hover previews a window while the four are equal.
+  const active = leaving || (held?.moved ? lit : open || lit);
+  const tone = active === name ? 1 : 0;
   view.tone += (tone - view.tone) * (calm.matches ? 1 : 1 - Math.exp(-dt / 9));
   if (Math.abs(tone - view.tone) < .004) view.tone = tone;
   hand.on += ((hand.near && !calm.matches) - hand.on) * (1 - Math.exp(-dt / 7));
