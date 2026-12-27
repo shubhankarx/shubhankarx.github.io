@@ -1,3 +1,7 @@
+@font-face{font-family:'DM Serif Display';src:url('/home/serif.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'DM Serif Display';font-style:italic;src:url('/home/serif-italic.woff2') format('woff2');font-display:swap}
+@font-face{font-family:Outfit;font-weight:100 900;src:url('/home/outfit.woff2') format('woff2');font-display:swap}
+
 /* Keep the original articles available to the reader without laying out two portfolios. */
 .mosaic-active body > :is(.pub-top,#whats-new,.hero,section,.footer,.social-links){display:none!important}
 .mosaic-active:has(.mo-reader[open]){overflow:hidden}
@@ -8,8 +12,23 @@
   position:relative;width:100%;min-width:0;max-width:1580px;margin:auto;padding:calc(var(--home-nav-height) + 26px) var(--side-pad) 100px}
 .mosaic :is(button,select),.mo-control{appearance:none;background:transparent;color:inherit;font:inherit;cursor:pointer;border:none}
 .mo-top,.mo-actions,.mo-end,.mo-title,.mo-tools{display:flex;align-items:center;gap:10px}
-.mo-top{flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:20px}
+.mo-top{position:relative;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:20px}
 .mo-top h1{margin-right:auto}
+.mo-wall{position:fixed;overflow:hidden;contain:strict;z-index:3}
+.mo-piece{position:absolute;left:0;top:0}
+.mo-piece img{width:100%;height:100%;object-fit:cover;display:block}
+.mo-wall::before,.mo-wall::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none}
+.mo-wall::before{
+ background:linear-gradient(to right,rgba(255,255,255,.52) 1px,transparent 1px) 0 0/var(--unit) 100%,
+ linear-gradient(rgba(255,255,255,.52) 1px,transparent 1px) 0 0/100% var(--unit);
+ animation:mo-joints .69s ease-out both}
+.mo-wall::after{
+ background:linear-gradient(108deg,transparent 38%,#fff3 49%,transparent 59%);
+ animation:mo-light .75s cubic-bezier(.18,.56,.5,.96) both}
+.mo-unfold>:is(.mo-part,.mo-row,.mo-projects){animation:mo-arrival .22s .81s ease-out both}
+@keyframes mo-joints{0%{opacity:.55}40%,65%{opacity:1}100%{opacity:0}}
+@keyframes mo-light{from{transform:translateX(-80%)}to{transform:translateX(80%)}}
+@keyframes mo-arrival{from{opacity:0}to{opacity:1}}
 .mosaic .mo-contact,.mo-top select{padding:0 20px;border-radius:24px;min-height:44px;font:500 .95rem var(--sans)}
 .mo-top select{width:122px;padding:0 12px 0 17px;border:1px solid var(--border);appearance:auto;color:var(--fg);background:var(--bg)}
 .mosaic .mo-contact{background:var(--fg);color:var(--bg)}
@@ -176,7 +195,32 @@ html[data-theme="dark"] :is(.mo-figure,.mo-plot) img{filter:invert(1) hue-rotate
 /* The project switch keeps the original shelves and reader available in all layouts. */
 .mo-options,.mo-browse,.mo-subjects,.mo-status,.mo-meta{display:flex;align-items:center}
 .mo-options{gap:10px}
-.mo-layouts button{font-size:.9rem;padding:9px 16px}
+.mo-layouts button{display:flex;align-items:center;justify-content:center;gap:5px;width:5.9em;min-width:0;
+  min-height:36px;padding:0;font-size:.9rem}
+.mo-layouts [aria-pressed="true"]{flex-shrink:0}
+.mo-layouts svg{display:none;width:3em;height:2em}
+.mo-layouts [aria-pressed="true"] svg{display:block;transform-origin:65% 50%}
+.mo-direction{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:no-preference){
+  /* Bring the miniature forward before its gesture, keeping the real controls still. */
+  .mo-layouts [data-layout="rows"]{--demo:1.8s}
+  .mo-layouts [data-layout="3d"]{--demo:2.8s}
+  .mo-layouts [data-layout="xr"]{--demo:2.2s}
+  .mo-layouts [aria-pressed="true"] svg{animation:mo-preview calc(var(--demo) + .55s) cubic-bezier(.33,0,.2,1) both}
+  .mo-layouts [aria-pressed="true"] .mo-strip{animation:mo-shelf-slide var(--demo) .25s ease-in-out both}
+  .mo-layouts [aria-pressed="true"] .mo-feed{animation:mo-feed-slide 1.5s .25s ease-in-out both}
+  .mo-layouts [aria-pressed="true"] .mo-carousel{animation:mo-side 1.3s 1.75s ease-in-out both}
+  .mo-layouts [aria-pressed="true"] .mo-desk{animation:mo-look var(--demo) .25s ease-in-out both}
+}
+@keyframes mo-preview{11%,88%{transform:scale(1.16)}}
+@keyframes mo-shelf-slide{10%{transform:none}45%,62%{transform:translateX(-16px)}}
+@keyframes mo-feed-slide{10%{transform:none}45%,62%{transform:translateY(-22px)}}
+@keyframes mo-side{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes mo-look{
+  25%{transform:translate(-6px,-1px)}
+  50%{transform:translate(0,1px)}
+  75%{transform:translate(6px,-1px)}
+}
 .mo-top .mo-group{width:auto;padding:0 12px}
 .mosaic:not([data-layout="rows"]) .mo-top h1{font-size:clamp(42px,5vw,76px)}
 .mo-projects{margin:0 calc(-1 * var(--side-pad));scroll-margin-top:var(--home-nav-height)}
@@ -202,6 +246,9 @@ html[data-theme="dark"] :is(.mo-figure,.mo-plot) img{filter:invert(1) hue-rotate
 .mo-stack .mo-tile{display:block;text-align:left;width:100%;border-radius:13px;scroll-snap-align:start;margin-bottom:clamp(12px,2.1vh,26px);touch-action:pan-y pinch-zoom}
 .mo-stack .mo-art{aspect-ratio:1.8;max-height:44dvh;margin-bottom:10px;isolation:isolate}
 .mo-stack .mo-art img{pointer-events:none}
+.mo-stack .mo-study img{object-fit:contain;transform:none}
+.mo-study + strong{position:relative;padding-right:1.5em}
+.mo-study + strong .mo-enlarge{inset:0 0 auto auto;width:1.2em;height:1.2em;font-size:1em;box-shadow:none}
 .mo-stack .mo-tile strong{font-size:clamp(1.05rem,1.53vw,1.55rem);line-height:1.2}
 .mo-enlarge{position:absolute;bottom:12px;right:12px;display:grid;place-items:center;border-radius:50%;width:36px;height:36px;background:var(--bg);color:var(--fg);font:1.25rem Arial;box-shadow:0 1px 8px #0003;opacity:0}
 .mo-tile:is(:focus-visible,:hover,.is-current) .mo-enlarge{opacity:1}
@@ -212,7 +259,7 @@ html[data-theme="dark"] :is(.mo-figure,.mo-plot) img{filter:invert(1) hue-rotate
 .mo-status .mo-hint{margin-right:auto;color:var(--muted);font-size:.88rem}
 .mo-status .mo-contact{flex:none}
 @media(max-width:900px){
-  .mo-layouts button{padding:8px 11px;font-size:.83rem}
+  .mo-layouts button{font-size:.83rem}
   .mo-browse{gap:8px;padding:8px 12px}
   .mo-subjects{gap:8px}
   .mo-status .mo-hint{display:none}
@@ -223,7 +270,7 @@ html[data-theme="dark"] :is(.mo-figure,.mo-plot) img{filter:invert(1) hue-rotate
   .mo-top .mo-options{order:1;width:100%;justify-content:space-between}
   .mo-top .mo-group{padding:0 7px;max-width:45%;min-height:40px}
   .mo-options .mo-layouts{min-width:0;flex-shrink:1}
-  .mo-layouts button{font-size:.79rem;padding:9px 10px}
+  .mo-layouts button{font-size:.79rem;gap:4px}
   .mosaic:not([data-layout="rows"]){padding-top:calc(var(--home-nav-height) + 12px)}
   .mosaic:not([data-layout="rows"]) .mo-top{gap:10px 5px;padding-bottom:10px}
   .mo-subjects button{font-size:.87rem}
@@ -236,7 +283,7 @@ html[data-theme="dark"] :is(.mo-figure,.mo-plot) img{filter:invert(1) hue-rotate
 }
 @media(max-width:410px){
   .mo-top .mo-group{max-width:40%;font-size:.8rem}
-  .mo-layouts button{padding:9px 6px}
+  .mo-layouts button{width:5.6em;gap:3px}
   .mo-column .mo-title h2{font-size:1.12rem}
   .mo-column .mo-count{display:none}
   .mo-column .mo-title h2{margin-right:auto}

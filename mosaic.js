@@ -203,6 +203,10 @@ function pageItem(title, src, url) {
   }};
 }
 const sheetRows = JSON.parse(one('#lab-sheet-rows').textContent);
+const studyCaptions = JSON.parse(one('#mosaic-previews')?.textContent || '{}');
+function projectCover(key, fallback) {
+  return studyCaptions[key] ? {cover:'/images/mosaic/' + key + '.svg', study:studyCaptions[key]} : {cover:fallback};
+}
 function projectFigure(key, sheet = 'figures') {
   const row = sheetRows.indexOf(key);
   if (row < 0) return {};
@@ -219,7 +223,8 @@ for (const [i,group] of ['parallel','ml','maths'].entries()) {
     const original = one('.poster-face img:not(.lab-cover)',card)?.src;
     groups[group].push({
       ...pageItem(label(card,'strong'),original,card.href), ...projectFigure(card.dataset.motion),
-      cover:one('.poster-face',card).dataset.labCover, date:card.dataset.when, org:label(card,'small')
+      ...projectCover(card.dataset.motion,one('.poster-face',card).dataset.labCover),
+      date:card.dataset.when, org:label(card,'small')
     });
   }
 }
@@ -244,7 +249,7 @@ for (const source of all('.projects-grid > .project-card')) {
   groups[group].push({
     title:label(source,'.project-title'),source,rank,...preview,
     date:label(source,'.project-year'), org:label(source,'.project-org'),
-    cover:key === 'gpu' ? '/images/lab-cover-gpu.jpg' : src
+    ...projectCover(key === 'gpu' ? 'kernels' : key,src)
   });
 }
 groups.hci.sort((a,b) => a.rank-b.rank);
@@ -571,17 +576,12 @@ one('.portfolio-nav [data-view="mosaic"]').setAttribute('aria-current','page');
 document.title = 'Mosaic · ' + label(document,'.nav-logo span');
 document.documentElement.classList.add('mosaic-active');
 document.documentElement.classList.remove('view-pending');
+const phoneRoom = navigator.maxTouchPoints > 0 && matchMedia('(max-width: 767px), (max-height: 500px) and (pointer: coarse)').matches;
 const showRoom = xrRoom();
-const showInDeck = views();
-if (location.hash.startsWith('#mosaic-')) {
-  const target = document.getElementById(location.hash.slice(1));
-  if (target && !showInDeck(target)) target.scrollIntoView();
-}
 
 // XR is the desk room, live in the page and alone on it: the style sheet puts every row away while it shows.
 // A touch phone gets the room's picture, which opens the room full screen.
 function xrRoom() {
-  const phone = navigator.maxTouchPoints > 0 && matchMedia('(max-width: 767px), (max-height: 500px) and (pointer: coarse)').matches;
   const section = node('section','mo-room');
   section.setAttribute('aria-label',tr('My desk room in 3D'));
   const full = node('a','mo-room-open',tr('Full screen') + ' ↗');
@@ -590,7 +590,7 @@ function xrRoom() {
   section.append(stage,full);
   heading.after(section);
   function place() {
-    if (phone) {
+    if (phoneRoom) {
       const still = node('a','mo-room-still');
       still.href = full.href;
       still.append(node('span','',tr('Look around the room') + ' ↗'));
@@ -608,7 +608,138 @@ function xrRoom() {
   };
 }
 
-// Rows, columns and the perspective view share the project records and the same reader.
+// Small, self-contained views of the shelf, the project deck and the desk room.
+const layoutIcons = {
+  rows: `<clipPath id="mo-shelf-window"><rect x="8" y="4" width="32" height="13" rx="1.5"/></clipPath>
+    <g clip-path="url(#mo-shelf-window)">
+      <g class="mo-strip">
+        <rect x="1" y="4" width="14" height="13" rx="2" opacity=".55"/>
+        <rect x="17" y="4" width="14" height="13" rx="2" fill="var(--saffron)"/>
+        <path d="M22 7v7l6-3.5z" fill="var(--fg)"/>
+        <rect x="33" y="4" width="14" height="13" rx="2"/>
+        <path d="M35 14l3-5 2 3 2-4 3 6z" fill="var(--fg)"/>
+        <rect x="49" y="4" width="14" height="13" rx="2" opacity=".55"/>
+      </g>
+    </g>
+    <path d="M8 20h9v8H8zm11 0h10v8H19zm12 0h9v8h-9z" opacity=".55"/>
+    <path class="mo-direction" d="M5 7l-3.5 3.5L5 14M43 7l3.5 3.5L43 14"/>`,
+  '3d': `<clipPath id="mo-stack-window"><rect x="16" y="6" width="16" height="20" rx="2"/></clipPath>
+    <g class="mo-carousel">
+      <path d="M8 11l5-2v14l-5-2zM40 11l-5-2v14l5-2z" opacity=".6"/>
+      <g clip-path="url(#mo-stack-window)">
+        <g class="mo-feed">
+          <rect x="16" y="6" width="16" height="20" rx="2" fill="var(--saffron)"/>
+          <path d="M22 10v8l6-4zM19 21h10v1.5H19z" fill="var(--fg)"/>
+          <rect x="16" y="28" width="16" height="20" rx="2"/>
+          <path d="M19 39l3-5 2 3 2-6 3 8zM19 42h8v2h-8z" fill="var(--fg)"/>
+        </g>
+      </g>
+    </g>
+    <path class="mo-direction" d="M5 13l-3.5 3L5 19m38-6 3.5 3-3.5 3M21 4l3-2.5L27 4M21 28l3 2.5 3-2.5"/>`,
+  xr: `<path class="mo-direction" d="M4 19V3l8 4h24l8-4v16M12 7v10l-8 3M36 7v10l8 3" opacity=".65"/>
+    <g class="mo-desk">
+      <rect x="17" y="9" width="14" height="8" rx="1.5" fill="var(--saffron)"/>
+      <path d="M23 17h2v2h10v2H13v-2h10z"/>
+    </g>
+    <path class="mo-direction" d="M8 24q16 10 32 0M9 29l-2-5 5-1M39 29l2-5-5-1"/>`
+};
+
+const showInDeck = views();
+if (location.hash.startsWith('#mosaic-')) {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target && !showInDeck(target)) target.scrollIntoView();
+} else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  openMosaic();
+}
+
+// A single wall below the existing controls. Its seams widen into the project shelves.
+function openMosaic() {
+  if (main.dataset.layout==='xr' || scrollY>8) return;
+  const names = ['tune-crafter-01','rg-hand','nb-arrow','codesign-workshop',
+    'rg-table','lab-cover-ml','lab-cover-time','tune-crafter-02',
+    'lab-cover-parallel','lab-cover-solver','lab-cover-gpu','lab-cover-spark'];
+  const wall = node('div','mo-wall');
+  wall.setAttribute('aria-hidden','true');
+  const stop = new AbortController();
+  function finish() {
+    stop.abort();
+    wall.remove();
+    main.classList.remove('mo-unfold');
+  }
+  for (const event of ['pointerdown','wheel','keydown','resize','pagehide','scroll']) {
+    window.addEventListener(event,finish,{passive:true,signal:stop.signal});
+  }
+  const started = performance.now();
+  const photos = names.map(name=>{
+    const im = new Image();
+    im.fetchPriority = 'low';
+    im.src = '/home/wall/' + name + '.jpg';
+    im.alt = '';
+    im.decoding = 'async';
+    return im;
+  });
+  // Never wait to show the actual page on a slow connection.
+  Promise.all(photos.map(im=>im.decode())).then(()=>{
+    if (stop.signal.aborted || performance.now()-started>210 || scrollY>8) return finish();
+    const head = heading.getBoundingClientRect();
+    const width = Math.round(head.width);
+    const top = Math.round(head.bottom)+14;
+    const height = Math.min(innerHeight-top-12,Math.round(width*1.52));
+    if (height<180) return finish();
+    const deck = main.dataset.layout==='3d';
+    const cols = !deck && width/height>1.23 ? 4 : 3;
+    const rows = 12/cols;
+    const sections = deck
+      ? all('.mo-column:not(.is-far)',one('.mo-projects',main)).sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left)
+      : all('.mo-row',main);
+    const slots = Array.from({length:12},(_,i)=>{
+      const row = Math.floor(i/cols), col = i%cols;
+      const section = deck ? sections[col] : sections[row];
+      const tile = section && all('.mo-art',section)[deck ? row : col];
+      return tile?.getBoundingClientRect();
+    });
+    const x = i=>Math.round(i*width/cols), y = i=>Math.round(i*height/rows);
+    const unit = width/(cols*8);
+    wall.style.cssText = `left:${head.left}px;top:${top}px;width:${width}px;height:${height}px;--unit:${unit}px`;
+    const moves=[];
+    photos.forEach((im,i)=>{
+      const col=i%cols,row=Math.floor(i/cols);
+      const left=x(col),upper=y(row),w=x(col+1)-left,h=y(row+1)-upper;
+      const dest=slots[i];
+      const dx=(dest?.left??head.left+left)-head.left, dy=(dest?.top??innerHeight)-top;
+      const dw=dest?.width||w,dh=dest?.height||h;
+      const W=Math.max(w,dw),H=Math.max(h,dh);
+      const tile=node('div','mo-piece');
+      tile.style.cssText=`width:${W}px;height:${H}px`;
+      tile.append(im);
+      wall.append(tile);
+      // The crop opens with the card. The photo keeps its aspect ratio throughout.
+      const pose=(x,y,width,height,radius,opacity,offset)=>({
+        transform:`translate(${x+(width-W)/2}px,${y+(height-H)/2}px)`,
+        clipPath:`inset(${(H-height)/2}px ${(W-width)/2}px round ${radius}px)`,
+        opacity,offset
+      });
+      const ease = 'cubic-bezier(.5,0,.18,1)';
+      const wait = 460, duration = 740;
+      moves.push(tile.animate([
+        pose(left,upper,w,h,0,1,0),
+        pose(left+4,upper+4,w-8,h-8,5,1,.19),
+        pose(dx,dy,dw,dh,12,1,.84),
+        pose(dx,dy,dw,dh,12,0,1)
+      ],{delay:wait,duration,easing:ease,fill:'both'}).finished);
+      // Match the first three covers to their real shelf. Other panels turn away as the rows open.
+      if (deck || i>2) {
+        im.animate([{transform:'scaleX(1)'},{transform:'scaleX(.005)'}],
+          {delay:wait+310+col*22,duration:245,easing:'ease-in',fill:'both'});
+      }
+    });
+    document.body.append(wall);
+    main.classList.add('mo-unfold');
+    Promise.all(moves).then(finish,finish);
+  },finish);
+}
+
+// All three layouts share the project records and the same reader.
 function views() {
   const layouts = node('div','mo-pictures mo-layouts');
   layouts.setAttribute('role','group');
@@ -747,17 +878,20 @@ function views() {
       top.append(title,node('span','mo-count',pad(entries.length)),s.up,s.down);
       s.cards = entries.map(({item,subject,year},i)=>{
         const card = node('button','mo-tile');
-        // A project shows its cover photograph; every other shelf shows the tile it has in its row.
+        // Keep the deck's previews independent of the flat rows and the project reader.
         const project = 'cover' in item;
-        const frame = node('span','mo-art ' + (!project || item.style==='mo-logo' || item.style==='mo-plot' ? item.style || '' : ''));
+        const style = !project || item.style==='mo-logo' || item.style==='mo-plot' ? item.style : '';
+        const frame = node('span','mo-art ' + (item.study ? 'mo-study' : style || ''));
         const picture = project ? item.cover : item.src;
-        if (picture) frame.append(image(picture,''));
+        if (picture) frame.append(image(picture,item.study || ''));
         if (picture && !project && item.position) frame.lastChild.style.objectPosition = item.position;
         if (!project && item.art) frame.append(item.art.cloneNode(true));
         const arrow = node('span','mo-enlarge','↗');
         arrow.setAttribute('aria-hidden','true');
-        frame.append(arrow);
-        card.append(frame,node('strong','',item.title));
+        const name = node('strong','',item.title);
+        // A floating control would obscure axis labels on narrow cards.
+        (item.study ? name : frame).append(arrow);
+        card.append(frame,name);
         if (project) {
           const meta = node('span','mo-meta');
           meta.append(node('span','',group.value==='year'?subject:item.org||subject),node('span','',year));
@@ -873,11 +1007,25 @@ function views() {
     for (const d of decks) d.show(value==='3d');
     for (const b of layouts.children) b.setAttribute('aria-pressed',String(b.dataset.layout===value));
   }
-  const choices = [['rows','2D'],['3d','3D'],['xr','XR']];
-  for (const [value,name] of choices) {
+  const choices = [
+    ['rows','2D',tr('Swipe left or right along a row.')],
+    ['3d','3D',tr('Swipe sideways between sections and up or down within a section.')],
+    ['xr','XR',phoneRoom ? tr('Tap the room, then drag to look around.') : tr('Drag to look around the room.')]
+  ];
+  for (const [value,name,hint] of choices) {
     const b = node('button','',name);
     b.dataset.layout = value;
+    b.title = hint;
+    b.setAttribute('aria-description',hint);
+    b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 48 32" fill="currentColor" aria-hidden="true">${layoutIcons[value]}</svg>`);
     b.onclick = () => {
+      if (value===layout) {
+        const demo = b.getAnimations({subtree:true});
+        if (demo.every(motion=>motion.playState==='finished')) {
+          for (const motion of demo) motion.play();
+        }
+        return;
+      }
       setLayout(value);
       const url = new URL(location.href);
       url.searchParams.set('layout',value);

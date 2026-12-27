@@ -1,18 +1,24 @@
-// The color palette (color or B&W) and brightness (light or dark) are independent.
-// Square starts in black and white. Vertical, Labs and Design start in colour.
-// A visitor's own choice is saved on their device and wins everywhere.
-// A theme (Ribbon, Monogram, Dial) keeps its own B&W and dark settings, so going back to Plain
-// brings back the page exactly as it was.
+// Page defaults never write a preference. Only a visitor's own choice follows them across pages.
 (() => {
   const root = document.documentElement;
-  let line = true;
-  let theme = 'light';
-  let cover = '';
-  let lineButton, themeButton;
-  let coverButtons = [];
   const covers = {ribbon: 'light', monogram: 'dark', dial: 'dark'};
+  const view = new URLSearchParams(location.search).get('view') || 'classic';
+  const labs = /\/lab(\.html)?$/.test(location.pathname);
+  const design = /\/design(\.html)?$/.test(location.pathname);
+  const mosaic = !labs && view === 'mosaic';
+  const pageCover = design ? 'ribbon' : mosaic ? 'monogram' : '';
+  const colourFirst = labs || design || mosaic || view === 'vertical';
+  let choice, modes;
+  let lineButton, themeButton, reset;
+  let coverButtons = [];
 
   function apply() {
+    // An explicit Plain choice has an empty name. A missing choice follows the page.
+    const cover = choice?.name ?? pageCover;
+    // A chosen pattern keeps its own switches. The page defaults share Plain's switches.
+    const settings = choice?.name ? choice : modes;
+    const line = settings.line ?? !colourFirst;
+    const theme = settings.theme ?? covers[cover] ?? (labs ? 'dark' : 'light');
     root.dataset.theme = theme;
     root.classList.toggle('line', line);
     if (cover) root.dataset.cover = cover;
@@ -22,63 +28,71 @@
     }
     lineButton?.setAttribute('aria-checked', String(line));
     themeButton?.setAttribute('aria-pressed', String(theme === 'dark'));
+    if (reset) reset.hidden = !choice && modes.line == null && !modes.theme;
   }
-  const view = new URLSearchParams(location.search).get('view') || 'classic';
-  const colourFirst = /\/(lab|design)(\.html)?$/.test(location.pathname) ||
-    (/\/((index|classic)(\.html)?)?$/.test(location.pathname) && view !== 'classic' && view !== 'guide');
+  function read(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
   function restore() {
-    cover = '';
+    choice = null;
     try {
-      const saved = JSON.parse(localStorage.getItem('cover'));
-      if (saved && Object.hasOwn(covers, saved.name)) {
-        cover = saved.name;
-        line = saved.line === true;
-        theme = saved.theme === 'dark' ? 'dark' : 'light';
-        apply();
-        return;
+      const saved = JSON.parse(read('cover'));
+      if (saved?.name === '') choice = saved;
+      else if (typeof saved?.name === 'string' && Object.hasOwn(covers, saved.name)) {
+        choice = {name: saved.name, line: saved.line === true, theme: saved.theme === 'dark' ? 'dark' : 'light'};
       }
     } catch {}
-    try {
-      const palette = localStorage.getItem('line');
-      line = palette === null ? !colourFirst : palette === 'on';
-      theme = localStorage.getItem('theme') || 'light';
-    } catch {}
+    const line = read('line'), theme = read('theme');
+    modes = {
+      line: line === null ? null : line === 'on',
+      theme: theme === 'light' || theme === 'dark' ? theme : null
+    };
     apply();
   }
   function save(key, value) {
     try {
-      if (cover) localStorage.setItem('cover', JSON.stringify({name: cover, line, theme}));
+      if (value === null) localStorage.removeItem(key);
       else localStorage.setItem(key, value);
     } catch {}
   }
   function chooseCover(name) {
-    if (name === cover) return;
-    if (!name) {
-      try { localStorage.removeItem('cover'); } catch {}
-      restore();
-      return;
+    if (name === choice?.name) return;
+    choice = {name};
+    if (name) {
+      choice.line = false;
+      choice.theme = covers[name];
+      save('private-pattern', name);
     }
-    cover = name;
-    line = false;
-    theme = covers[name];
-    save();
-    // Private opens with the same pattern.
-    try { localStorage.setItem('private-pattern', name); } catch {}
+    save('cover', JSON.stringify(choice));
+    apply();
+  }
+  function setMode(key, value) {
+    if (choice?.name) {
+      choice[key] = value;
+      save('cover', JSON.stringify(choice));
+    } else {
+      modes[key] = value;
+      save(key, key === 'line' ? (value ? 'on' : 'off') : value);
+    }
     apply();
   }
   restore();
   document.addEventListener('DOMContentLoaded', () => {
     lineButton = document.querySelector('.line-switch');
     themeButton = document.querySelector('.theme-toggle');
-    lineButton.addEventListener('click', () => {
-      line = !line;
-      save('line', line ? 'on' : 'off');
+    reset = document.querySelector('.appearance-reset');
+    reset?.querySelector('button').addEventListener('click', () => {
+      choice = null;
+      modes = {};
+      for (const key of ['cover', 'line', 'theme']) save(key, null);
       apply();
+      coverButtons.find(button => button.getAttribute('aria-pressed') === 'true')?.focus();
+    });
+    lineButton.addEventListener('click', () => {
+      setMode('line', !root.classList.contains('line'));
     });
     themeButton.addEventListener('click', () => {
-      theme = theme === 'dark' ? 'light' : 'dark';
-      save('theme', theme);
-      apply();
+      setMode('theme', root.dataset.theme === 'dark' ? 'light' : 'dark');
     });
     coverButtons = [...document.querySelectorAll('[data-cover-choice]')];
     for (const button of coverButtons) {
