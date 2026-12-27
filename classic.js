@@ -94,8 +94,11 @@ for(const [heading,items] of sections) {
   // The introduction is the new first page. The other languages do not have it yet, so there it stays here.
   for(const [id,label] of items) group.append(link(label,id==='main'&&document.documentElement.lang.startsWith('en')?'/':'#'+id));
 }
-// The minimal version is a page of its own: listed with the research sections, outside their reading order.
-chapterList.querySelector('[href="#publications"]').after(link(tr('Minimal version'),'/research.html'));
+// Minimal is another view of Research, so it shares its place in the reading order.
+// A browser may pair an earlier copy of the page with this script. That copy has no text here, so its link opens the separate page.
+const minimalResearch=document.getElementById('minimal-research')?.content.firstElementChild;
+const minimalHash=minimalResearch?'#questions/minimal':'/research.html';
+chapterList.querySelector('[href="#publications"]').after(link(tr('Minimal version'),minimalHash));
 function closePicker() {
   if(picker.getAttribute('aria-expanded')==='true') picker.setAttribute('aria-expanded','false');
 }
@@ -221,7 +224,10 @@ compactPapers.type='checkbox';
 compactPapers.setAttribute('role','switch');
 compactLabel.append(compactPapers);
 title.after(compactLabel);
-const minimalLink=link(tr('Minimal version'),'/research.html');
+// Reuse both reading views so switching preserves expanded questions and abstracts.
+let fullResearch;
+const researchScroll=new WeakMap();
+const minimalLink=link(tr('Minimal version'),minimalHash);
 minimalLink.className='minimal-link';
 title.after(minimalLink);
 let paperPage=0;
@@ -994,7 +1000,7 @@ function contactCards() {
 }
 
 function chapterContent(id,key,entryKey) {
-  if(id==='questions') return researchQuestions();
+  if(id==='questions') return fullResearch??=researchQuestions();
   if(id==='research') return currentProject ? projectDetail(currentProject,tab) : projectIndex();
   if(id==='main') return introduction(key);
   if(id==='highlights') return summaryList(all('.highlight'),item=>{
@@ -1087,7 +1093,7 @@ function layout() {
   flow.classList.remove('deck-tight','deck-paged');
   flow.style.transform='';
   // A live form must scroll normally, never split across paged columns mid-field.
-  if(flow.querySelector('.deck-intro,.deck-about,.project-videos,.project-gallery,.deck-questions,.mit-map,.paper-list,.coverflow,.deck-contact')) {page=0;pages=1;updateControls();return;}
+  if(flow.querySelector('.deck-intro,.deck-about,.project-videos,.project-gallery,.deck-questions,.minimal-research,.mit-map,.paper-list,.coverflow,.deck-contact')) {page=0;pages=1;updateControls();return;}
   // Publications and the writing shelves keep their briefs and page instead of shrinking to titles; so do
   // Skills on wide screens, where the marks would vanish in the title list.
   if(current!=='publications' && current!=='writing' && !(current==='skills' && innerWidth>=900) && flow.scrollHeight>frame.clientHeight+1) flow.classList.add('deck-tight');
@@ -1155,6 +1161,10 @@ function sectionTips() {
       ['.portfolio-nav [data-view="lab"]',tr('Open Labs for interactive experiments.')]
     ];
     case 'questions':
+      if(flow.contains(minimalResearch)) return [
+        ['.minimal-link',tr('Go back to the section overview.')],
+        ['.minimal-research a',tr('Open the paper here to read it in your browser.')]
+      ];
       if(!back.hidden) return [
         ['.mit-branch .mit-lead',tr('Choose a research group to explore its papers.')],
         ['.mit-actions [data-path="note"]',tr('Write your own question and save it with the sources you choose.')],list
@@ -1200,8 +1210,10 @@ function render(focus,startPage=0) {
   tab=currentProject&&['notes','how','references'].includes(sub)?sub:'';
   clearTimeout(previewTimer);previewTab=null;
   closePicker();page=startPage;
+  const minimal=location.hash===minimalHash;
+  const activeHash=minimal?minimalHash:'#'+current;
   for(const a of rail.querySelectorAll('a')) {
-    if(a.hash==='#'+current) a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    if(a.hash===activeHash) a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   }
   const openGroup=rail.querySelector('details[open]');
   if(openGroup&&!openGroup.querySelector('[aria-current]')) openGroup.open=false;
@@ -1211,11 +1223,12 @@ function render(focus,startPage=0) {
   pointDoor(bio);
   if(languages) languages.hidden=!home;
   const mit=current==='questions'&&key==='mit';
-  let content=mit?mediaMap(sub):chapterContent(current,key,entryKey);
+  let content=minimal?minimalResearch:mit?mediaMap(sub):chapterContent(current,key,entryKey);
   const entries=all('.deck-entry',content);entryCount=entries.length;
   entryIndex=entryKey&&/^\d+$/.test(entryKey)&&entries[Number(entryKey)-1]?Number(entryKey)-1:-1;
   const entryTitle=el=>text('h2,strong',el);
   if(home) title.replaceChildren(...document.querySelector('.hero-headline').cloneNode(true).childNodes);
+  else if(minimal) title.textContent=tr('Research');
   else if(mit) title.textContent='MIT Media Lab';
   else title.textContent=currentProject?text('.project-title',cards.get(currentProject)):entryIndex>=0?entryTitle(entries[entryIndex]):bio?tr('About me'):current==='contact'?text('.contact-headline'):label;
   compactLabel.hidden=current!=='publications'||entryIndex>=0;
@@ -1226,6 +1239,8 @@ function render(focus,startPage=0) {
     a.className='deck-entry-link';el.classList.add('deck-index-entry');el.prepend(a);
   });
   minimalLink.hidden=current!=='questions'||mit;
+  minimalLink.href=minimal?'#questions':minimalHash;
+  minimalLink.textContent=minimal?tr('Full version'):tr('Minimal version');
   back.hidden=!(mit||currentProject||entryIndex>=0||bio);back.href=route(base);
   back.textContent=currentProject?'← All projects':'← '+(current==='writing'?shelf.title:label);
   tabs.hidden=!currentProject;
@@ -1241,7 +1256,9 @@ function render(focus,startPage=0) {
     if(all('.writing-item',shelf.el).length>=MIN_COVERS) title.append(toggleButton(shelf.id,()=>render(false)));
   }
   shell.dataset.chapter=current;
-  flow.replaceChildren(content);flow.scrollTop=0;
+  const leaving=flow.firstElementChild;
+  if(leaving===minimalResearch||leaving===fullResearch) researchScroll.set(leaving,flow.scrollTop);
+  flow.replaceChildren(content);flow.scrollTop=researchScroll.get(content)||0;
   if(!home||!key) shell.querySelector('.deck-page').scrollTop=0;
   layout();
   if(focus) {

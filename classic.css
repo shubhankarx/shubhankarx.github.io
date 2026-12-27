@@ -610,12 +610,29 @@ html:not([data-theme="dark"]) .affiliations .delhi-mark{filter:brightness(0)}
  .deck-copy .deck-lead{font-size:1.02rem}
  .deck-copy>a{min-height:40px;display:inline-flex;align-items:center;margin-top:.4rem}
 }
-.deck-flow:has(.deck-about,.project-videos,.project-gallery,.deck-questions,.mit-map,.paper-list,.deck-contact){height:100%;overflow-y:auto}
+.deck-flow:has(.deck-about,.project-videos,.project-gallery,.deck-questions,.minimal-research,.mit-map,.paper-list,.deck-contact){height:100%;overflow-y:auto}
 .deck-heading:has(.paper-switch:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .paper-switch{display:flex;align-items:center;gap:.6rem;min-height:40px;font:500 .86rem var(--sans);cursor:pointer}
 .deck-heading:has(.minimal-link:not([hidden])){display:flex;flex-wrap:wrap;align-items:baseline;column-gap:clamp(1rem,2.4vw,2.2rem)}
 .deck-heading .minimal-link{padding:.6rem 0;font:500 .95rem var(--sans);text-decoration:underline;text-underline-offset:.2em}
 .deck-heading .minimal-link:hover{text-decoration-thickness:2px}
+/* Keep the reading column in the same window as the full Research view. */
+@font-face{font-family:'EB Garamond';font-weight:400 600;font-display:swap;src:url(/fonts/eb-garamond.woff2) format('woff2')}
+@font-face{font-family:'EB Garamond';font-style:italic;font-weight:400 500;font-display:swap;src:url(/fonts/eb-garamond-italic.woff2) format('woff2')}
+.minimal-research{max-width:840px;padding:.4rem .4rem 1rem;font:400 clamp(1.08rem,1rem + .18vw,1.18rem)/1.62 'EB Garamond',serif}
+.minimal-research section{padding:0}
+.minimal-research section+section{margin-top:clamp(1.6rem,4vh,2.5rem)}
+.minimal-research h2{font:500 1.36em/1.25 'EB Garamond',serif;margin:0;padding-bottom:.35em;border-bottom:1px solid var(--border)}
+.minimal-research .interests{margin-top:.7em}
+.minimal-research .paper{padding:1em 0}
+.minimal-research .paper+.paper{border-top:1px solid var(--border)}
+.minimal-research :is(.interests,.line){color:var(--muted)}
+.minimal-research .line,.minimal-research details{margin-top:.28em;font-size:.92em}
+.minimal-research :is(a,summary){color:var(--fg);cursor:pointer}
+.minimal-research a,.minimal-research summary:hover{text-decoration:underline;text-underline-offset:.2em}
+.minimal-research :is(a,summary):hover{color:var(--accent)}
+.minimal-research summary{width:fit-content}
+.minimal-research details p{margin-top:.45em}
 .paper-switch input{appearance:none;cursor:pointer;width:2.25rem;height:1.3rem;padding:.18rem;border:1px solid var(--muted);border-radius:1rem;background:var(--bg);color:var(--muted)}
 .paper-switch input::before{content:"";display:block;height:100%;aspect-ratio:1;border-radius:50%;background:currentColor}
 .paper-switch input:checked{border-color:var(--fg);background:var(--fg);color:var(--bg)}

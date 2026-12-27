@@ -55,24 +55,26 @@ footer { max-width: 900px; margin: 0 auto; padding: 20px 30px; border-top: 1px s
 
 <main>
 
+  <div class="top">
+    <h2>Research</h2>
+    <a id="full" href="/classic.html#questions">Full version</a>
+  </div>
+
+  <!-- MINIMAL_RESEARCH -->
   <section>
-    <div class="top">
-      <h2>Research</h2>
-      <a id="full" href="/classic.html#questions">Full version</a>
-    </div>
-    <p class="statement">My focus is human-computer interaction. My research is in AI and design. I want to create human-computer partnerships for invention, where people and AI co-adapt: each changes the other over time. The tools should be discoverable, appropriable and expressive, so they grow with a person’s skills and never replace them. My method is reification: I turn ideas into objects people can explore, reuse and make their own.</p>
+    <p class="statement">My focus is human-computer interaction. My research is in AI and design. I want to build intelligent research tools that help scientists notice when evidence warrants a change of direction. One measure of their success will be the questions researchers learn to ask when the tools are gone.</p>
   </section>
 
   <section>
     <h2>Research Interests</h2>
-    <p class="interests">Human-Computer Interaction, AI, Design, Human-Computer Partnerships, Reification</p>
+    <p class="interests">AI for scientific discovery, mixed-initiative interaction, human–AI co-adaptation, computational design</p>
   </section>
 
   <section>
     <h2>Working Papers</h2>
     <div class="paper">
       <p><strong>Shubhankar</strong> "Which References Survive a New Search? Reading Lists from Titles and Abstracts." <em>Unpublished working paper</em></p>
-      <p class="line">2026 · <a href="/paper.html?id=search">Read the paper</a></p>
+      <p class="line">2026 · 1,919 CHI papers · <a href="/paper.html?id=search">Read the paper</a> · <a href="/paper.html?id=search#counts">Check the counts</a></p>
       <details>
         <summary>Abstract</summary>
         <p>A writer sets a paper aside after searching by title. Will the paper still be there when the writer searches with an abstract? We replayed both searches for 1919 CHI papers against earlier proceedings. Direct text search recovered 2,885 recorded references from titles and 3,920 from abstracts. Only 1,750 of the original matches appeared in both lists. Following citations recovered more references from titles and fewer from abstracts than direct search. A rule that withheld lists on 327 abstracts accounted for much of this difference. Combining ranks from the first ten results of each search recovered more references than combining the first 60. On a matched sample of 1,360 papers this shorter combination also outperformed a learned reranker on both inputs. A subsequent check on 240 earlier papers repeated this pattern. These are historical references. Which sources a writer wants to keep remains a separate design question.</p>
@@ -80,7 +82,7 @@ footer { max-width: 900px; margin: 0 auto; padding: 20px 30px; border-top: 1px s
     </div>
     <div class="paper">
       <p><strong>Shubhankar</strong> "Asking for What Is Already There — A Paired Test of Source Use in a Writing Assistant." <em>Unpublished working paper</em></p>
-      <p class="line">2026 · <a href="/paper.html?id=sources">Read the paper</a></p>
+      <p class="line">2026 · 72 tasks across eight model settings · <a href="/paper.html?id=sources">Read the paper</a> · <a href="/paper.html?id=sources#example">Try the paired test</a></p>
       <details>
         <summary>Abstract</summary>
         <p>When should a writing assistant ask for evidence? We paired each request to report two participant counts with a version missing the second source. We drew 72 tasks from 216 CHI abstracts and varied response length, source selection and the use of a writing adapter on a small local model. When a question was the last worked example, 19 of 576 complete requests passed field and format checks. With a source missing, 362 of 576 responses asked a targeted question. Reversing the two examples raised complete-case passes to 413 but eliminated successful questions. Only 5 pairs passed in both states under the original order and none under the reversal. On 21 reserved tasks, giving the model only the example that matched the available evidence produced no paired successes. An editor can instead check the selected links directly, reserving questions for missing sources.</p>
@@ -92,7 +94,7 @@ footer { max-width: 900px; margin: 0 auto; padding: 20px 30px; border-top: 1px s
     <h2>Work in Progress</h2>
     <div class="paper">
       <p><strong>Shubhankar</strong> "Who Owes the Next Move? Recovering Pending Decisions Across Coding Agents."</p>
-      <p class="line">How can a developer running several coding agents tell which one is waiting for an answer?</p>
+      <p class="line">How can a developer tell whether an agent is asking for a decision or quoting the same question from a test case?</p>
     </div>
   </section>
 
@@ -100,12 +102,11 @@ footer { max-width: 900px; margin: 0 auto; padding: 20px 30px; border-top: 1px s
     <h2>Theses and Coursework</h2>
     <div class="paper">
       <p><strong>Shubhankar</strong> "Using Generative AI to Predict Data to Improve Latency at the Client." <em>Professional thesis</em></p>
-      <p class="line">HPC &amp; AI for Industry, Mines Paris-PSL (with smartTrade Technologies) · 2025 · <a href="/paper.html?id=smarttrade">Read the paper</a></p>
-      <p class="line">Uses generative AI to predict data ahead of time, to cut the delay a client sees.</p>
+      <p class="line">HPC &amp; AI for Industry, Mines Paris-PSL (with smartTrade Technologies) · 2025 · <a href="/paper.html?id=smarttrade">Read the thesis</a> · <a href="/lab.html#cockpit">Simulation</a></p>
     </div>
     <div class="paper">
       <p><strong>Shubhankar</strong> "Tune Crafter: Gesture-Based Control for AI Music Generation." <em>Master's Thesis</em></p>
-      <p class="line">Inria, Ex-Situ Lab, Université Paris-Saclay · 2024 · <a href="/paper.html?id=tune">Read the paper</a></p>
+      <p class="line">Inria, Ex-Situ Lab, Université Paris-Saclay · 2024 · <a href="/paper.html?id=tune">Read the thesis</a> · <a href="/classic.html#research/tune">Prototype</a></p>
       <details>
         <summary>Abstract</summary>
         <p>This thesis explores the understanding of digital music production tools, focusing on how increased transparency and intuitive design can improve the usability of digital music systems for musicians. As digital tools become increasingly integral to music creation, the ability for musicians to understand and interact effectively with these systems becomes critical. This research addresses the challenges associated with using complex software in creative workflows, in particular the need for tools that provide clear, understandable feedback and support for gesture-based interaction.</p>
@@ -113,6 +114,18 @@ footer { max-width: 900px; margin: 0 auto; padding: 20px 30px; border-top: 1px s
         <p>These insights inform the design concept and development of a prototype system that incorporates gesture-based controls to provide a more natural and engaging way for musicians to interact with digital music production environments. The design implications for the development of future digital music tools are: 1. Allow hands-free gestures for creating and modifying musical elements. 2. Support both predefined and user-created gestures, enhancing adaptability. 3. Facilitate intuitive layering and structuring of sound elements. 4. Enable smooth operations across channels with enhanced customization options. 5. Improve visualization capabilities for real-time adjustments and precise control.</p>
         <p>The findings highlight the importance of gestural interactions and the integration of explainability into the design of music production tools, not only to enhance user understanding, but also to support creative exploration and reduce the learning curve. The thesis concludes by proposing design principles for the development of future digital music tools that are more transparent, adaptable and responsive to the needs of contemporary musicians.</p>
       </details>
+    </div>
+    <div class="paper">
+      <p><strong>Shubhankar</strong> "When do more MPI processes help?" <em>Course benchmark</em></p>
+      <p class="line">Distributed linear algebra · <a href="/coursework/solver/">Benchmark results</a> · <a href="/lab.html#mpi-solver">Compare grid sizes</a></p>
+    </div>
+    <div class="paper">
+      <p><strong>Shubhankar</strong> "Measuring performance across unequal classes." <em>Course project</em></p>
+      <p class="line">Introduction to machine learning · <a href="/coursework/ml/">Validation results</a> · <a href="/lab.html#ml">Compare class recall</a></p>
+    </div>
+    <div class="paper">
+      <p><strong>Shubhankar</strong>, Amossé Hugo &amp; Aggab Maryam "EmoPlay." <em>Course project</em></p>
+      <p class="line">Interactive Machine Learning · 2024 · <a href="/papers/emoplay-slides.pdf">Slides</a> · <a href="/case/face-emotion-detector.html?mode=train#try">Train the classifier</a></p>
     </div>
     <div class="paper">
       <p>Karina &amp; <strong>Shubhankar</strong> "Collaborative Fusion Design: AI-Assisted Shared Sketching." <em>Course report</em></p>
@@ -132,6 +145,7 @@ footer { max-width: 900px; margin: 0 auto; padding: 20px 30px; border-top: 1px s
     </div>
   </section>
 
+  <!-- /MINIMAL_RESEARCH -->
 </main>
 
 <footer>© 2026 Shubhankar</footer>
