@@ -6,6 +6,8 @@ import { tr } from './square-text.js';
 
 const pages={
   home:[
+    ['.square-modes','Switch between the comic and the four interactive windows.'],
+    ['#comic a','Open a panel to visit that section.'],
     ['.seat .ball','Pull this to open a window, or press it for the next one.'],
     ['.pane.research h2','Press a window to look inside.'],
     ['.dock .sections','Open the list of sections.'],
