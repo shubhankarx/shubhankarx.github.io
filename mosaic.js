@@ -244,7 +244,6 @@ for (const source of all('.projects-grid > .project-card')) {
   const rank = first.includes(key) ? first.indexOf(key) : first.length;
   // The GPU coursework shows memory use. The separate implementation card shows the kernel diagram.
   const preview = key === 'gpu' ? projectFigure(key,'diagrams') : {src};
-  if (key === 'samsung') preview.style = 'mo-logo';
   if (['cockpit','mining','detector','gamma'].includes(key)) preview.style = 'mo-plot';
   groups[group].push({
     title:label(source,'.project-title'),source,rank,...preview,
