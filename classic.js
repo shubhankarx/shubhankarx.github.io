@@ -1,6 +1,7 @@
 import { projectScene } from './project-motion.js?v=mosaic-1';
 import { languageMarks } from './skill-marks.js';
 import { tr } from './square-text.js';
+import { mountDock } from './home/dock.js?v=strip-1';
 import { mountHelp } from './help.js?v=1';
 import { songPlayer } from './song-player.js';
 import { isOn as coverFlowOn, entries as writingEntries, toggleButton, buildCoverFlow, MIN_COVERS, lines } from './coverflow.js?v=mosaic-1';
@@ -49,23 +50,30 @@ function linksFrom(selector, root=document) {
 const contactForm=document.getElementById('contact-form');
 const aboutRoles=document.querySelector('.about-roles');
 
+// A browser may pair an earlier copy of the page with this script. That copy has no sidebar in it, so fetch the page again, once.
+const sidebar=document.getElementById('portfolio-dock');
+if(!sidebar&&!sessionStorage.getItem('page-again')) {
+  sessionStorage.setItem('page-again','1');
+  await fetch(location.href,{cache:'reload'});
+  location.reload();
+  await new Promise(()=>{});
+}
 const shell=node('div','classic-deck');
-shell.innerHTML='<div class="deck-layout"><nav class="deck-chapters">'+
-  `<div class="view-title">Square
-    <svg viewBox="0 0 48 48" fill="none" stroke-width="5" aria-hidden="true">
-      <path stroke="currentColor" d="M4 4h16v16H4zM28 28h16v16H28z"/>
-      <path stroke="var(--saffron)" d="M28 4h16v16H28zM4 28h16v16H4z"/>
-    </svg>
-  </div>`+
-  '<button class="chapter-picker" type="button" aria-expanded="false" aria-controls="chapter-list"></button>'+
-  '<div id="chapter-list"></div></nav><main class="deck-page" aria-label="Square portfolio">'+
+shell.innerHTML='<div class="deck-layout"><main class="deck-page" aria-label="Square portfolio">'+
   '<div class="deck-heading"><a class="deck-back" href="?view=classic#research">← All projects</a><h1 tabindex="-1"></h1><nav class="deck-tabs" aria-label="Project details" hidden></nav></div>'+
   '<div class="deck-window"><div class="deck-flow"></div></div></main></div>'+
   '<div class="deck-status"><span class="deck-counter" aria-live="polite" aria-atomic="true"></span>'+
   '<div class="deck-arrows"><button type="button">← <span></span></button><button type="button"><span></span> →</button></div>'+
   '<progress></progress></div>';
-const rail=shell.querySelector('.deck-chapters'), picker=rail.querySelector('.chapter-picker');
-const chapterList=rail.querySelector('#chapter-list');
+// The sidebar of the front page. Its links to these pages stay on this one, in this language.
+const rail=sidebar?sidebar.content.querySelector('.dock'):node('nav','dock');
+for(const a of rail.querySelectorAll('a[href^="/classic.html#"]')) a.setAttribute('href',a.getAttribute('href').slice('/classic.html'.length));
+// The other languages do not have the new first page yet, so there the introduction stays here.
+if(!document.documentElement.lang.startsWith('en')) rail.querySelector('a')?.setAttribute('href','#main');
+else rail.querySelector('a')?.setAttribute('href','/');
+rail.querySelector('a[href="#inside"]')?.setAttribute('href','/#inside');
+shell.querySelector('.deck-layout').prepend(rail);
+const dock=sidebar&&mountDock(rail);
 const title=shell.querySelector('h1'), back=shell.querySelector('.deck-back');
 const frame=shell.querySelector('.deck-window'), flow=shell.querySelector('.deck-flow');
 const counter=shell.querySelector('.deck-counter'), progress=shell.querySelector('progress');
@@ -81,80 +89,27 @@ next.querySelector('span').textContent=tr('Next');
 previous.setAttribute('aria-label',tr('Previous page'));
 next.setAttribute('aria-label',tr('Next page'));
 progress.setAttribute('aria-label',tr('Section progress'));
-rail.setAttribute('aria-label',tr('Sections'));
-picker.textContent=tr('Sections');
-for(const [heading,items] of sections) {
-  let group=chapterList;
-  if(heading) {
-    group=node('details','chapter-group');
-    group.setAttribute('name','square-sections');
-    group.append(node('summary','',heading));
-    chapterList.append(group);
-  }
-  // The introduction is the new first page. The other languages do not have it yet, so there it stays here.
-  for(const [id,label] of items) group.append(link(label,id==='main'&&document.documentElement.lang.startsWith('en')?'/':'#'+id));
-}
 // Minimal is another view of Research, so it shares its place in the reading order.
 // A browser may pair an earlier copy of the page with this script. That copy has no text here, so its link opens the separate page.
 const minimalResearch=document.getElementById('minimal-research')?.content.firstElementChild;
 const minimalHash=minimalResearch?'#questions/minimal':'/research.html';
-chapterList.querySelector('[href="#publications"]').after(link(tr('Minimal version'),minimalHash));
-function closePicker() {
-  if(picker.getAttribute('aria-expanded')==='true') picker.setAttribute('aria-expanded','false');
-}
-picker.onclick=()=>{
-  if(picker.getAttribute('aria-expanded')==='true') return closePicker();
-  const group=chapterList.querySelector('details[open]');
-  if(group) group.open=false;
-  picker.setAttribute('aria-expanded','true');
-  chapterList.scrollTop=0;
-};
-chapterList.addEventListener('click',event=>{
-  if(event.target.closest('a')) closePicker();
-  // In the sidebar, opening a group also shows its first section. The phone menu stays open to choose from.
-  const summary=event.target.closest('summary');
-  if(!summary||summary.parentElement.open||picker.getAttribute('aria-expanded')==='true') return;
-  const first=summary.nextElementSibling.hash;
-  if(location.hash!==first) {history.pushState(null,'',first);render(false);}
-});
-function dismissPicker(event) {
-  if(!rail.contains(event.target)) closePicker();
-}
-document.addEventListener('pointerdown',dismissPicker);
-document.addEventListener('focusin',dismissPicker);
 const skips=document.querySelector('.skip-link');
 const identity=node('p','intro-identity',text('.hero-label'));
 const aboutLink=link('',route('main/bio'));
 aboutLink.className='intro-about';
-aboutLink.append(node('span','intro-portrait'),node('em','',tr('From code to poetry')),node('span','about-label',tr('About me')));
+aboutLink.append(node('span','intro-portrait'),node('em','',tr('From code to poetry')));
+aboutLink.setAttribute('aria-label',tr('About me'));
 
-// The door: a still of the desk room under the last rail entry. It leads to About me, and from
-// About me into the room itself. Without the rail, About me shows a banner (deskEntry) for that.
+// About me opens with a banner into the room.
 const touchPhone=navigator.maxTouchPoints>0 && matchMedia('(max-width: 767px), (max-height: 500px) and (pointer: coarse)').matches;
-let deskWords=touchPhone?tr('Look around the room'):tr('Open the 3D room');
-let doorToDesk=false;
-const door=link('',route('main/bio'));
-door.className='room-door';
-const roomCard=node('span','room-card');
-const badge=node('span','room-badge',tr('3D'));
-const caption=node('span','room-caption');
-const doorTitle=node('strong','',tr('About me')), doorNote=node('small','',tr('Step into my room'));
-caption.append(doorTitle,doorNote);
-// A paper bird flies out of the room and back in: the picture is a place, not a photograph.
+// A paper bird flies through it: the picture is a place, not a photograph.
 function roomBird() {
   const bird=node('span','room-bird');
   bird.setAttribute('aria-hidden','true');
   bird.innerHTML='<svg viewBox="-5 -7.5 10 15"><path d="M4.2 0Q1.6-1.3-2.8-6.2Q-2.5-2.4-.8-.6L-3.8 0L-.8.6Q-2.5 2.4-2.8 6.2Q1.6 1.3 4.2 0Z"/></svg>';
   return bird;
 }
-const doorBird=roomBird();
-let flightStart=0;
-doorBird.addEventListener('animationstart',event=>{if(event.target===doorBird) flightStart=performance.now();});
-doorBird.addEventListener('animationiteration',event=>{if(event.target===doorBird) flightStart=performance.now();});
-roomCard.append(doorBird,badge,caption);
-door.append(roomCard);
-chapterList.after(door);
-// Where I worked and studied. A tall window has room under the door; elsewhere the marks follow the introduction.
+// Where I worked and studied. The marks follow the introduction.
 function placeMarks() {
   const marks=document.querySelector('.hero-inner .affiliations').cloneNode(true);
   for(const [name,file,entry,label] of [
@@ -170,44 +125,13 @@ function placeMarks() {
   for(const a of marks.children) a.title=a.querySelector('img').alt+' · '+text('span',a);
   return marks;
 }
-const railMarks=placeMarks();
-railMarks.classList.add('rail-marks');
-door.after(railMarks);
-function pointDoor(toDesk) {
-  doorToDesk=toDesk;
-  door.setAttribute('href',toDesk?'/desk.html#xr':route('main/bio'));
-  doorTitle.textContent=toDesk?deskWords:tr('About me');
-  doorNote.hidden=toDesk;
-  door.classList.toggle('to-desk',toDesk);
-}
-door.onpointermove=event=>{
-  if(event.pointerType==='touch') return;
-  const bounds=door.getBoundingClientRect();
-  const x=(event.clientX-bounds.left)/bounds.width-.5;
-  const y=(event.clientY-bounds.top)/bounds.height-.5;
-  roomCard.style.setProperty('--yaw',(x*10+2)+'deg');
-  roomCard.style.setProperty('--pitch',(-y*8-2)+'deg');
-};
-door.onpointerleave=()=>{roomCard.style.removeProperty('--yaw');roomCard.style.removeProperty('--pitch');};
-// Reaching for the room sends the bird out at once, unless it is already in the air.
-door.onpointerenter=()=>{
-  if(!doorToDesk||performance.now()-flightStart<7000) return;
-  doorBird.style.animation='none';
-  doorBird.offsetWidth;
-  doorBird.style.animation='';
-};
 
 const deskEntry=link('','/desk.html#xr');
 deskEntry.className='desk-entry';
-const deskAction=node('span','desk-action',deskWords);
+const deskAction=node('span','desk-action',touchPhone?tr('Look around the room'):tr('Open the 3D room'));
 deskEntry.append(roomBird(),deskAction);
 navigator.xr?.isSessionSupported?.('immersive-vr').then(supported=>{
-  if(supported) {
-    badge.textContent=tr('XR');
-    deskWords=tr('Enter in XR');
-    deskAction.textContent=deskWords;
-    pointDoor(doorToDesk);
-  }
+  if(supported) deskAction.textContent=tr('Enter in XR');
 }).catch(()=>{});
 title.before(identity);
 title.after(aboutLink);
@@ -1209,18 +1133,13 @@ function render(focus,startPage=0) {
   if(currentProject) lastProject=currentProject;
   tab=currentProject&&['notes','how','references'].includes(sub)?sub:'';
   clearTimeout(previewTimer);previewTab=null;
-  closePicker();page=startPage;
+  page=startPage;
   const minimal=location.hash===minimalHash;
-  const activeHash=minimal?minimalHash:'#'+current;
-  for(const a of rail.querySelectorAll('a')) {
-    if(a.hash===activeHash) a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
-  }
-  const openGroup=rail.querySelector('details[open]');
-  if(openGroup&&!openGroup.querySelector('[aria-current]')) openGroup.open=false;
   const label=chapters[sectionIndex()][1], bio=current==='main'&&key==='bio';
   const home=current==='main'&&!bio;
+  const place=minimal?minimalHash:bio?'#main/bio':'#'+current;
+  dock?.stay(home?0:Array.from(rail.querySelectorAll('a')).findIndex(a=>a.getAttribute('href')===place));
   shell.classList.toggle('deck-home',home);
-  pointDoor(bio);
   if(languages) languages.hidden=!home;
   const mit=current==='questions'&&key==='mit';
   let content=minimal?minimalResearch:mit?mediaMap(sub):chapterContent(current,key,entryKey);
@@ -1330,12 +1249,7 @@ frame.addEventListener('touchend',event=>{
 addEventListener('keydown',event=>{
   if(event.defaultPrevented||event.altKey||event.metaKey||event.ctrlKey||event.shiftKey) return;
   if(event.target.closest('select,input,textarea,video,.project-gallery,#flock-dock,.portfolio-nav')) return;
-  if(event.key==='Escape'&&rail.contains(event.target)) {
-    const group=rail.querySelector('details[open]');
-    if(picker.getAttribute('aria-expanded')==='true') {closePicker();picker.focus();}
-    else if(group) {group.open=false;group.querySelector('summary').focus();}
-    return;
-  }
+  if(event.key==='Escape'&&rail.contains(event.target)) return;
   if(pagingPublications()&&(event.key==='ArrowDown'||event.key==='ArrowUp')) {
     event.preventDefault();turnPage(event.key==='ArrowDown'?1:-1);
   }

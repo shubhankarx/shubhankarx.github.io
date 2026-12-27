@@ -1,6 +1,6 @@
 /* The chat window, as it is styled in classic.css. chat.js builds the window.
    Only its place differs: here it opens above its button. */
-.chat-window { box-sizing:border-box;width:380px;height:min(560px,calc(100dvh - 150px));position:fixed;inset:auto auto 64px max(clamp(20px,4vw,64px),calc(50vw - 756px));z-index:300;margin:0;padding:0;overflow:hidden;border:1.5px solid var(--fg);border-radius:16px;background:var(--bg);color:var(--fg);box-shadow:0 18px 55px color-mix(in srgb,var(--fg) 20%,transparent) }
+.chat-window { box-sizing:border-box;width:380px;height:min(560px,calc(100dvh - 150px));position:fixed;inset:auto max(16px,env(safe-area-inset-right)) 52px auto;z-index:300;margin:0;padding:0;overflow:hidden;border:1.5px solid var(--fg);border-radius:16px;background:var(--bg);color:var(--fg);box-shadow:0 18px 55px color-mix(in srgb,var(--fg) 20%,transparent) }
 .chat-window:popover-open { display:grid;grid-template-rows:auto minmax(0,1fr) auto auto }
 .chat-window button,.chat-window form,.chat-window input { font:inherit }
 .chat-window__footer,.chat-window__form,.chat-window__head { padding:12px 14px;border-bottom:1px solid var(--border) }
@@ -19,3 +19,6 @@
 .chat-window__footer { border-bottom:0;color:var(--muted);font-size:.8rem }
 .chat-message a,.chat-window__footer a { color:inherit;text-decoration:underline;text-underline-offset:.2em }
 @media (max-width: 600px) { .chat-window { width: auto; inset: auto 8px 8px; height: min(75dvh, 560px); } .chat-window__head { padding-block: 6px; } }
+/* The button is alone in its corner here. */
+.flock-dock > .chat-open:only-child { border-left: 0; }
+@media (max-width: 700px) { .flock-dock:has(> .chat-open:only-child) { position: fixed; bottom: 0; right: max(16px, env(safe-area-inset-right)); } body > .flock-dock > .chat-open:only-child { position: static; border: 0; } }

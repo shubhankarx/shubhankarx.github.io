@@ -11,7 +11,7 @@ const pages={
     ['.seat .ball','Pull this to open a window, or press it for the next one.'],
     ['.pane.research h2','Press a window to look inside.'],
     ['.dock .sections','Open the list of sections.'],
-    ['.strip .chat-open','Ask a question about my work.'],
+    ['.chat-open','Ask a question about my work.'],
     ['.strip .inside','See what each page is about.']
   ],
   lab:[

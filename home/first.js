@@ -10,7 +10,7 @@ import opening from './opening.js';
 const root = document.documentElement, first = one('.first'), square = one('#square'), mark = one('.mark'), seat = one('.seat'), ball = one('.ball'), below = one('.below'), news = one('#news');
 const panes = Object.fromEntries(all('.pane').map(pane => [pane.dataset.pane, pane])), names = Object.keys(panes);
 const doors = Object.fromEntries(names.map(name => [name, one('.door', panes[name])]));
-const intro = one('.intro'), title = one('h1'), word = one('h1 em'), contents = one('.contents'), hang = one('.hang');
+const intro = one('.intro'), title = one('h1'), word = one('h1 em'), hang = one('.hang');
 let wide = innerWidth > 1020;
 
 // ——— The crossing. Everything on the page is worked out from where it is: u across, v down, both from 0 to 1. ———
@@ -75,7 +75,7 @@ function measure() {
   const tall = hang.offsetHeight;
   hang.style.bottom = '';
   const widest = Math.max(...[...range.getClientRects()].map(line => line.width));
-  Object.assign(type, {name: wide ? contents.offsetTop + contents.offsetHeight + one('.role').offsetHeight + 10 : 0, high: title.offsetHeight, most: hold(intro.clientWidth / widest, 1, 1.24), hang: tall});
+  Object.assign(type, {name: wide ? one('.wordmark').offsetTop + one('.wordmark').offsetHeight + one('.role').offsetHeight + 10 : 0, high: title.offsetHeight, most: hold(intro.clientWidth / widest, 1, 1.24), hang: tall});
   Object.assign(home, {x: box.left - base.left, y: box.top - base.top, line: one('.wire').getBoundingClientRect().top - base.top, left: title.getBoundingClientRect().left - base.left, long: word.offsetWidth, end: wide ? box.left - base.left - 12 : base.width - 14});
   // The ring round the ball is made of the four windows' own corners.
   const half = G / 2 + 1.5, r = 42, a = Math.sqrt(r * r - half * half);
@@ -99,7 +99,6 @@ function place() {
   // Pulled very low, the introduction reaches the foot of the page, and its last row gives way.
   set('--fits', wide ? hold(1 + (H - line - type.hang) / 24) : 1);
   set('--name', wide ? hold((fit - .5) * 10) : 1);
-  contents.inert = wide && fit < .52;
   set('--lean', `${hold((u - .5) * -26 - cross.du * 5, -16, 16)}deg`);
   const most = Math.max(...names.map(name => grown(name)));
   set('--here', hold((.8 - most) / .3));
@@ -368,7 +367,6 @@ addEventListener('squarechange', () => {
   cross.du = cross.dv = 0;
   show(null, false);
   for (const key of ['wire', 'size', 'lift', 'fits', 'name', 'lean', 'here']) first.style.removeProperty('--' + key);
-  contents.inert = false;
 });
 show(null, false);
 inks();

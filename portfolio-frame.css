@@ -78,7 +78,8 @@ img { display: block; max-width: 100%; }
   font: 500 .82rem var(--sans);
 }
 .flock-tab:hover, .flock-options summary:hover { color: var(--accent); }
-.chat-open { display: inline-flex; gap: 8px; align-items: center; padding: 0 13px env(safe-area-inset-bottom); border-right: 1px solid var(--border); font: 500 .82rem var(--sans); }
+/* "Ask me" is last, so it keeps the bottom right corner on every page, whatever stands beside it. */
+.chat-open { order: 1; box-sizing: border-box; min-height: 44px; color: var(--fg); text-decoration: none; display: inline-flex; gap: 8px; align-items: center; padding: 0 13px env(safe-area-inset-bottom); border-left: 1px solid var(--border); font: 500 .82rem var(--sans); }
 .chat-face { width: 28px; height: 28px; flex: none; }
 /* The open chat lies above the page, out of B&W mode's reach, so its faces keep their colours. */
 html.line .chat-window img { filter: none; }
@@ -142,6 +143,8 @@ html[data-theme="dark"] :is(.chat-face, .chat-faces img, .chat-window__face svg)
   }
   .flock-state { font-size: .75rem; }
   .chat-open span { display: none; }
+  /* The dock ends the page here, but "Ask me" stays in its corner. */
+  body > .flock-dock .chat-open { position: fixed; z-index: 90; bottom: 0; right: max(16px, env(safe-area-inset-right)); background: var(--card-bg); border: 1px solid var(--border); border-bottom: 0; border-radius: 9px 9px 0 0; }
   .flock-panel select,
   .flock-panel .flock-reset,
   .flock-off-hint button {

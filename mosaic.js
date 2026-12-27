@@ -193,7 +193,7 @@ function pageItem(title, src, url) {
       const doc = frame.contentDocument;
       if (!doc) return;
       const style = node('style');
-      style.textContent = '.nav,.flock-dock,#flock-sky,.social-links,.paper-page>header,.deck-status,.deck-chapters,.lang-offer{display:none!important}' +
+      style.textContent = '.nav,.flock-dock,#flock-sky,.social-links,.paper-page>header,.deck-status,.dock,.lang-offer{display:none!important}.deck-page{padding-left:clamp(18px,5vw,90px)!important}' +
         '.deck-layout,.classic-deck{grid-template: minmax(0,1fr) / minmax(0,1fr)!important}' +
         '.deck-flow{height:100%;overflow-y:auto;columns:auto!important;transform:none!important}.course-body{padding-top:16px!important}';
       doc.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented) reader.close(); });
