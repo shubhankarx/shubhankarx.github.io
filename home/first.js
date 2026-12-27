@@ -61,7 +61,7 @@ function inks() {
 }
 
 function measure() {
-  if (root.dataset.square === 'comic') return;
+  if (root.dataset.square !== 'windows') return;
   wide = innerWidth > 1020;
   W = square.clientWidth; H = square.clientHeight;
   G = parseFloat(getComputedStyle(square).columnGap) || 9;
@@ -244,7 +244,7 @@ function enter(name, href = doors[name].href) {
   }, 230);
 }
 cover.addEventListener('click', event => {
-  if (root.dataset.square === 'comic') return;
+  if (root.dataset.square !== 'windows') return;
   const link = event.target.closest('a[data-door]');
   if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
   event.preventDefault();
@@ -336,7 +336,7 @@ function drawView(view, size, ms, moving) {
   return view.busy = drawing || resized || view.tone !== tone || hand.on > 0 && hand.on < 1 || view.bloom < 1;
 }
 function frame(time) {
-  if (root.dataset.square === 'comic') { running = false; return; }
+  if (root.dataset.square !== 'windows') { running = false; return; }
   const ms = Math.min(48, Math.max(1, time - last));
   last = time;
   let busy = false;
@@ -360,7 +360,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) wake
 // Nothing is drawn while the square is off screen.
 new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; wake(); }).observe(square);
 
-// Do not let an expanded window move the comic's headline or hide the introduction.
+// Do not let an expanded window move another view’s headline or hide the introduction.
 addEventListener('squarechange', () => {
   if (root.dataset.square === 'windows') return measure();
   cross.u = cross.v = .5;

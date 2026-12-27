@@ -17,7 +17,7 @@
     const cover = choice?.name ?? pageCover;
     // A chosen pattern keeps its own switches. The page defaults share Plain's switches.
     const settings = choice?.name ? choice : modes;
-    const line = settings.line ?? !(colourFirst || root.dataset.square === 'comic');
+    const line = settings.line ?? !(colourFirst || ['comic', '2099'].includes(root.dataset.square));
     const theme = settings.theme ?? covers[cover] ?? (labs ? 'dark' : 'light');
     root.dataset.theme = theme;
     root.classList.toggle('line', line);

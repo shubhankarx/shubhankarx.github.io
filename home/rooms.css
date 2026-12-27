@@ -1,0 +1,132 @@
+/* 2099 shares the comic's footprint. Each picture is a link, with a separate control to look inside. */
+#rooms, #room-viewer {
+  button { border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+}
+#cover #rooms {
+  gap: 1.09%; container-type: inline-size; color: white;
+  svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+  .room { position: relative; isolation: isolate; overflow: hidden; background: #20242a; }
+  a, img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  img { object-fit: cover; }
+  a::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--end, to bottom), #060a10bd, #060a1045 18%, transparent 35%); }
+  a span {
+    position: absolute; left: 5%; top: 4%; z-index: 1; display: flex; align-items: center; gap: 1cqw;
+    font: 400 4.26cqw/1 var(--serif); letter-spacing: -.02em; text-shadow: 0 1px 6px #0005;
+  }
+  a svg { width: 2.6cqw; height: 2.6cqw; stroke-width: 2.4; }
+  button { position: absolute; right: 1.6%; top: 2%; z-index: 2; display: grid; place-items: center; width: max(40px, 5.5cqw); aspect-ratio: 1; }
+  button svg {
+    width: max(30px, 4.35cqw); height: auto; aspect-ratio: 1; padding: 16%; stroke-width: 1.7;
+    background: #1114; border: 1px solid #fff9; border-radius: 50%;
+  }
+  button:is(:hover, :focus-visible) svg { background: #131313c7; }
+  :is(a, button):focus-visible { outline-color: white; outline-offset: -3px; }
+  .room:nth-child(even) a span { left: auto; right: 5%; }
+  .room:nth-child(even) button { left: 1.6%; right: auto; }
+  .room:nth-child(n+3) { --end: to top; }
+  .room:nth-child(n+3) a span { top: auto; bottom: 5%; }
+  .room:nth-child(n+3) button { top: auto; bottom: 2%; }
+  @media (prefers-reduced-motion: no-preference) {
+    a svg { transition: transform .2s; }
+    a:is(:hover, :focus-visible) svg { transform: translate(8%, -8%); }
+  }
+  @media (max-width: 600px) {
+    a span { font-size: 5.3cqw; gap: 1.3cqw; top: 7%; }
+    a svg { width: 3.4cqw; height: 3.4cqw; }
+    .room:nth-child(n+3) a span { bottom: 7%; }
+  }
+  @media (max-width: 374px) {
+    a span { font-size: 4.9cqw; }
+    button { top: 0; right: 0; }
+    .room:nth-child(even) button { left: 0; }
+    .room:nth-child(n+3) button { bottom: 0; }
+  }
+}
+
+/* Enlarged room. Each point in the scene also has a button in the list. */
+html:has(#room-viewer[open]) { overflow: hidden; }
+html.line #room-viewer { filter: grayscale(1); }
+#room-viewer {
+  margin: auto; padding: 0; border: none; background: var(--bg); color: var(--fg); box-shadow: 0 24px 84px #0006;
+  width: min(96vw, 87svh + 332px, 1290px); max-width: 96vw; max-height: 96svh; font: 400 16px/1.3 var(--sans);
+  &::backdrop { background: rgb(12 14 16 / 78%); }
+  .viewer { display: grid; grid-template-columns: minmax(0, 1fr) 332px; align-items: stretch; }
+  .scene { align-self: center; position: relative; background: #141419; isolation: isolate; }
+  .scene img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+  .scene button { position: absolute; width: 44px; height: 44px; display: grid; place-items: center; transform: translate(-50%, -50%); color: white; border-radius: 50%; }
+  .scene button::before { content: ""; width: 12px; height: 12px; border: 2px solid white; border-radius: 50%; background: #14151655; box-shadow: 0 0 0 6px #0b0c0e77, 0 1px 6px #0008; }
+  .scene button:is([aria-pressed=true], :hover, :focus-visible)::before { background: #d5391b; box-shadow: 0 0 0 7px #ffffff65, 0 2px 6px #0005; }
+  .scene button span { position: absolute; bottom: 95%; font-size: 14px; border-radius: 2px; background: #1a1a1a; white-space: nowrap; padding: 4px 9px; visibility: hidden; }
+  .scene button:is(:hover, :focus-visible) span { visibility: visible; }
+  .scene button:focus-visible { outline: 3px solid white; }
+  .side { display: flex; flex-direction: column; gap: 15px; padding: 24px; min-width: 0; }
+  header, footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  h2 { font: 400 36px/1.1 var(--serif); letter-spacing: -.03em; }
+  a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  header button, footer button { border: 1px solid var(--border); width: 42px; height: 42px; flex-shrink: 0; border-radius: 50%; font: 400 23px/1 Arial; }
+  .side button:is(:hover, :focus-visible) { background: var(--tag-bg); }
+  .picker { display: flex; gap: 6px; flex-wrap: wrap; }
+  .picker button { font-size: 14px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 4px; }
+  .picker button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .detail { flex: 1; display: grid; align-content: center; gap: 20px; text-align: center; perspective: 720px; padding: 5px 0; }
+  h3 { font: 400 26px/1.1 var(--serif); text-wrap: balance; letter-spacing: -.02em; }
+  .detail a { justify-self: center; font-size: 16px; text-decoration: underline; text-underline-offset: 5px; padding: 5px; }
+  .item { display: grid; place-items: center; min-height: 96px; transform-style: preserve-3d; }
+  .item > * { filter: drop-shadow(3px 12px 9px #15141429); transform: rotateX(6deg) rotateY(-9deg) rotateZ(-4deg); }
+  .item img { max-height: min(26svh, 218px); max-width: 95%; object-fit: contain; display: block; }
+  .photos { border: 10px solid white; border-bottom-width: 25px; }
+  .books { border-left: 4px solid #333; box-shadow: 5px 1px 0 #efeee2, 7px 2px 0 #444; }
+  .record {
+    width: min(22svh, 190px); aspect-ratio: 1; border-radius: 50%; border: 3px solid #171719;
+    background: radial-gradient(circle, #eee 1.7%, #a82822 2% 26%, transparent 26.6%),
+      conic-gradient(from 22deg, #fff0, #fff4, #fff0 20%, #fff0 48%, #fff3 55%, #fff0 68%),
+      repeating-radial-gradient(#111 0 1px, #303032 2px, #17171a 3px);
+  }
+  .keys { display: flex; gap: 2px; padding: 14px 9px 7px; max-width: 100%; width: 230px; height: 93px; background: #212326; border-radius: 4px; }
+  .keys span { position: relative; flex: 1; background: #f2efe8; border-bottom: 5px solid #c1bbb4; border-radius: 0 0 3px 3px; }
+  .keys span[data-black]::after { content: ""; position: absolute; width: 65%; left: 76%; height: 64%; z-index: 2; background: #181818; box-shadow: 0 3px 1px #64615b; }
+  .notebook {
+    display: grid; place-items: center; width: 205px; height: 143px; border: 5px solid #4b3526; border-radius: 9px; color: #1a1a18; font: italic 58px var(--serif);
+    background: linear-gradient(90deg, #fff0, #0001 49%, #bdb7ab 50%, #fff0 60%), repeating-linear-gradient(#fffdf4 0 11px, #bfd1cd 12px);
+  }
+  footer { border-top: 1px solid var(--border); padding-top: 15px; margin-top: auto; }
+  footer a { font-weight: 500; margin-right: auto; }
+  :is(button, a):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  @media (min-width: 801px) {
+    .picker:has(button:nth-child(5)) { gap: 4px; }
+    .picker:has(button:nth-child(5)) button { padding: 9px 5px; font-size: 13px; }
+  }
+  @media (max-width: 800px), (max-height: 565px) {
+    .side { gap: 6px; padding: 10px 13px; }
+    h2 { font-size: 26px; }
+    .picker { gap: 4px; }
+    .picker button { font-size: 13px; padding: 6px; }
+    .detail { grid-template-columns: 30% 1fr; gap: 4px 10px; text-align: left; align-items: center; }
+    h3 { font-size: 20px; align-self: end; }
+    .detail a { justify-self: start; font-size: 15px; align-self: start; padding-left: 0; }
+    .item { grid-row: 1 / 3; min-height: 74px; }
+    .item img { max-height: 86px; }
+    .record { width: 72px; }
+    .keys, .notebook { width: 100%; height: 57px; padding: 6px; gap: 1px; font-size: 27px; }
+    footer { padding-top: 6px; }
+    .scene button span { display: none; }
+  }
+  @media (max-width: 800px) and (orientation: portrait), (max-width: 665px) {
+    width: min(94vw, 600px);
+    .viewer { display: block; }
+    .side { padding: 14px 17px; gap: 10px; }
+    h2 { font-size: 28px; }
+    header button { position: absolute; z-index: 1; top: 8px; right: 8px; background: var(--bg); box-shadow: 1px 1px 5px #0002; }
+    .picker { gap: 5px; }
+    .picker button { padding: 8px 7px; font-size: 14px; }
+  }
+  @media (max-width: 374px) {
+    .side { padding: 10px; gap: 7px; }
+    .picker { gap: 3px; }
+    .picker button { font-size: 13px; padding: 9px 5px; }
+    h3 { font-size: 19px; }
+    .detail a { font-size: 14px; }
+    .photos { border-width: 4px; border-bottom-width: 10px; }
+  }
+}
