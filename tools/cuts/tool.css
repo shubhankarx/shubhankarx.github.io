@@ -1,0 +1,64 @@
+.tool .cut-bench {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--sans);
+  isolation: isolate;
+  container-type: inline-size;
+}
+.tool .cut-bench canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  outline-offset: -4px;
+}
+.tool .cut-caption {
+  position: absolute;
+  inset: auto 5% 4%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font: 400 clamp(13px, 2.2cqw, 17px)/1.2 var(--sans);
+  pointer-events: none;
+}
+.tool .cut-caption button {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: 3px 0 3px 12px;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.tool .cut-caption button:disabled {
+  visibility: hidden;
+}
+.tool .cut-link {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 2px 5px;
+  font: 500 clamp(12px, 2.1cqw, 17px)/1.12 var(--sans);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .15em;
+  white-space: nowrap;
+  touch-action: pan-y;
+}
+.tool .cut-bench :focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 2px;
+}
+.tool .cut-link {
+  font-family: var(--view-serif), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(14px, 2.7cqw, 22px);
+}
+:host([data-still]) .cut-caption { display: none; }

@@ -1,0 +1,46 @@
+.tool .gear-plate {
+  position:absolute; inset:0; margin:auto; overflow:hidden; isolation:isolate;
+  container-type:inline-size; background:var(--gear-bg); color:var(--gear-fg);
+  font-family:var(--sans); user-select:none;
+}
+.tool .gear-plate canvas {
+  position:absolute; inset:0; width:100%; height:100%; touch-action:pan-y;
+}
+.tool .gear-link {
+  position:absolute; z-index:1; transform:translateY(-50%); color:var(--gear-fg);
+  font:normal max(15px,3.1cqw)/1.2 var(--view-serif),var(--serif),serif;
+  letter-spacing:-.035em; text-decoration:none; white-space:nowrap; background:var(--gear-bg);
+}
+.tool .gear-link.right { transform:translate(-100%,-50%); }
+.tool .gear-link::after { content:'↗'; display:inline-block; font:normal max(12px,1.8cqw)/1 var(--sans); margin-left:.25em; vertical-align:.26em; }
+.tool .gear-link:hover { text-decoration:underline; text-underline-offset:.13em; }
+.tool .gear-controls {
+  position:absolute; right:5.1%; bottom:3.1%; display:flex; align-items:center; gap:2.2cqw;
+}
+.tool .gear-controls button {
+  background:var(--gear-bg); border:0; color:var(--gear-fg); font:normal max(13px,2.15cqw)/1 var(--sans);
+  cursor:pointer; padding:.65em .25em;
+}
+.tool .gear-controls button:last-child { border:1px solid var(--gear-fg); border-radius:2em; padding:.65em 1.2em; }
+.tool .gear-controls button:disabled { visibility:hidden; }
+.tool .gear-plate :focus-visible { outline:2px solid var(--gear-fg); outline-offset:3px; }
+.tool .gear-plate canvas:focus-visible { outline-offset:-4px; }
+.tool .gear-rack {
+  position:absolute; left:5.1%; bottom:3.3%; display:flex; align-items:center; gap:.65cqw;
+  height:5.1%; font:normal max(12px,1.85cqw)/1 var(--sans);
+}
+.tool .gear-rack span { margin-right:.7cqw; }
+.tool .gear-rack button {
+  display:block; position:relative; padding:0; border:0; width:max(23px,4.7cqw); aspect-ratio:1;
+  background:var(--gear-bg); cursor:pointer;
+}
+.tool .gear-rack button[aria-pressed="true"]::after {
+  content:''; position:absolute; bottom:-1px; left:18%; right:18%; border-bottom:1px solid var(--gear-fg);
+}
+.tool .gear-rack canvas { position:static; display:block; pointer-events:none; }
+.tool .gear-grip {
+  position:absolute; width:max(36px,3.5cqw); height:max(36px,3.5cqw);
+  transform:translate(-50%,-50%); touch-action:none; cursor:grab;
+}
+.tool .gear-grip:active { cursor:grabbing; }
+:host([data-still]) :is(.gear-rack, .gear-controls) { display:none; }

@@ -1,0 +1,15 @@
+.tool { overflow: hidden; }
+.tool .skin { position: absolute; inset: 0; overflow: hidden; --size: 40px; }
+.tool canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tool svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; outline: none; user-select: none; -webkit-user-select: none; }
+.tool svg path { fill: transparent; pointer-events: all; cursor: grab; }
+.tool .inner { touch-action: pan-y; }
+.tool svg .rim { fill: none; stroke: transparent; stroke-width: 44px; stroke-linejoin: round; pointer-events: stroke; touch-action: none; }
+.tool .pulling svg path { cursor: grabbing; }
+.tool .name { position: absolute; left: 0; top: 0; z-index: 2; font-family: var(--serif); font-size: var(--size); font-weight: 400; line-height: 1; letter-spacing: 0; padding: 0.12em 0.1em 0.1em 0; color: inherit; text-decoration: none; white-space: nowrap; will-change: transform; }
+.tool .name:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.tool .words { position: absolute; left: 0; bottom: 0; z-index: 2; margin: 0; font-family: var(--sans); font-size: max(14px, calc(var(--size) * 0.42)); line-height: 1.3; color: inherit; pointer-events: none; }
+.tool .hush { position: absolute; right: 0; bottom: 0; z-index: 2; margin: 0; padding: 6px 0 0 14px; border: 0; background: none; font-family: var(--sans); font-size: max(13px, calc(var(--size) * 0.38)); line-height: 1.3; color: inherit; cursor: pointer; }
+.tool .hush[hidden] { display: none; }
+.tool .hush:hover { text-decoration: underline; }
+:host([data-still]) .words { display: none; }
