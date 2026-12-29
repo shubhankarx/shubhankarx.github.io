@@ -25,19 +25,37 @@ html { scroll-padding-top:calc(var(--home-nav-height) + 18px) }
 #hire .primary { padding:0 18px; border-radius:4px; text-decoration:none; gap:14px }
 #hire .primary:hover { color:var(--bg); background:var(--ink) }
 #hire .opening {
-  display:grid; grid-template-columns:1.78fr 1fr; column-gap:3%; background:var(--bg);
-  padding-block:clamp(30px,3.3vw,50px) clamp(32px,3.4vw,52px);
+  display:grid; grid-template-columns:1.08fr 1fr; column-gap:5%; align-items:center;
+  padding-block:clamp(32px,4vw,60px) clamp(36px,4.5vw,70px);
 }
 #hire .byline { display:flex; align-items:center; gap:14px; color:var(--quiet); font-size:1rem; line-height:1.26 }
-#hire .byline span { color:var(--ink); font:600 .82rem/1 var(--sans); text-transform:uppercase; letter-spacing:.1em; border-right:1px solid var(--rule); padding-right:14px; white-space:nowrap }
+#hire .byline span { color:var(--ink); font:600 .88rem/1 var(--sans); text-transform:uppercase; letter-spacing:.1em; border-right:1px solid var(--rule); padding-right:14px }
+#hire .role { margin-top:9px; font:500 1rem/1.34 var(--sans); text-wrap:pretty }
+#hire h1 { margin:21px 0 20px; font-size:clamp(2.55rem,5vw,4.55rem); line-height:1; letter-spacing:-.04em }
+#hire .intro { font-size:clamp(1.05rem,1.36vw,1.22rem); text-wrap:pretty; line-height:1.48 }
+#hire .intro strong { font-weight:600 }
+#hire .actions { margin-top:24px; column-gap:20px }
+#hire .pitch { container-type:inline-size }
+@container (max-width:465px) {
+  #hire .actions .extra { display:none }
+  #hire .actions { column-gap:16px }
+}
+@container (max-width:315px) {
+  #hire .actions small { display:none }
+}
+#hire .flow { --gain:#146656; color:var(--fg) }
+[data-theme=dark] #hire .flow { --gain:#7ad3bf }
+#hire .flow svg { display:block; width:100%; height:auto; fill:currentColor; font:500 22px var(--sans) }
+#hire .flow .ends { stroke:var(--fg); stroke-width:5 }
+#hire .flow .kept { fill:var(--bg) }
+#hire .flow .total { font:400 50px var(--serif); letter-spacing:-.03em }
+#hire .flow .new { fill:var(--gain) }
+#hire .flow .lost { fill:var(--ink) }
+#hire .flow figcaption { text-align:center; color:var(--quiet); font-size:.97rem; line-height:1.5; margin-top:1.2rem; text-wrap:balance }
+#hire .flow a { display:inline-block; color:var(--fg); margin-left:4px }
 #hire .origin { margin-top:12px; font-size:.84rem }
 #hire #filter:not([hidden]) { display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-size:.95rem; margin-bottom:16px }
 #hire #filter select { width:auto; margin:0; flex:1; max-width:100%; min-width:0 }
-#hire h1 { margin:22px 0 17px; font-size:clamp(2.65rem,4.74vw,4.43rem); line-height:1.01 }
-#hire .intro { font-size:clamp(1.1rem,1.42vw,1.27rem); max-width:57ch; text-wrap:pretty; line-height:1.42 }
-#hire .actions { margin-top:24px }
-#hire .flight { width:100%; height:auto; grid-column:2; grid-row:1 / span 4; align-self:center; justify-self:end; max-width:365px; mix-blend-mode:multiply }
-[data-theme=dark] #hire .flight { mix-blend-mode:screen; filter:invert(1) hue-rotate(180deg) }
 #hire .rule {
   border-top:2px solid var(--fg); display:flex; align-items:baseline; gap:12px;
   padding-top:14px; font:500 .83rem/1.3 var(--sans); letter-spacing:.115em; text-transform:uppercase;
@@ -70,7 +88,7 @@ html { scroll-padding-top:calc(var(--home-nav-height) + 18px) }
 #hire td { font:400 1.63rem/1 var(--serif) }
 #hire tbody td[style]::after { content:""; display:block; width:100%; height:7px; margin-top:5px; background:linear-gradient(90deg,var(--bar,var(--fg)) var(--end,0%), var(--rule) 0) }
 #hire tbody td:last-child { --bar:var(--ink) }
-#hire .scores figcaption, #hire .matches figcaption { margin-top:14px }
+#hire .scores figcaption { margin-top:14px }
 #hire .records { border-block:1px solid var(--rule); margin-bottom:clamp(46px,5vw,74px); padding-block:2px }
 #hire summary { cursor:pointer; padding:16px 0; display:flex; align-items:center; justify-content:space-between; gap:1rem; font-weight:500 }
 #hire summary::-webkit-details-marker { display:none }
@@ -87,17 +105,9 @@ html { scroll-padding-top:calc(var(--home-nav-height) + 18px) }
 #hire #answers p { font-size:1rem; margin-bottom:12px; white-space:pre-wrap }
 #hire #answers b { display:block; font-size:.93rem; font-weight:500; color:var(--quiet) }
 #hire #answers b.fail { color:var(--ink) }
-#hire .matches { align-self:center }
-#hire .search-row { margin-top:16px }
-#hire .search-row p { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:6px; font-weight:500 }
-#hire .search-row b { font:400 1.6rem/1 var(--serif) }
-#hire .segments { display:flex; background:var(--tint) }
-#hire .segments span { background:var(--fg); color:var(--bg); text-align:center; padding:11px 0; font:400 1.55rem/1.2 var(--serif); width:calc(100% * 1750 / 3920) }
-#hire .segments small { display:block; font:400 .91rem/1.4 var(--sans) }
-#hire .segments span + span { background:var(--ink); width:calc(100% * 1135 / 3920) }
-#hire .search-row + .search-row .segments span + span { background:var(--bg); color:var(--fg); border:1px solid; border-left:none; width:calc(100% * 2170 / 3920); padding-block:10px }
-#hire .conclusion { max-width:58ch; margin:36px 0 clamp(48px,5vw,76px); font:400 clamp(1.46rem,2vw,1.9rem)/1.32 var(--serif); text-wrap:pretty }
-#hire .conclusion b { color:var(--ink); font-weight:inherit }
+#hire .decision { border-left:1px solid var(--rule); padding-left:7% }
+#hire .conclusion { font:400 clamp(1.4rem,1.92vw,1.82rem)/1.3 var(--serif) }
+#hire .conclusion strong { color:var(--ink); font-weight:inherit }
 #hire .copy .links { margin-top:14px }
 #hire .history > div + div { border-top:1px solid var(--rule); margin-top:20px; padding-top:20px }
 #hire dt { display:flex; justify-content:space-between; gap:12px }
@@ -115,14 +125,13 @@ html { scroll-padding-top:calc(var(--home-nav-height) + 18px) }
 }
 @media (max-width:800px) {
   #hire .sheet { width:min(90%,620px) }
-  #hire .opening { grid-template-columns:1fr auto; padding-block:14px 24px }
-  #hire .flight { width:clamp(94px,28vw,132px); grid-row:1 }
-  #hire .byline { display:block; font-size:.89rem }
-  #hire .byline span { display:block; margin-bottom:8px; border:none; padding:0 }
-  #hire .intro { font-size:1.03rem }
-  #hire .opening { align-items:center }
-  #hire :is(h1,.actions,.intro) { grid-column:1/-1 }
-  #hire h1 { font-size:clamp(1.88rem,8.65vw,3.5rem); margin-block:8px 12px }
+  #hire .opening { grid-template-columns:100%; padding-block:24px 30px; row-gap:32px }
+  #hire .flow { width:min(100%,470px); margin:auto }
+  #hire .flow figcaption { margin-top:10px; font-size:.92rem }
+  #hire .decision { padding:18px 0 0; border-left:none; border-top:1px solid var(--rule) }
+  #hire .byline, #hire .role { font-size:.95rem }
+  #hire .intro { font-size:1.05rem }
+  #hire h1 { font-size:clamp(2.28rem,10.1vw,3.9rem); margin-block:15px 16px }
   #hire .links { font-size:.96rem; column-gap:18px }
   #hire .actions { margin-top:18px }
   #hire .spread, #hire .systems { grid-template-columns:100%; row-gap:24px }
@@ -132,10 +141,8 @@ html { scroll-padding-top:calc(var(--home-nav-height) + 18px) }
   #hire .reply { grid-template-columns:105px 1fr; gap:12px }
   #hire .records { margin-bottom:40px }
   #hire .systems { row-gap:12px }
-  #hire .conclusion { margin-block:28px 40px }
   #hire .rule { font-size:.72rem; letter-spacing:.065em; gap:8px }
   #hire .rule a { font-size:.93rem }
-  #hire .segments small { font-size:.83rem }
   #hire #answers { grid-template-columns:1fr }
 }
 @media (max-width:510px) {
@@ -143,7 +150,7 @@ html { scroll-padding-top:calc(var(--home-nav-height) + 18px) }
   #hire .reply { grid-template-columns:1fr; gap:5px }
   #hire .inputs { gap:8px }
   #hire .inputs b { font-size:1.4rem }
-  #hire .actions { column-gap:14px; justify-content:space-between }
+  #hire .actions { gap:0 16px; justify-content:space-between }
   #hire .primary, #hire button { padding-inline:10px; gap:7px }
   #hire th { font-size:.92rem }
   #hire thead th, #hire tbody td { padding-left:10px }
@@ -153,10 +160,9 @@ html { scroll-padding-top:calc(var(--home-nav-height) + 18px) }
   #hire time { display:block; margin-top:3px }
 }
 @media (max-width:374px) {
-  #hire .actions { display:grid; grid-template-columns:auto auto; justify-content:start; column-gap:24px }
+  #hire .actions { column-gap:15px }
   #hire .inputs { grid-template-columns:1fr 1fr }
   #hire .inputs button { grid-column:1/-1 }
-  #hire .byline { font-size:.83rem; max-width:17ch }
   #hire .rule { flex-wrap:wrap }
   #hire .rule a { margin-left:0 }
 }
@@ -167,8 +173,8 @@ html { scroll-padding-top:calc(var(--home-nav-height) + 18px) }
   #hire { margin:0; font-size:10pt; line-height:1.32; print-color-adjust:exact; -webkit-print-color-adjust:exact }
   #hire .sheet { width:100% }
   #hire :is(.records, button, .primary, .actions, footer nav a:last-child) { display:none }
-  #hire .opening { padding:0 0 22px; grid-template-columns:2fr 1fr }
-  #hire .flight { grid-row:1/4; width:100% }
+  #hire .opening { padding:0 0 22px; grid-template-columns:1.2fr 1fr }
+  #hire .flow figcaption { font-size:9pt }
   #hire h1 { font-size:34pt; grid-column:1; margin:12px 0 }
   #hire .intro { grid-column:1; font-size:11pt }
   #hire .spread, #hire .systems { grid-template-columns:.84fr 1.16fr; gap:24px; margin:22px 0 }
@@ -181,15 +187,11 @@ html { scroll-padding-top:calc(var(--home-nav-height) + 18px) }
   #hire :is(h3, caption, dt) { font-size:11pt }
   #hire .results, #hire .systems, #hire footer { padding:18px 0 0 }
   #hire .history > div + div { margin-top:10px; padding-top:10px }
-  #hire .conclusion { margin:12px 0 22px }
-  #hire #search { break-before:page }
+  #hire #evaluation, #hire #work { break-inside:avoid }
   #hire #filter:not([hidden]), #hire .copy .links { display:none }
   #hire #search .spread, #hire #work .spread, #hire .systems { margin:14px 0 }
-  #hire .search-row { margin-top:8px }
-  #hire .segments span { padding-block:4px }
-  #hire .search-row + .search-row .segments span + span { padding-block:3px }
   #hire .copy p { margin-top:8px }
-  #hire .conclusion { font-size:11pt; margin:8px 0 14px; max-width:none }
+  #hire .conclusion { font-size:11pt; margin:8px 0 14px }
   #hire #work .systems, #hire footer { padding:12px 0 0 }
   #hire footer p { margin:10px 0 0; max-width:none }
   #hire .history > div + div { margin-top:8px; padding-top:8px }
