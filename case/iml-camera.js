@@ -31,6 +31,34 @@
   // Sony offered Big, Normal and Slight Smile. It does not publish what level each one means, so these three lines are our own.
   const SETTINGS = [{ name: 'Slight Smile', line: .40 }, { name: 'Normal Smile', line: .60 }, { name: 'Big Smile', line: .85 }];
 
+  // eight real photographs from Darwin's The Expression of the Emotions in Man and Animals (1872). Darwin says what each one shows, so
+  // there is a right reading to compare with: "expect" is one of the detector's seven emotions, matched to his words (checked against the
+  // book's text). Fig. 6 is a false smile, so it should still look like a smile; Plate VII fig. 2 is terror or horror to twelve of fifteen viewers.
+  const REAL = [
+    { name: 'Plate III, fig. 1', who: 'Rejlander', says: 'moderate laughter and smiling', expect: 'happy' },
+    { name: 'Plate III, fig. 2', who: 'Wallich', says: 'a genuine expression of smiling', expect: 'happy' },
+    { name: 'Plate III, fig. 3', who: 'Rejlander', says: 'moderate laughter and smiling', expect: 'happy' },
+    { name: 'Plate III, fig. 4', who: 'Duchenne', says: 'an old man in his usual passive condition', expect: 'neutral' },
+    { name: 'Plate III, fig. 5', who: 'Duchenne', says: 'the same man, naturally smiling', expect: 'happy' },
+    { name: 'Plate III, fig. 6', who: 'Duchenne', says: 'the same man with a false smile, made by galvanization', expect: 'happy' },
+    { name: 'Plate VII, fig. 1', who: 'Rejlander', says: 'surprise', expect: 'surprised' },
+    { name: 'Plate VII, fig. 2', who: 'Duchenne', says: 'a face made by galvanism; twelve of fifteen viewers said terror or horror', expect: 'fearful' }
+  ];
+  // one reading of one photograph: the detector's top emotion against what Darwin says it shows. A face it did not find is its own
+  // result, not a wrong one, and so is a photograph that could not be read at all.
+  const judge = (reading, expect) => {
+    if (reading && reading.unread) return { kind: 'unread', top: null };
+    if (!reading || !reading.found) return { kind: 'none', top: null };
+    const top = Object.entries(reading.ex).sort((a, b) => b[1] - a[1])[0][0];
+    return { kind: top === expect ? 'right' : 'wrong', top };
+  };
+  // the sentence under the photographs, from a list of judge() kinds, one per photograph
+  function summarize(kinds) {
+    const n = k => kinds.filter(x => x === k).length, parts = ['wrong on ' + n('wrong'), 'no face found in ' + n('none')];
+    if (n('unread')) parts.push(n('unread') + ' could not be read');
+    return 'Right on ' + n('right') + ' of ' + kinds.length + (kinds.length === 1 ? ' photograph, ' : ' photographs, ') + parts.slice(0, -1).join(', ') + ', and ' + parts[parts.length - 1] + '.';
+  }
+
   function trainedModel(M) {
     const model = M.createModel(3, { seed: 7 }), ex = [];
     for (const [label, pts] of TRAIN) for (const [x, y] of pts) ex.push({ x, y, label });
@@ -50,7 +78,7 @@
     return t;
   }
   const pct = v => Math.round(v * 100) + '%';
-  const api = { FACES, SETTINGS, TRAIN, levels, outcome, tally, pct };
+  const api = { FACES, SETTINGS, TRAIN, REAL, levels, outcome, judge, summarize, tally, pct };
   if (typeof document !== 'undefined' && typeof ImlModel !== 'undefined' && typeof ImlFace !== 'undefined') attach(api);
   return api;
 
@@ -199,6 +227,89 @@
       if (motion.matches) settle(); else { draw(); if (auto !== false) run(epoch, 480, 520); }
     }
 
+    // ---- real photographs, read by the detector the demo above uses (face-api.js): its frame, its top reading, and a right or wrong tag
+    const realBlock = $('.real'), realCards = $$('.real-card'), realSum = $('.real-sum'), realStatus = $('.real-status');
+    // an older copy of the page, cached beside this script, has no block: then the block's code stays out of the way of the screen above
+    const haveReal = !!(realBlock && realSum && realStatus && realCards.length === C.REAL.length && realCards.every(c => ['img', '.cam-tag', '.real-read', '.real-mark'].every(q => c.querySelector(q))));
+    const NAMES7 = { neutral: 'neutral', happy: 'happy', sad: 'sad', angry: 'angry', fearful: 'afraid', disgusted: 'disgusted', surprised: 'surprised' };
+    // readState: idle, loading, reading, done or failed. readings[i] is { found, ex, box }, { found: false } or { found: false, unread: true },
+    // and stays empty until photograph i has been read.
+    let readings = [], readState = 'idle';
+    const tick = () => new Promise(r => setTimeout(r, 0));   // lets the page paint and take a touch between two slabs of detector work
+    function realRefresh() {
+      realCards.forEach((card, i) => {
+        const r = readings[i], tag = card.querySelector('.cam-tag');
+        if (!r) { tag.textContent = readState === 'reading' ? 'Reading\u2026' : ''; delete card.dataset.kind; return; }
+        const j = C.judge(r, C.REAL[i].expect);
+        tag.textContent = j.kind === 'unread' ? '\u2715 Could not be read' : j.kind === 'none' ? '\u2715 No face found' : (j.kind === 'right' ? '\u2713 Right' : '\u2715 Wrong') + ' \u00b7 ' + NAMES7[j.top] + ' ' + C.pct(r.ex[j.top]);
+        card.dataset.kind = j.kind;
+      });
+      realSum.textContent = readState === 'done' ? C.summarize(readings.map((r, i) => C.judge(r, C.REAL[i].expect).kind)) : '';
+    }
+    function readLine(r) {
+      if (r.unread) return 'Could not be read.';
+      if (!r.found) return 'No face found.';
+      const e = Object.entries(r.ex).sort((a, b) => b[1] - a[1]), top = e[0], next = e[1];
+      return 'Reads ' + NAMES7[top[0]] + ' ' + C.pct(top[1]) + (next[1] >= 0.1 ? ', then ' + NAMES7[next[0]] + ' ' + C.pct(next[1]) : '') + '.';
+    }
+    function showCard(i) {
+      const r = readings[i], card = realCards[i], fr = card.querySelector('.real-mark');
+      card.querySelector('.real-read').textContent = readLine(r);
+      if (r.found) { fr.hidden = false; fr.style.left = (r.box[0] * 100) + '%'; fr.style.top = (r.box[1] * 100) + '%'; fr.style.width = (r.box[2] * 100) + '%'; fr.style.height = (r.box[3] * 100) + '%'; }
+    }
+    async function readPhotos() {
+      if (readState !== 'idle') return; readState = 'loading';
+      realStatus.textContent = 'Loading the detector (about 1 MB, once). Nothing leaves this tab.';
+      realCards.forEach(c => { c.querySelector('img').loading = 'eager'; });   // a lazy picture below the fold would leave decode() waiting for a scroll
+      let runtime = null;
+      try {
+        const root = new URL('face-api', location.href).href;   // face-api.js 0.22.2 and its networks ship with the page, as for the demo above
+        // the loading gets 60 s, as in the demo above, and then counts as failed
+        const loaded = await Promise.race([(async () => {
+          // the same kind of separate same-origin document as the demo's training mode, so its TensorFlow.js does not meet Marcelle's. It gets a
+          // document of its own and is waited for, because some engines replace an iframe's first blank document after the script is added.
+          runtime = document.createElement('iframe'); runtime.hidden = true; runtime.title = 'Detector runtime';
+          await new Promise(resolve => { runtime.onload = resolve; runtime.srcdoc = '<!doctype html><title>Detector runtime</title>'; document.body.append(runtime); });
+          const host = runtime.contentDocument;
+          await new Promise((resolve, reject) => {
+            const lib = host.createElement('script'); lib.src = root + '/face-api.min.js';
+            lib.integrity = 'sha384-gzn2n++arkvyhdNLmUf1s6F5NZ8iAbZ7FhIt+Zw7Jlf1n/vNTmZ3+cYr7S4ogyco'; lib.onload = resolve; lib.onerror = reject; host.head.append(lib);
+          });
+          const api = host.defaultView.faceapi;
+          await api.tf.setBackend('cpu');
+          await Promise.all([api.nets.tinyFaceDetector, api.nets.faceLandmark68TinyNet, api.nets.faceExpressionNet].map(n => n.loadFromUri(root)));
+          return { api, host };
+        })(), new Promise((resolve, reject) => setTimeout(() => reject(new Error('the detector took more than 60 s to load')), 60000))]);
+        const { api, host } = loaded;
+        readState = 'reading'; realStatus.textContent = 'Reading the photographs\u2026'; realRefresh();
+        const frame = host.createElement('canvas'), fctx = frame.getContext('2d', { willReadFrequently: true });
+        // one photograph on its own: if it fails, only its card says so and the other seven are still read
+        const readOne = async card => {
+          try {
+            const img = card.querySelector('img'); await img.decode();
+            frame.width = img.naturalWidth; frame.height = img.naturalHeight; fctx.drawImage(img, 0, 0);
+            let best = null;
+            for (const size of [320, 512]) {   // the demo's two sizes, in its order
+              await tick();
+              const all = await api.detectAllFaces(frame, new api.TinyFaceDetectorOptions({ inputSize: size })).withFaceLandmarks(true).withFaceExpressions();
+              if (all.length) { best = all.sort((a, b) => b.detection.score - a.detection.score)[0]; break; }
+            }
+            return best ? { found: true, ex: Object.fromEntries(Object.entries(best.expressions)), box: [best.detection.box.x / frame.width, best.detection.box.y / frame.height, best.detection.box.width / frame.width, best.detection.box.height / frame.height] } : { found: false };
+          } catch (e) { return { found: false, unread: true }; }
+        };
+        for (let i = 0; i < realCards.length; i++) { readings[i] = await readOne(realCards[i]); showCard(i); realRefresh(); }
+        readState = 'done'; realStatus.textContent = ''; realRefresh();
+      } catch (e) {
+        readState = 'failed'; realStatus.textContent = 'The detector could not load in this browser, so these photographs are shown without a reading.'; realRefresh();
+      } finally {
+        if (runtime) runtime.remove();   // the readings are plain numbers by now: the detector's memory can go
+      }
+    }
+    if (haveReal) {
+      if (typeof IntersectionObserver === 'function') new IntersectionObserver((es, ob) => { if (es.some(e => e.isIntersecting)) { ob.disconnect(); readPhotos(); } }, { threshold: 0.1 }).observe(realBlock);
+      else readPhotos();
+    }
+
     // ---- the table of all three settings, from the same numbers
     C.SETTINGS.forEach(s => {
       const t = C.tally(LV, s.line), tr = body.insertRow();
@@ -224,6 +335,6 @@
     choose(1, false);   // a first picture before it scrolls into view: the Normal setting, nothing taken yet
     if (typeof IntersectionObserver === 'function') new IntersectionObserver(es => { visible = es.some(e => e.isIntersecting); if (visible) begin(); }, { threshold: 0.3 }).observe($('.cam-board'));
     else { visible = true; begin(); }
-    window.__imlCamera = { state: () => ({ setting, sel, shown, status, results: results.map(r => r && r.kind), levels: LV.slice(), verdict: verdictEl.textContent, why: whyEl.textContent, epoch }), choose, look: i => { epoch++; return look(i, epoch, 1); } };
+    window.__imlCamera = { state: () => ({ setting, sel, shown, status, results: results.map(r => r && r.kind), levels: LV.slice(), verdict: verdictEl.textContent, why: whyEl.textContent, epoch, real: readings.map(r => r && r.found ? { top: Object.entries(r.ex).sort((a, b) => b[1] - a[1])[0][0], happy: r.ex.happy } : null), realState: readState, realSum: haveReal ? realSum.textContent : '', realTags: haveReal ? realCards.map(c => c.querySelector('.cam-tag').textContent) : [] }), choose, look: i => { epoch++; return look(i, epoch, 1); } };
   }
 }));

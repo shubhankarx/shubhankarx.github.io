@@ -45,3 +45,31 @@
   #smile-shutter .cam-line button { flex: 1 1 auto; }
   #smile-shutter .cam-table th, #smile-shutter .cam-table td { padding-right: 6px; font-size: .8rem; }
 }
+
+/* real photographs, read by the detector: its frame over each picture, and a tick or cross for what it read */
+#smile-shutter .real { margin-top: 36px; }
+#smile-shutter .real h3 { margin: 0 0 8px; font-size: 1.2rem; }
+#smile-shutter .real > p { max-width: 62ch; line-height: 1.5; margin-bottom: 10px; }
+#smile-shutter .real-steps { list-style: none; margin: 4px 0 14px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+#smile-shutter .real-steps li { display: flex; gap: 8px; align-items: flex-start; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card-bg); font: 400 .8rem/1.45 var(--sans); color: var(--muted); }
+#smile-shutter .real-steps li b { flex: none; font: 500 .75rem var(--mono); width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--tag-bg); color: var(--ink); }
+#smile-shutter .real-steps strong { color: var(--ink); font-weight: 600; }
+#smile-shutter .real-status { color: var(--muted); min-height: 1.5em; }
+#smile-shutter .real-grid { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+#smile-shutter .real-card { display: flex; flex-direction: column; gap: 2px; padding: 8px 8px 10px; background: var(--card-bg); border: 1px solid var(--line); border-radius: 8px; min-width: 0; overflow-wrap: anywhere; }
+#smile-shutter .real-fig { position: relative; margin: 0 0 6px; aspect-ratio: 4 / 5; background: #161616; border-radius: 4px; overflow: hidden; }
+#smile-shutter .real-fig img { display: block; width: 100%; height: 100%; object-fit: contain; }
+#smile-shutter .real-mark { position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.55); box-sizing: border-box; }
+#smile-shutter .real-card b { font: 600 .82rem/1.3 var(--sans); }
+#smile-shutter .real-card small { font: 400 .76rem/1.4 var(--sans); color: var(--muted); }
+#smile-shutter .real-read { font: 500 .76rem/1.4 var(--mono); min-height: 2.8em; }
+#smile-shutter .real-card .cam-tag { min-height: calc(1.35em + 3px); margin-top: 4px; }
+#smile-shutter .real-card[data-kind="wrong"] .cam-tag { background: var(--ink); color: var(--paper); padding: 1px 8px; border-radius: 99px; align-self: flex-start; }
+#smile-shutter .real-card[data-kind="none"] .cam-tag, #smile-shutter .real-card[data-kind="unread"] .cam-tag { border: 1.5px dashed var(--ink); padding: 0 8px; border-radius: 99px; align-self: flex-start; }
+#smile-shutter .real-sum { margin-top: 14px; line-height: 1.5; font-weight: 600; max-width: 62ch; min-height: 1.5em; }
+@media (max-width: 960px) { #smile-shutter .real-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 960px) { #smile-shutter .real-card .cam-tag { min-height: 3em; } #smile-shutter .real-read { min-height: 4.2em; } }
+@media (max-width: 760px) { #smile-shutter .real-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } #smile-shutter .real-read { min-height: 4.2em; } #smile-shutter .real-sum, #smile-shutter .real-status { min-height: 3em; } }
+@media (max-width: 520px) { #smile-shutter .real-steps { grid-template-columns: 1fr; } }
+#smile-shutter .refs .real-ref a { text-decoration: underline; text-underline-offset: .18em; }
+@media print { #smile-shutter .real-card[data-kind="wrong"] .cam-tag { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); } }
