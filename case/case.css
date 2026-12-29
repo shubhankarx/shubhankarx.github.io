@@ -46,4 +46,4 @@ html[data-theme=dark] .case .mark{filter:brightness(0) invert(.92)}
 .case .marks .f{fill:currentColor;fill-opacity:.16}
 .case .marks .d{fill:currentColor;stroke-width:1.2}
 .case .marks span{font-family:var(--mono);font-size:.66rem;line-height:1.25;color:var(--muted)}
-.case .flip{margin:32px 0 0}.case .flip img{width:100%;height:auto;border:0;border-radius:0}
+.case .flip{margin:32px 0 0}.case .flip img{display:block;width:100%;max-width:320px;height:auto;margin:0 auto;border:0;border-radius:0}
