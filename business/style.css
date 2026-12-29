@@ -442,3 +442,5 @@ html[data-theme="dark"] .biz .core { --z-b: #7c9f2f; --base: #4f8f3b; }
 @media (max-width: 380px) {
   .biz .study table { font-size: .81rem; }
 }
+
+.biz .study-head h2 img.yc { display: inline-block; width: .78em; height: .78em; margin: 0 .3em 0 0; vertical-align: -.04em; }
