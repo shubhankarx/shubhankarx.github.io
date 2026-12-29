@@ -40,13 +40,23 @@
   // ---- one band: a ghost plays its cards in turn, a visitor can take any card over --------------
   function createBand(section, cards, stillAt) {
     const paint = makeOverlay();
+    const stack = !!section.querySelector('.dm-stack');   // one card in front at a time, the others wait behind it
+    const tabs = [...section.querySelectorAll('.dm-tab')], status = section.querySelector('.dm-status');
     const turns = cards.map(c => c.turn), loop = turns.reduce((a, b) => a + b, 0);
     let paused = false, vis = false, t0 = performance.now(), curK = -1, last = performance.now();
     const band = {cards, state: () => ({paused, vis, curK, reduced})};
+    // the card in front, and what its tag says
+    function show(k, label) {
+      cards.forEach((x, i) => { x.el.classList.toggle('on', i === k); x.tag.textContent = i === k ? label : label === 'your turn' ? 'ghost paused' : 'watching'; });
+      tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === k)));
+      if (status) status.textContent = label;
+    }
+    const live = c => !stack || c.el.classList.contains('on');   // a card behind the front one neither steps nor draws
     function takeOver(c) {
       if (STILL) return;
       paused = true; paint(null);
-      cards.forEach(x => { x.user = x === c; x.el.classList.toggle('on', x === c); x.tag.textContent = x === c ? 'your turn' : 'ghost paused'; x.read.setAttribute('aria-live', x === c ? 'polite' : 'off'); });
+      show(cards.indexOf(c), 'your turn');
+      cards.forEach(x => { x.user = x === c; x.read.setAttribute('aria-live', x === c ? 'polite' : 'off'); });
     }
     band.takeOver = takeOver;
     cards.forEach(c => {
@@ -58,9 +68,11 @@
       });
     });
     function restart() { t0 = performance.now(); curK = -1; paint(null); }
-    let touchOwned = false, lastActivity = 0;
+    // a touch, a keyboard or a tab click has no pointerleave, so the ghost comes back after the visitor goes quiet
+    let idleOwned = false, lastActivity = 0;
     const active = () => { lastActivity = performance.now(); };
-    section.addEventListener('pointerdown', e => { touchOwned = e.pointerType !== 'mouse'; active(); }, true);
+    section.addEventListener('pointerdown', e => { idleOwned = e.pointerType !== 'mouse'; active(); }, true);
+    tabs.forEach((b, i) => b.addEventListener('click', () => { const c = cards[i]; idleOwned = true; active(); c.reset(); takeOver(c); if (reduced) c.draw(performance.now()); }));
     for (const type of ['pointermove', 'input', 'keydown']) section.addEventListener(type, active, true);
     new IntersectionObserver(es => { for (const e of es) { vis = e.isIntersecting && !STILL; if (!STILL && !reduced) restart(); } }, {threshold: 0.2}).observe(section);
     band.play = () => { reduced = false; vis = vis || isShown(); restart(); };
@@ -68,27 +80,29 @@
     band.tick = now => {
       const dt = Math.min(100, now - last); last = now;
       if (!vis || reduced) return;
-      if (paused && touchOwned && now - lastActivity > 15000) { paused = false; touchOwned = false; restart(); cards.forEach(x => { x.user = false; x.read.setAttribute('aria-live', 'off'); }); }
+      if (paused && idleOwned && now - lastActivity > 15000) { paused = false; idleOwned = false; restart(); cards.forEach(x => { x.user = false; x.read.setAttribute('aria-live', 'off'); }); }
       if (!paused) {
         const t = ((now - t0) / 1000) % loop;
         let k = 0, start = 0; while (k < cards.length - 1 && t >= start + turns[k]) { start += turns[k]; k++; }
         const c = cards[k], lt = t - start;
-        if (k !== curK) { curK = k; c.reset(); }
+        if (k !== curK) { curK = k; c.reset(); show(k, 'ghost playing'); }
         c.ghost(lt);
-        cards.forEach((x, i) => { x.el.classList.toggle('on', i === k); x.tag.textContent = i === k ? 'ghost playing' : 'watching'; });
         paint(c.cursor(lt));
       }
-      cards.forEach(c => c.step(dt, now));
-      cards.forEach(c => c.draw(now));
+      cards.forEach(c => { if (live(c)) c.step(dt, now); });
+      cards.forEach(c => { if (live(c)) c.draw(now); });
     };
     // A frozen frame of each card, simulated forward from the start of its turn.
     band.still = () => {
-      cards.forEach((c, i) => { c.reset(); c.settleTo(stillAt[i]); c.tag.textContent = c.stillTag; c.draw(performance.now()); });
+      cards.forEach((c, i) => { c.reset(); c.settleTo(stillAt[i]); c.draw(performance.now()); });
+      if (stack) { const front = Math.max(0, stillAt.paint); show(front, cards[front].stillTag); }
+      cards.forEach(c => { c.tag.textContent = c.stillTag; });
       const place = () => { const c = cards[stillAt.paint]; paint(c ? c.cursor(stillAt[stillAt.paint]) : null); };
       requestAnimationFrame(place);
       addEventListener('scroll', place, {passive: true}); addEventListener('resize', place);
     };
     band.cards.forEach(c => { c.dirty = true; });
+    if (stack) show(0, 'watching');   // a stack always has a card in front, even before the first frame
     return band;
   }
 
@@ -317,7 +331,9 @@
   }
 
   // ---- go -----------------------------------------------------------------------------------------
-  const bands = [triangleBand(), flockBand()];
+  const bands = [];
+  if (root.querySelector('#dm-tri')) bands.push(triangleBand());
+  if (root.querySelector('#dm-flock')) bands.push(flockBand());
   root.hidden = false;
   if (STILL || reduced) bands.forEach(b => b.still());
   else bands.forEach(b => b.cards.forEach(c => c.draw(performance.now())));
