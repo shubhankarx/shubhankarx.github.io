@@ -21,6 +21,7 @@
   :is(#inside-business, #inside-samsung) h4 a:hover { text-decoration: underline 1px; text-underline-offset: 5px; }
   :is(#inside-business, #inside-samsung) p { font-size: 17px; }
   :is(#inside-business, #inside-samsung) .go { margin-top: 4px !important; }
+  #inside-business .collage { margin-top: 18px; } #inside-business .collage img { aspect-ratio: 3 / 2; object-fit: cover; } #inside-business .collage .from { margin-top: 6px; font-size: 13px; color: var(--soft); }
   @media (min-width: 701px) { #inside-samsung .split { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
   #inside-samsung .mark { width: auto; height: 14px; margin-bottom: 14px; filter: grayscale(1) contrast(1.15); }
   html[data-theme=dark] & #inside-samsung .mark { filter: brightness(0) invert(.92); }

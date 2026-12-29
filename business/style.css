@@ -434,6 +434,11 @@ html[data-theme="dark"] .biz .core { --z-b: #7c9f2f; --base: #4f8f3b; }
 .biz .study summary { padding-block: 15px; font-weight: 600; cursor: pointer; }
 .biz .study details table { margin-block: 20px; }
 .biz .study details p { margin-bottom: 16px; max-width: none; }
+.biz .study .collage { margin-block: clamp(24px, 3vw, 42px); }
+.biz .study .collage img { display: block; width: 100%; height: auto; border-radius: 4px; }
+.biz .study .collage figcaption { margin-top: .75rem; color: var(--muted); font: 400 .94rem/1.45 var(--sans); }
+.biz .study .collage .sources { margin-top: 10px; }
+.biz .study .collage .sources ul { margin: 10px 0 0; padding-left: 1.1em; color: var(--muted); font-size: .94rem; line-height: 1.5; }
 .biz .study details caption { font: 500 1rem/1.35 var(--sans); }
 @media (max-width: 840px) {
   .biz .study :is(.graphics,.watch) { grid-template-columns: minmax(0,1fr); }
