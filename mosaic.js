@@ -274,10 +274,15 @@ row('me',tr('Me'),[
 ]);
 const education = all('#education .timeline-item');
 const jobs = all('#cv .timeline-item');
+// Both affiliations share the bachelor’s entry. Keep Florida’s campus photos first on its own tile.
+const florida = education[2].cloneNode(true);
+for (const item of all('.iiitd-graduation',florida)) item.remove();
+const graduation = one('template.iiitd-graduation',education[2]).content.firstElementChild;
+one('.project-gallery',education[2]).prepend(graduation);
 const organizations = [
   ['Samsung','samsung',jobs[2]], ['Inria','inria',jobs[1]], ['Mines Paris – PSL','mines-paris-psl',education[0]],
   ['smartTrade','smarttrade-mark',jobs[0]], ['Paris-Saclay','saclay-mark',education[1]],
-  ['UPM Madrid','upm-mark',education[1]], ['IIIT-Delhi','delhi-mark',education[2]], ['University of Florida','florida-mark',education[2]]
+  ['UPM Madrid','upm-mark',education[1]], ['IIIT-Delhi','delhi-mark',education[2]], ['University of Florida','florida-mark',florida]
 ].map(([title,file,source],i) => ({title,source,src:'/images/'+file+'.png',style:'mo-logo'+(i>5?' mo-blue':'')}));
 row('places',tr('Affiliations'),organizations);
 
@@ -498,7 +503,11 @@ for (const [id,title] of [['poems','Poetry'],['voices','Borrowed Voices'],['quot
   row(id,rowTitle,items,extra);
 }
 
-const schools = ['mines-mila','graduation','delhi'];
+const schools = [
+  {src:'/images/gallery/mines-mila-01.jpg'},
+  {src:'/images/gallery/graduation-01.jpg'},
+  {src:one('img',graduation).src,position:'50% 65%'}
+];
 const countries = [['🇫🇷','France'],['🇪🇸 🇫🇷','Spain and France'],['🇮🇳 🇺🇸','India and United States']];
 function flags([symbol,name]) {
   const flag = node('span','mo-flag',symbol);
@@ -508,7 +517,7 @@ function flags([symbol,name]) {
 }
 row('education',tr('Education'),education.map((source,i) => ({
   title:label(source,'.timeline-org').split(' — ')[0], caption:label(source,'.timeline-role'),
-  src:'/images/gallery/'+schools[i]+'-01.jpg',art:flags(countries[i]),source
+  ...schools[i],art:flags(countries[i]),source
 })));
 const work = jobs.map((source,i) => ({
   ...organizations[[3,1,0][i]],title:label(source,'.timeline-role'),caption:label(source,'.timeline-org'),
