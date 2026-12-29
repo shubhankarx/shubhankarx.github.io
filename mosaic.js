@@ -506,7 +506,7 @@ for (const [id,title] of [['poems','Poetry'],['voices','Borrowed Voices'],['quot
 const schools = [
   {src:'/images/gallery/mines-mila-01.jpg'},
   {src:'/images/gallery/graduation-01.jpg'},
-  {src:one('img',graduation).src,position:'50% 65%'}
+  {src:one('img',graduation).src,style:'mo-portrait'}
 ];
 const countries = [['🇫🇷','France'],['🇪🇸 🇫🇷','Spain and France'],['🇮🇳 🇺🇸','India and United States']];
 function flags([symbol,name]) {

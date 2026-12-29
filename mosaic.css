@@ -67,8 +67,8 @@
 .mo-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s var(--ease-out)}
 /* Each project occupies one 480 × 248 row. Keep the axes and labels inside the preview. */
 :is(.mo-ml,.mo-parallel,.mo-maths) .mo-art{aspect-ratio:480/248}
-.mo-plot img{object-fit:contain;background:#fff}
-.mo-tile:is(:hover,:focus-visible) :is(.mo-figure,.mo-diagram,.mo-plot) img{transform:none}
+:is(.mo-plot,.mo-portrait) img{object-fit:contain;background:#fff}
+.mo-tile:is(:hover,:focus-visible) :is(.mo-figure,.mo-diagram,.mo-plot,.mo-portrait) img{transform:none}
 html[data-theme="dark"] :is(.mo-figure,.mo-plot) img{filter:invert(1) hue-rotate(180deg) contrast(.82)}
 .mo-tile :is(strong,.mo-caption){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mo-tile strong{font:550 1rem/1.32 var(--sans);letter-spacing:-.012em}
