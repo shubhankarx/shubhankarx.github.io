@@ -1,0 +1,45 @@
+/* The four-moves animation on the home page's Interactive machine learning card: a red cursor teaches a small model with faces.
+   It draws with the home page's own variables (--paper, --ink, --soft, --rule, --red, --serif, --sans), so the dark Labs row and the light themes both work. */
+#iml-home { --ih-paper: var(--paper, #171717); --ih-ink: var(--ink, #f4f3ee); --ih-muted: var(--soft, #b4b1a8); --ih-rule: var(--rule, #45433f); --ih-red: var(--red, #d03a1b); --ih-serif: var(--serif, Georgia, serif); --ih-sans: var(--sans, system-ui, sans-serif);
+  color: var(--ih-ink); max-width: 640px; margin: 18px 0 0; }
+#iml-home[hidden], #iml-home [hidden] { display: none; }
+#iml-home .ih-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+#iml-home .ih-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 8px; font: 400 18px/1 var(--ih-serif); color: var(--ih-ink); background: var(--ih-paper); border: 2px solid var(--ih-ink); border-radius: 99px; cursor: pointer; transition: background .2s, color .2s; }
+#iml-home .ih-tab b { font: 500 12px/1 ui-monospace, Menlo, monospace; color: var(--ih-paper); background: var(--ih-ink); border-radius: 50%; width: 22px; height: 22px; display: inline-grid; place-items: center; transition: background .2s, color .2s; }
+#iml-home .ih-tab[aria-pressed="true"] { color: var(--ih-paper); background: var(--ih-ink); }
+#iml-home .ih-tab[aria-pressed="true"] b { color: var(--ih-ink); background: var(--ih-paper); }
+#iml-home .ih-tab:focus-visible, #iml-home .ih-play:focus-visible { outline: 3px solid var(--ih-red); outline-offset: 3px; }
+#iml-home .ih-status { margin-left: auto; font: 500 11px/1 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ih-muted); }
+#iml-home .ih-card { background: var(--ih-paper); border: 2px solid var(--ih-ink); border-radius: 6px; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 6px 6px 0 var(--ih-red); }
+#iml-home .ih-stage { position: relative; }
+#iml-home .ih-grid { display: block; width: 100%; background: var(--ih-paper); border: 1px solid var(--ih-rule); border-radius: 3px; touch-action: pan-y; cursor: crosshair; }
+#iml-home .ih-train { position: absolute; left: 54px; bottom: 10px; padding: 7px 16px; font: 500 13px/1 var(--ih-sans); color: var(--ih-paper); background: var(--ih-ink); border-radius: 4px; pointer-events: none; transition: transform .12s, background .12s; }
+#iml-home .ih-train.pressed { transform: scale(.9); background: var(--ih-red); color: #fff; }
+#iml-home .ih-reader { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: center; }
+#iml-home .ih-face { width: 84px; height: 84px; border: 1px solid var(--ih-rule); border-radius: 8px; }
+#iml-home .ih-verdict { margin: 0; font: 400 24px/1.15 var(--ih-serif); }
+#iml-home .ih-sub { margin: 2px 0 0; font: 500 13px/1.3 var(--ih-sans); color: var(--ih-muted); }
+#iml-home .ih-meters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+#iml-home .ih-meters .m { border-top: 2px solid var(--ih-ink); padding-top: 6px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+#iml-home .ih-meters .k { font: 500 11px/1 ui-monospace, Menlo, monospace; letter-spacing: .05em; text-transform: uppercase; color: var(--ih-muted); }
+#iml-home .ih-meters b { font: 400 26px/1.1 var(--ih-serif); }
+#iml-home .ih-read { display: flex; justify-content: space-between; gap: 10px; margin: 2px 0 0; font: 500 13px/1.3 var(--ih-sans); }
+#iml-home .ih-read .ih-count { white-space: nowrap; }
+#iml-home .ih-read .rr { color: var(--ih-muted); text-align: right; }
+#iml-home .ih-src { border-top: 1px solid var(--ih-rule); padding-top: 8px; display: grid; gap: 4px; font: 12.5px/1.45 var(--ih-sans); color: var(--ih-muted); }
+#iml-home .ih-src p { margin: 0; }
+#iml-home .ih-lbl { font: 500 11px/1 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ih-red); margin-right: 6px; }
+#iml-home .ih-theory { font: italic 400 15px/1.4 var(--ih-serif); color: var(--ih-ink); quotes: "\201C" "\201D"; }
+#iml-home .ih-ours { color: var(--ih-ink); font-size: 13.5px; }
+#iml-home .ih-play { margin-top: 12px; font: 500 13px var(--ih-sans); border: 2px solid var(--ih-ink); background: var(--ih-paper); color: var(--ih-ink); border-radius: 4px; padding: 4px 12px; cursor: pointer; }
+#iml-home .ih-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { #iml-home .ih-tab, #iml-home .ih-tab b, #iml-home .ih-train { transition: none; } #iml-home .ih-card { box-shadow: none; outline: 3px solid var(--ih-red); } }
+@media (max-width: 430px) {
+  #iml-home .ih-tabs { gap: 6px; }
+  #iml-home .ih-tab { padding: 0 10px 0 6px; gap: 6px; font-size: 16px; }
+  #iml-home .ih-status { flex-basis: 100%; margin-left: 0; }
+  #iml-home .ih-reader { grid-template-columns: 72px minmax(0, 1fr); gap: 10px; }
+  #iml-home .ih-face { width: 72px; height: 72px; }
+  #iml-home .ih-verdict { font-size: 21px; }
+  #iml-home .ih-meters b { font-size: 22px; }
+}

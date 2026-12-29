@@ -82,7 +82,9 @@
 
   .terms { display: grid; grid-template-columns: 1fr 1fr; gap: 60px clamp(28px, 3.4vw, 56px); }
   .term { min-width: 0; } .wide { grid-column: 1 / -1; }
-  @media (min-width: 1101px) { .live { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); column-gap: clamp(28px, 3.4vw, 56px); grid-template-rows: repeat(4, auto) 1fr; align-content: start; } .live > #dm-bands { grid-column: 1; grid-row: 1 / span 5; margin: 0; } .live > :not(#dm-bands) { grid-column: 2; } }
+  @media (min-width: 1101px) { .live { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); column-gap: clamp(28px, 3.4vw, 56px); grid-template-rows: repeat(4, auto) 1fr; align-content: start; } .live > #dm-bands { grid-column: 1; grid-row: 1 / span 5; margin: 0; } .live > :not(#dm-bands) { grid-column: 2; }
+    /* the Interactive machine learning card: its demo takes the left column like those of the Direct manipulation and Class imbalance cards, and its three real figures run under both columns */
+    .live > #iml-home { grid-column: 1; grid-row: 1 / span 5; margin: 0; } .live > .show:not(#dm-bands) { grid-column: 1 / -1; } }
   .term:not(.wide) { border-top: 1px solid var(--rule); padding-top: 22px; }
   .term h4 { font: 400 clamp(30px, 2.9vw, 42px)/1.08 var(--serif); letter-spacing: -.012em; }
   .means { margin-top: 8px !important; color: var(--soft); font-size: 18px; line-height: 1.4; text-wrap: pretty; }

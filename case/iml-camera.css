@@ -1,0 +1,47 @@
+/* "How a camera showed it in 2007" on the EmoPlay page: a drawn camera screen, a stand-in detector, eight faces marked right or wrong.
+   It uses the page's own colours, so it follows the light and dark themes. The camera screen itself is always dark, like an LCD.
+   Right and wrong never rest on colour alone: every result carries a tick or a cross and a word. */
+#smile-shutter { --paper: var(--bg); --ink: var(--fg); --line: var(--border); scroll-margin-top: 16px; }
+#smile-shutter p { margin: 0; }
+#smile-shutter q { quotes: "\201C" "\201D"; }
+#smile-shutter :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#smile-shutter .cam-intro { margin: 0 0 16px; max-width: 62ch; font-size: 1.05rem; line-height: 1.5; }
+#smile-shutter .cam-board { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+#smile-shutter .cam-view { background: #161616; border: 6px solid var(--ink); border-radius: 12px; overflow: hidden; }
+#smile-shutter .cam-screen { display: block; width: 100%; }
+#smile-shutter .cam-side { display: grid; gap: 14px; min-width: 0; }
+#smile-shutter .cam-line { display: flex; flex-wrap: wrap; gap: 8px; }
+#smile-shutter .cam-line button { min-height: 44px; padding: 6px 14px; }
+#smile-shutter .cam-line button[aria-checked="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+#smile-shutter .cam-say { min-height: 5.6em; line-height: 1.5; }
+#smile-shutter .cam-verdict { display: inline-block; margin-right: 6px; padding: 1px 10px; border: 2px solid var(--ink); border-radius: 99px; font: 600 .88rem var(--mono); }
+#smile-shutter .cam-verdict:empty { display: none; }
+#smile-shutter .cam-verdict[data-kind="wrong"] { background: var(--ink); color: var(--paper); }
+#smile-shutter .cam-verdict[data-kind="missed"] { border-style: dashed; }
+#smile-shutter .cam-why { color: var(--ink); }
+#smile-shutter .cam-table { border-collapse: collapse; width: 100%; font-size: .86rem; }
+#smile-shutter .cam-table caption { text-align: left; padding: 0 0 6px; font: 500 .72rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+#smile-shutter .cam-table th, #smile-shutter .cam-table td { padding: 6px 8px 6px 0; border-top: 1px solid var(--line); text-align: left; font-weight: 400; vertical-align: top; }
+#smile-shutter .cam-table thead th { font: 500 .72rem var(--mono); color: var(--muted); border-top: 0; }
+#smile-shutter .cam-table tbody th { font-weight: 600; }
+#smile-shutter .cam-table tr[aria-current="true"] { background: var(--tag-bg); }
+#smile-shutter .cam-faces { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
+#smile-shutter .cam-card { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 8px; min-height: 44px; text-align: center; background: var(--card-bg); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font: inherit; color: var(--ink); }
+#smile-shutter .cam-card canvas { width: 64px; height: 64px; }
+#smile-shutter .cam-card b { font: 600 .8rem/1.25 var(--sans); }
+#smile-shutter .cam-card small { font: 500 .68rem var(--mono); letter-spacing: .04em; color: var(--muted); }
+#smile-shutter .cam-card[aria-pressed="true"] { border: 2px solid var(--ink); padding: 7px 3px 7px; }
+#smile-shutter .cam-tag { min-height: 1.5em; margin-top: 4px; font: 600 .72rem/1.35 var(--mono); }
+#smile-shutter .cam-card[data-kind="wrong"] .cam-tag { background: var(--ink); color: var(--paper); padding: 1px 8px; border-radius: 99px; }
+#smile-shutter .cam-card[data-kind="missed"] .cam-tag { border: 1.5px dashed var(--ink); padding: 0 8px; border-radius: 99px; }
+#smile-shutter .cam-card[data-kind="ignored"] .cam-tag { color: var(--muted); }
+#smile-shutter .cam-trade { margin-top: 16px; max-width: 62ch; line-height: 1.5; }
+#smile-shutter .cam-note { margin-top: 10px; font-size: .86rem; line-height: 1.5; color: var(--muted); max-width: 70ch; }
+#smile-shutter .refs { margin-top: 18px; }
+@media (max-width: 860px) { #smile-shutter .cam-faces { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 760px) { #smile-shutter .cam-board { grid-template-columns: minmax(0, 1fr); } #smile-shutter .cam-say { min-height: 0; } }
+@media (max-width: 460px) {
+  #smile-shutter .cam-faces { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #smile-shutter .cam-line button { flex: 1 1 auto; }
+  #smile-shutter .cam-table th, #smile-shutter .cam-table td { padding-right: 6px; font-size: .8rem; }
+}
