@@ -6,7 +6,7 @@
   --pm-dot: #8d897f; --pm-hit: #6aa8ff; --pm-miss: #ff8a58;
   margin: 18px 0 0; max-width: 640px; min-width: 0; color: var(--pm-ink); font-family: var(--pm-sans); }
 html.line #pm-bands { --pm-hit: var(--pm-ink); --pm-miss: var(--pm-soft); }
-@media (min-width: 1101px) { #inside article.live > #pm-bands { grid-column: 1; grid-row: 1 / span 5; margin: 0; max-width: none; } }
+@media (min-width: 1101px) { #inside article.live > #pm-bands { grid-column: 1; grid-row: 1 / span 5; margin: 0; } }
 #pm-bands .pm-tabs { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0 0 14px; }
 #pm-bands .pm-tab { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0; font: 400 18px/1 var(--pm-serif); color: var(--pm-ink); background: var(--pm-paper);
   border: 2px solid var(--pm-ink); border-radius: 999px; cursor: pointer; overflow: hidden; transition: background .25s, color .25s; }

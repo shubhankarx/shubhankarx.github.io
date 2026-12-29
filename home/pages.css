@@ -89,10 +89,15 @@
 
   .terms { display: grid; grid-template-columns: 1fr 1fr; gap: 60px clamp(28px, 3.4vw, 56px); }
   .term { min-width: 0; } .wide { grid-column: 1 / -1; }
-  @media (min-width: 1101px) { .live { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); column-gap: clamp(28px, 3.4vw, 56px); grid-template-rows: repeat(4, auto) 1fr; align-content: start; } .live > #dm-bands { grid-column: 1; grid-row: 1 / span 5; margin: 0; } .live > :not(#dm-bands) { grid-column: 2; }
-    /* the Interactive machine learning card: its demo takes the left column like those of the Direct manipulation and Class imbalance cards, and its three real figures run under both columns */
-    .live > #iml-home { grid-column: 1; grid-row: 1 / span 5; margin: 0; } .live > .show:not(#dm-bands) { grid-column: 1 / -1; } }
-  .term:not(.wide) { border-top: 1px solid var(--rule); padding-top: 22px; }
+  /* The Class imbalance card keeps its demo in a column on the left with the text beside it, in the same two columns as the pair of cards above it. The two cards of the pair have no such column: their demo runs above their text. */
+  @media (min-width: 1101px) { .wide.live { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(28px, 3.4vw, 56px); grid-template-rows: repeat(4, auto) 1fr; align-content: start; } .wide.live > * { grid-column: 2; } }
+  .term:not(.wide), .dark .term { border-top: 1px solid var(--rule); padding-top: 22px; }
+  /* Labs: the second and third cards sit side by side, between the Gesture card above and the Class imbalance card below. Under 1000px each card takes its own row again. */
+  @media (min-width: 1000px) and (max-width: 1399px) { .dark .term:not(.wide) .means { min-height: 2.8em; } }   /* the Interactive machine learning line wraps here, so each card keeps two lines and the two demos start on one line */
+  @media (max-width: 999px) { .dark .term { grid-column: 1 / -1; } }
+  /* The three report figures belong to the Interactive machine learning card and follow it in the page, so a phone shows them under that card. On a wide screen they run at full size under both cards of the pair: "dense" lets the Direct manipulation card fill the gap beside the Interactive machine learning card, and the negative margin takes back most of the row gap (60px, 48px on phones). */
+  .dark .terms { grid-auto-flow: row dense; } .dark .terms > .screens { grid-column: 1 / -1; margin-top: -36px; }
+  @media (max-width: 700px) { .dark .terms > .screens { margin-top: -24px; } }
   .term h4 { font: 400 clamp(30px, 2.9vw, 42px)/1.08 var(--serif); letter-spacing: -.012em; }
   .means { margin-top: 8px !important; color: var(--soft); font-size: 18px; line-height: 1.4; text-wrap: pretty; }
   .did { margin-top: 14px !important; max-width: 37em; text-wrap: pretty; }

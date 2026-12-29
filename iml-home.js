@@ -256,7 +256,7 @@
   const loop = now => { raf = 0; if (!visible || document.hidden) return; draw(now); raf = requestAnimationFrame(loop); };
   const wake = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop); };
   document.addEventListener('visibilitychange', wake);
-  root.hidden = false; root.closest('.term')?.classList.add('live'); size(); readColors();   // the card takes the Direct manipulation card's layout only once this runs
+  root.hidden = false; size(); readColors();
   const begin = () => {
     if (started) return; started = true;
     if (STILL) { stand(STILL); return; }
