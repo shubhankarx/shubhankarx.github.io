@@ -1,6 +1,12 @@
 /* Shared rules for the business page. The colours come from one photograph: a paper building on a desk in Madrid.
    Site variables (--bg --fg --muted --border --card-bg --serif --sans --mono) come from portfolio-frame.css. */
+body { padding-top: var(--home-nav-height); }
+@media (max-width: 1020px) {
+  html { scroll-padding-top: calc(var(--home-nav-height) + 48px + 12px); }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 .biz {
+  margin-left: var(--rail, 0px);
   --paper: #3d7f2e; --leaf: #a8cc48; --wrap-red: #c42a2c; --wrap-yellow: #f3c52f; --tub: #22357c; --desk: #dba878;
   --night: #0c1230; --measure: 62ch; --edge: clamp(20px, 5vw, 72px); --fold: 26px;
   font-family: var(--sans); font-size: clamp(1.03rem, .98rem + .22vw, 1.17rem); line-height: 1.58; color: var(--fg); background: var(--bg); overflow-x: clip;
@@ -36,11 +42,13 @@ html[data-theme="dark"] .biz :is(.opening, .choice, .proof, .money, .listening, 
 
 
 .biz .opening { padding: 0; background: #ecd9bb; color: #1c2a12; }
-.biz .opening .first { display: grid; grid-template-columns: 46% 54%; min-height: min(844px, calc(100vh - 56px)); }
+.biz .opening .first { display: grid; grid-template-columns: 46% 54%; min-height: min(844px, calc(100vh - var(--home-nav-height))); }
 .biz .opening .words { align-self: center; padding: 40px clamp(24px, 3vw, 48px) 40px max(var(--edge), calc((100vw - 1240px) / 2)); }
 .biz .opening .who { font-size: 1rem; margin-bottom: 1.3rem; }
 .biz .opening h1 { font-size: clamp(2.7rem, 5.5vw, 5.9rem); line-height: .97; margin-bottom: 1.6rem; }
 .biz .opening .words p { max-width: 46ch; }
+.biz .business-links { display: flex; flex-wrap: wrap; gap: 0 1.2em; margin-top: 1em; font-size: 1rem; order: 5; }
+.biz .business-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
 .biz .opening figure { position: relative; margin: 0; min-height: 0; }
 .biz .opening figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 76% 60%; }
 .biz .opening figcaption { position: absolute; left: 0; bottom: 0; right: 0; padding: 12px 18px; background: #ecd9bb; font-size: .94rem; line-height: 1.4; }
@@ -93,7 +101,7 @@ html[data-theme="dark"] .biz :is(.opening, .choice, .proof, .money, .listening, 
   .biz .opening .who { order: 1; margin-top: 26px; margin-bottom: 12px; }
   .biz .opening h1 { order: 2; font-size: clamp(2.7rem, 12.4vw, 3.6rem); margin-bottom: 24px; }
   .biz .opening figure { order: 3; }
-  .biz .opening .words > p:last-child { order: 4; margin-top: 22px; }
+  .biz .opening .words > p:last-of-type { order: 4; margin-top: 22px; }
   .biz .opening figure img { position: static; height: auto; aspect-ratio: 1.12; }
   .biz .opening figcaption { position: static; padding: 10px var(--edge) 0; }
   .biz .opening .second, .biz .choice .sides, .biz .choice .learned, .biz .listening .pair { grid-template-columns: 1fr; }
@@ -432,6 +440,5 @@ html[data-theme="dark"] .biz .core { --z-b: #7c9f2f; --base: #4f8f3b; }
   .biz .study .in { max-width: 580px; }
 }
 @media (max-width: 380px) {
-  .bar { font-size: .84rem; }
   .biz .study table { font-size: .81rem; }
 }
