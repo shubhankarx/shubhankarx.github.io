@@ -51,3 +51,42 @@ all('video').forEach(video => {
   button.onclick = () => { stopped = !video.paused; stopped ? video.pause() : video.play().catch(() => {}); };
   new IntersectionObserver(([seen]) => { if (!seen.isIntersecting) video.pause(); else if (!stopped) video.play().catch(() => {}); }, {threshold: .35}).observe(video);
 });
+
+// Y Combinator dots: one dot for each company in the batches of a year. Drag the year and the batch grows
+// while the consumer dots stay put. Once, when it comes into view, it runs from 2015 to 2025 by itself.
+{
+  const fig = one('#inside-business .dots');
+  if (fig) {
+    const YEARS = {2015:[207,82,45],2016:[218,81,53],2017:[238,67,54],2018:[275,99,52],2019:[359,145,62],2020:[422,201,53],2021:[711,336,78],2022:[624,295,60],2023:[485,329,29],2024:[585,369,58],2025:[614,400,42]}; // batch year: [companies, business to business, consumer]
+    const COLS = 36, SLOTS = COLS * 20, svg = one('svg', fig), read = one('.read', fig), input = one('input', fig);
+    const dots = Array.from({length: SLOTS}, (_, i) => {
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('cx', 4 + (i % COLS) * 8); dot.setAttribute('cy', 4 + Math.floor(i / COLS) * 8); dot.setAttribute('r', 3.1);
+      svg.append(dot); return dot;
+    });
+    const nf = n => n.toLocaleString('en');
+    const show = year => {
+      const [total, b2b, consumer] = YEARS[year];
+      dots.forEach((dot, i) => dot.setAttribute('class', i >= total ? 'n' : i < consumer ? 'c' : i < consumer + b2b ? 'b' : 'o'));
+      read.innerHTML = `<b>${year}</b>: ${nf(total)} companies. <i class="b"></i>${nf(b2b)} business to business, <i class="c"></i>${nf(consumer)} consumer, <i class="o"></i>${nf(total - b2b - consumer)} other. ${year === 2015 ? '' : ` In 2015 there were ${YEARS[2015][0]} companies, ${YEARS[2015][1]} business to business and ${YEARS[2015][2]} consumer.`}`;
+      input.value = year;
+    };
+    show(2025);
+    fig.hidden = false;
+    let sweeping = false;
+    input.addEventListener('input', () => { sweeping = false; read.setAttribute('aria-live', 'polite'); show(+input.value); });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      new IntersectionObserver(([seen], watch) => {
+        if (!seen.isIntersecting) return;
+        watch.disconnect(); sweeping = true;
+        const began = performance.now(), run = now => {
+          if (!sweeping) return;
+          const t = Math.min(1, (now - began) / 3600);
+          show(2015 + Math.floor(t * 10.999));
+          if (t < 1) requestAnimationFrame(run); else sweeping = false;
+        };
+        requestAnimationFrame(run);
+      }, {threshold: .6}).observe(fig);
+    }
+  }
+}
