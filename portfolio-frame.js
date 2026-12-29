@@ -7,7 +7,7 @@
   const design = /\/design(\.html)?$/.test(location.pathname);
   const mosaic = !labs && view === 'mosaic';
   const pageCover = design ? 'ribbon' : mosaic ? 'monogram' : '';
-  const colourFirst = labs || design || mosaic || view === 'vertical' || root.dataset.portfolioView === 'business';
+  const colourFirst = labs || design || mosaic || view === 'vertical' || ['business', 'hire'].includes(root.dataset.portfolioView);
   let choice, modes;
   let lineButton, themeButton, reset;
   let coverButtons = [];
