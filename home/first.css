@@ -64,6 +64,7 @@
   .places li { display: grid; grid-template-rows: 38px auto; gap: 5px; align-items: center; }
   .places img { width: auto; height: calc(var(--h) * var(--k, 1)); filter: grayscale(1) contrast(1.15); }
   .places span { font-size: 12px; line-height: 1.2; color: var(--muted); max-width: 5.6em; align-self: start; }
+  .places li { position: relative; } .places a.stretch { color: inherit; text-decoration: none; } .places a.stretch::after { content: ""; position: absolute; inset: 0; } .places a.stretch:hover { text-decoration: underline; text-underline-offset: 3px; }
   .samsung { --h: 10.5px; } .inria { --h: 21px; } .mines { --h: 32px; } .saclay { --h: 24px; } .upm { --h: 36px; } .delhi { --h: 36px; }
   /* This mark is drawn in white, so it is turned to ink first. */
   .places .delhi { filter: brightness(0); }

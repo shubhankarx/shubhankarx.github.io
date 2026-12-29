@@ -37,3 +37,12 @@
   .case .fixes th{letter-spacing:normal}
 }
 .case section p+p{margin-top:1em}
+.case .mark{display:block;width:auto;height:14px;margin:48px 0 0;filter:grayscale(1) contrast(1.15)}
+html[data-theme=dark] .case .mark{filter:brightness(0) invert(.92)}
+.case .mark+.kicker{margin-top:14px}
+.case .marks{display:flex;gap:16px;margin:0 0 12px;padding:0;list-style:none}
+.case .marks li{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:44px}
+.case .marks svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.case .marks .f{fill:currentColor;fill-opacity:.16}
+.case .marks .d{fill:currentColor;stroke-width:1.2}
+.case .marks span{font-family:var(--mono);font-size:.66rem;line-height:1.25;color:var(--muted)}
