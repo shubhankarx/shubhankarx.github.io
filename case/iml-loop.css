@@ -1,4 +1,4 @@
-/* The EmoPlay page: "How the whole thing works" (a small model you can teach with dots, and the four-step loop behind it)
+/* The EmoPlay page: "How the whole thing works" (a small model you can teach with drawn faces, and the four-step loop behind it)
    and the layout of the written report. It uses the page's own colours, so it follows the light and dark themes. */
 #loop { --paper: var(--bg); --ink: var(--fg); --line: var(--border); --iml-c0: #9b2c1a; --iml-c1: #3f7fb0; --iml-c2: #d9a516; scroll-margin-top: 16px; }
 html[data-theme="dark"] #loop { --iml-c0: #ffb09a; --iml-c1: #5ca3da; --iml-c2: #8a6a10; }
@@ -6,9 +6,15 @@ html[data-theme="dark"] #loop { --iml-c0: #ffb09a; --iml-c1: #5ca3da; --iml-c2: 
 #loop :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* The site draws every page in greyscale by default, so the three labels differ in lightness as well as hue (dark, mid, light),
-   and the three dot shapes differ too. */
+   and the three shapes (circle, square, triangle) differ too. Faces carry the shape as a badge. */
 /* the four moves, as a strip that lights up with what you do */
-#loop .iml-steps { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0 0 12px; padding: 0; }
+#loop .iml-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin: 0 0 12px; }
+#loop .iml-steps { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+#loop .iml-mode { display: inline-flex; align-items: center; gap: 8px; }
+#loop .iml-mode[hidden] { display: none; }
+#loop .iml-mode span { font: 500 .72rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+#loop .iml-mode button { min-height: 40px; padding: 6px 14px; }
+#loop .iml-mode button[aria-checked="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 #loop .iml-steps li { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 8px; border: 1px solid var(--line); border-radius: 99px; background: var(--card-bg); font: 500 .92rem var(--sans); color: var(--muted); transition: background .2s, color .2s, border-color .2s; }
 #loop .iml-steps li b { font: 500 .75rem var(--mono); width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--tag-bg); color: var(--ink); }
 #loop .iml-steps li[aria-current="step"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
@@ -17,7 +23,7 @@ html[data-theme="dark"] #loop { --iml-c0: #ffb09a; --iml-c1: #5ca3da; --iml-c2: 
 
 #loop .iml-board { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 22px; align-items: start; }
 #loop .iml-stage { position: relative; background: var(--card-bg); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-#loop canvas { display: block; width: 100%; touch-action: none; cursor: crosshair; }
+#loop #iml-canvas { display: block; width: 100%; touch-action: none; cursor: crosshair; }
 #loop .iml-chip { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 20px); padding: 6px 12px; border-radius: 8px; background: var(--ink); color: var(--paper); font: 500 .82rem/1.3 var(--sans); }
 #loop .iml-chip[hidden] { display: none; }
 #loop .iml-note { margin-top: 10px; font-size: .86rem; line-height: 1.5; color: var(--muted); max-width: 62ch; }
@@ -29,16 +35,24 @@ html[data-theme="dark"] #loop { --iml-c0: #ffb09a; --iml-c1: #5ca3da; --iml-c2: 
 #loop button:hover:not(:disabled) { border-color: var(--ink); }
 #loop button:disabled { cursor: default; opacity: .48; }
 #loop .iml-labels button[aria-checked="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-#loop .iml-labels svg { width: 16px; height: 16px; flex: none; }
+#loop .iml-ico { width: 32px; height: 32px; flex: none; margin: -4px 0; }
 #loop .iml-labels small { font: 500 .75rem var(--mono); color: var(--muted); }
 #loop .iml-actions .primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 #loop .iml-counts { font-size: .9rem; color: var(--muted); overflow-wrap: anywhere; }
+#loop .iml-reader { display: flex; align-items: center; gap: 14px; }
+#loop .iml-reader[hidden] { display: none; }
+#loop #iml-face { width: 96px; height: 96px; flex: none; background: var(--card-bg); border: 1px solid var(--line); border-radius: 8px; }
+#loop .iml-verdict { font: 400 1.35rem/1.2 var(--serif); }
+#loop .iml-note[hidden] { display: none; }
 #loop .iml-bars { list-style: none; margin: 0; padding: 0; }
 #loop .iml-bars li { display: grid; grid-template-columns: 9ch minmax(0, 1fr) 5ch; align-items: center; gap: 10px; font-size: .9rem; margin: 6px 0; }
-#loop .iml-bars progress { width: 100%; height: 12px; }
-#loop .iml-bars li:nth-child(1) progress { accent-color: var(--iml-c0); }
-#loop .iml-bars li:nth-child(2) progress { accent-color: var(--iml-c1); }
-#loop .iml-bars li:nth-child(3) progress { accent-color: var(--iml-c2); }
+/* drawn by hand: the browser's own bar darkens its track when the accent colour is light, which made 1% look like 100% */
+#loop .iml-bars progress { -webkit-appearance: none; appearance: none; width: 100%; height: 14px; border: 1px solid var(--ink); border-radius: 7px; background: var(--paper); overflow: hidden; color: var(--iml-c0); }
+#loop .iml-bars progress::-webkit-progress-bar { background: var(--paper); }
+#loop .iml-bars progress::-webkit-progress-value { background: currentColor; box-shadow: inset -1px 0 0 var(--ink); }
+#loop .iml-bars progress::-moz-progress-bar { background: currentColor; box-shadow: inset -1px 0 0 var(--ink); }
+#loop .iml-bars li:nth-child(2) progress { color: var(--iml-c1); }
+#loop .iml-bars li:nth-child(3) progress { color: var(--iml-c2); }
 #loop .iml-bars small { font: .8rem var(--mono); text-align: right; }
 
 /* the loop: a 3 x 3 grid, cards at the corners, arrows between them, the model in the middle */
@@ -85,6 +99,7 @@ html[data-theme="dark"] #loop { --iml-c0: #ffb09a; --iml-c1: #5ca3da; --iml-c2: 
   #loop .model { border-radius: 60px; margin-bottom: 14px; }
   #loop .iml-card h3 { font-size: 1.4rem; }
   #loop .iml-steps li { font-size: .85rem; padding-right: 12px; }
+  #loop .iml-top { align-items: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) { #loop .iml-card, #loop .arr, #loop .iml-steps li { transition: none; } #loop .iml-card.on { transform: none; } }
 
