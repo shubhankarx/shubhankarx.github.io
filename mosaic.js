@@ -277,8 +277,6 @@ const jobs = all('#cv .timeline-item');
 // Both affiliations share the bachelor’s entry. Keep Florida’s campus photos first on its own tile.
 const florida = education[2].cloneNode(true);
 for (const item of all('.iiitd-graduation',florida)) item.remove();
-const graduation = one('template.iiitd-graduation',education[2]).content.firstElementChild;
-one('.project-gallery',education[2]).prepend(graduation);
 const organizations = [
   ['Samsung','samsung',jobs[2]], ['Inria','inria',jobs[1]], ['Mines Paris – PSL','mines-paris-psl',education[0]],
   ['smartTrade','smarttrade-mark',jobs[0]], ['Paris-Saclay','saclay-mark',education[1]],
@@ -506,7 +504,7 @@ for (const [id,title] of [['poems','Poetry'],['voices','Borrowed Voices'],['quot
 const schools = [
   {src:'/images/gallery/mines-mila-01.jpg'},
   {src:'/images/gallery/graduation-01.jpg'},
-  {src:one('img',graduation).src,style:'mo-portrait'}
+  {src:one('.iiitd-graduation img',education[2]).src,style:'mo-portrait'}
 ];
 const countries = [['🇫🇷','France'],['🇪🇸 🇫🇷','Spain and France'],['🇮🇳 🇺🇸','India and United States']];
 function flags([symbol,name]) {
