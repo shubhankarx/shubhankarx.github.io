@@ -10,7 +10,7 @@ import opening from './opening.js';
 const root = document.documentElement, first = one('.first'), square = one('#square'), mark = one('.mark'), seat = one('.seat'), ball = one('.ball'), below = one('.below'), news = one('#news');
 const panes = Object.fromEntries(all('.pane').map(pane => [pane.dataset.pane, pane])), names = Object.keys(panes);
 const doors = Object.fromEntries(names.map(name => [name, one('.door', panes[name])]));
-const intro = one('.intro'), title = one('h1'), word = one('h1 em'), hang = one('.hang');
+const intro = one('.intro'), title = one('h1'), word = one('h1 em'), phone = one('.flip'), hang = one('.hang');
 let wide = innerWidth > 1020;
 
 // ——— The crossing. Everything on the page is worked out from where it is: u across, v down, both from 0 to 1. ———
@@ -75,9 +75,11 @@ function measure() {
   hang.style.bottom = 'auto';
   const tall = hang.offsetHeight;
   hang.style.bottom = '';
-  const widest = Math.max(...[...range.getClientRects()].map(line => line.width));
+  // The phone stands beside the lower lines of the headline, so it takes its share of their width.
+  const flip = phone.getBoundingClientRect();
+  const widest = Math.max(...[...range.getClientRects()].map(line => line.width + (line.top + line.bottom > flip.top * 2 ? flip.width + 14 : 0)));
   Object.assign(type, {name: wide ? one('.wordmark').offsetTop + one('.wordmark').offsetHeight + one('.role').offsetHeight + 10 : 0, high: title.offsetHeight, most: hold(intro.clientWidth / widest, 1, 1.24), hang: tall});
-  Object.assign(home, {x: box.left - base.left, y: box.top - base.top, line: one('.wire').getBoundingClientRect().top - base.top, left: title.getBoundingClientRect().left - base.left, long: word.offsetWidth, end: wide ? box.left - base.left - 12 : base.width - 14});
+  Object.assign(home, {x: box.left - base.left, y: box.top - base.top, line: one('.wire').getBoundingClientRect().top - base.top, left: title.getBoundingClientRect().left - base.left, long: word.offsetWidth, end: flip.right - base.left, phone: flip.width, tall: flip.height});
   // The ring round the ball is made of the four windows' own corners.
   const half = G / 2 + 1.5, r = 42, a = Math.sqrt(r * r - half * half);
   one('.seat path').setAttribute('d', [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([x, y]) => x * y > 0
@@ -278,10 +280,13 @@ function visit(name) {
   wake();
 }
 const endOfWord = () => home.left + home.long * type.size;
-const near = () => Math.min(wide ? 19 : 17, (home.end - endOfWord() - 22) / (each * 4 - .4));
+// Half of the birds stand on the line, between the headline and the phone, and half on top of the phone.
+const edge = () => home.end - home.phone * type.size;
+const near = () => Math.min((edge() - endOfWord() - 30) / (each * 2 - .4), (home.phone * type.size - 22) / (each * 2 - .7));
 function perch(bird) {
   const line = (wide ? home.y + (H - G) * cross.v + G : home.line) + 1;
-  const gap = near(), slot = [endOfWord() + 18 + bird.i * gap + (bird.i % 3 - 1) * gap * .16, line];
+  const gap = near(), n = bird.i % (each * 2), up = n < bird.i;
+  const slot = [(up ? edge() + 11 : endOfWord() + 18) + n * gap + (n % 3 - 1) * gap * .16, up ? line - home.tall * type.size + 1 : line];
   if (!bird.at) return slot;
   // On a phone the birds of the two upper windows stay on the headline's line, which is just above them.
   const box = rect(bird.at), left = away[bird.at][0] > 0;

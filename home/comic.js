@@ -661,7 +661,7 @@ function hero(t) {
   }
 }
 const mobileLayout = matchMedia('(max-width: 1020px)');
-let mobile, perch, letters, flight;
+let mobile, perch, letters, flight, spots;
 let visible = false,
   paused = reduce.matches,
   t = reduce.matches ? 2.26 : 0,
@@ -670,7 +670,8 @@ let visible = false,
 // Extend the transparent canvas past its left edge, or past the top edge on a phone.
 function position() {
   const box = board.getBoundingClientRect(),
-    ink = one('h1 em b').getBoundingClientRect();
+    ink = one('h1 em b').getBoundingClientRect(),
+    flip = one('.flip').getBoundingClientRect();
   const wire = one('.wire').getBoundingClientRect(),
     unit = 1200 / box.width;
   if (!box.width) return;
@@ -683,9 +684,19 @@ function position() {
   paper.style.width = paper.width / 12 + '%';
   setup(ctx);
   g.translate(margin, mobile ? 600 : 0);
+  // The phone stands at the end of the line, so the hero and the birds share what is left before it.
   const y = (wire.top - box.top) * unit,
-    span = (mobile ? 1200 : 0) - letters;
-  perch = {x: max(letters + span * 0.64, -220), y: y - 1, scale: min(0.58, span / 380)};
+    edge = (flip.left - box.left) * unit - 12,
+    span = edge - letters;
+  perch = {x: letters + span * 0.85, y: y - 1, scale: min(0.58, span / 380)};
+  // The rest of the birds stand on top of the phone.
+  spots = [
+    [letters, span, y - 1],
+    [edge + 12, flip.width * unit, (flip.top - box.top) * unit + 1],
+  ].flatMap(([x, long, y]) => {
+    const count = max(1, Math.floor(long / (mobile ? 75 : 38)));
+    return Array.from({length: count}, (_, j) => [x + ((j + 0.5) * long) / count, y, min(1.28, long / count / 34)]);
+  });
   const sx = letters + min(165, span * 0.24),
     stop = letters - 20 - (ink.width * unit) / 2;
   flight = [
@@ -747,17 +758,13 @@ function ball(t) {
   end();
 }
 function wireBirds(time) {
-  const limit = mobile ? 1200 : 0,
-    span = limit - letters,
-    count = min(9, Math.floor(span / 38));
-  for (let j = 0; j < count; j++) {
-    let x = letters + ((j + 0.5) * span) / count;
+  const limit = mobile ? 1200 : 0;
+  for (const [j, [x, y, size]] of spots.entries()) {
     let u = clamp((time - 8.88 + j * 0.035) / 2.7),
       k = arch(u);
-    const size = min(1.28, span / count / 34);
     let dx = (limit + 15 + 26 * j - x) * Math.pow(k, 0.68),
       dy = -(105 + 9 * j + 16 * sin(j)) * k * k;
-    at(x + dx, perch.y + dy, 0, (j % 3 === 0 ? -1 : 1) * size * (1 - k * 0.6), size * (1 - k * 0.6));
+    at(x + dx, y + dy, 0, (j % 3 === 0 ? -1 : 1) * size * (1 - k * 0.6), size * (1 - k * 0.6));
     g.globalAlpha = 1 - between(0.66, 0.96, k);
     if (!k) {
       path('M-12 -6L-7 -12Q-5 -18 0 -16Q4 -15 5 -12L13 -5L7 -6Q4 -3 -2 -6L-6 -9Z', wireInk, null);
