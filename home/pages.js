@@ -72,7 +72,7 @@ all('video').forEach(video => {
       input.value = year;
     };
     show(2025);
-    fig.hidden = false;
+    fig.closest('.insight').hidden = false;
     let sweeping = false;
     input.addEventListener('input', () => { sweeping = false; read.setAttribute('aria-live', 'polite'); show(+input.value); });
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -88,5 +88,24 @@ all('video').forEach(video => {
         requestAnimationFrame(run);
       }, {threshold: .6}).observe(fig);
     }
+  }
+}
+
+// The four views of the Y Combinator data: Growth, Outcomes, Places, Words. Arrow keys move between them.
+{
+  const box = one('#inside-business .insight');
+  if (box) {
+    const tabs = all('[role=tab]', box), panels = all('[role=tabpanel]', box);
+    const pick = (i, focus) => {
+      tabs.forEach((tab, k) => { tab.setAttribute('aria-selected', k === i); tab.tabIndex = k === i ? 0 : -1; panels[k].hidden = k !== i; });
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => pick(i));
+      tab.addEventListener('keydown', ev => {
+        const to = {ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1}[ev.key];
+        if (to !== undefined) { ev.preventDefault(); pick(to, true); }
+      });
+    });
   }
 }
