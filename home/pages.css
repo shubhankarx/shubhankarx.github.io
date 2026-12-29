@@ -52,7 +52,7 @@
   #inside-business .hb .old { background: var(--rule); } #inside-business .hb .new { background: var(--red); }
   #inside-business .hb .w { margin: 7px 0; }
   #inside-business .hb .line { display: block; width: 100%; height: auto; margin-top: 10px; font: 14px var(--sans); fill: currentColor; }
-  #inside-business .hb .line polyline { fill: none; stroke: var(--red); stroke-width: 3.5; stroke-linejoin: round; } #inside-business .hb .line .end { font-weight: 600; }
+  #inside-business .hb .line polyline { fill: none; stroke-width: 3.5; stroke-linejoin: round; } #inside-business .hb .line .us { stroke: var(--ink); } #inside-business .hb .line .out { stroke: var(--red); } #inside-business .hb .line .end { font-weight: 600; }
   @media (max-width: 480px) { #inside-business .tabs button { font-size: 15px; } #inside-business .hb .r { grid-template-columns: 6.2em 1fr 4.2em; } }
   #inside-business .collage { margin-top: 18px; } #inside-business .collage img { aspect-ratio: 3 / 2; object-fit: cover; } #inside-business .collage .from { margin-top: 6px; font-size: 13px; color: var(--soft); }
   @media (min-width: 701px) { #inside-samsung .split { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
