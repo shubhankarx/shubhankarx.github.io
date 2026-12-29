@@ -415,11 +415,17 @@ html[data-theme="dark"] .biz .core { --z-b: #7c9f2f; --base: #4f8f3b; }
 .biz .study .series { display: grid; grid-template-columns: 4ch 1fr 3.5ch; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; }
 .biz .study .series b { text-align: right; font-weight: 500; }
 .biz .study .series i { height: 10px; background: var(--fg); }
+.biz .study .bars.flat .series.up i { background: var(--paper); }
+.biz .study .bars.flat .series.down i { background: var(--fg); }
+.biz .study .bars.wide .series { grid-template-columns: 9.5ch 1fr 3.5ch; }
+.biz .study .bars h3 small { color: var(--muted); font: 400 .94rem var(--sans); }
 .biz .study .series + .series i { background: var(--paper); }
 .biz .study .trend { display: block; margin-top: 22px; width: 100%; font: 15px var(--sans); fill: currentColor; }
 .biz .study .trend polyline { fill: none; stroke-width: 3.5; stroke-linejoin: round; }
 .biz .study .trend .end { font-weight: 600; }
 .biz #yc-insights .copy { margin: 0 auto; max-width: var(--measure); }
+.biz #yc-insights .copy.next { margin-top: clamp(44px, 6vw, 84px); }
+.biz .study table.words { margin-top: 18px; }
 .biz .study .copy h3 { margin-bottom: 18px; }
 .biz .study table { width: 100%; border-collapse: collapse; font-size: clamp(.86rem, 1.32vw, 1.05rem); line-height: 1.35; font-variant-numeric: tabular-nums; }
 .biz .study caption { padding-bottom: 18px; }
