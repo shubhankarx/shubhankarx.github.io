@@ -24,10 +24,10 @@ const objects = {
     [83, 66, 'XR', 'Cardboard VR', 'Explore the virtual worlds', '/design.html#cardboard', '/images/gallery/vr-apollo-cover.jpg'],
   ],
   mosaic: [
-    [75.7, 42.4, 'Vinyl', 'My songs', 'Open the collection', '/classic.html?view=mosaic#mosaic-songs', 'record'],
+    [75.7, 42.4, 'Vinyl', 'My songs', 'Show my tracks', '#in-music', 'record'],
     [10.6, 46, 'Books', 'My bookshelf', 'Browse the books', '/classic.html?view=mosaic#mosaic-books', '/images/writing/book-worlds-i-see.jpg'],
     [20, 66, 'Photos', 'Places I’ve worked and studied', 'Explore the photos', '/classic.html?view=mosaic#mosaic-experience', '/images/gallery/graduation-01.jpg'],
-    [45, 61, 'Notebook', 'My poems', 'Read the poems', '/classic.html?view=mosaic#mosaic-poems', 'notebook'],
+    [45, 61, 'Notebook', 'My poems', 'Read the poems', '#in-poetry', 'notebook'],
     [38, 77.5, 'Piano', 'My XR desk', 'Step into my room', '/desk.html', 'keys'],
   ],
 };
@@ -68,7 +68,7 @@ function pick(i) {
   }
   item.replaceChildren(preview(media, label));
   find('.detail h3').textContent = title;
-  target.textContent = action + ' ↗';
+  target.textContent = action + (path.startsWith('#') ? ' ↓' : ' ↗');
   target.href = path;
   // Lift the preview from the chosen object, including when picked by name.
   item.getAnimations().forEach(animation => animation.cancel());
@@ -122,6 +122,11 @@ rooms.forEach((room, i) => {
   };
 });
 close.onclick = () => dialog.close();
+target.addEventListener('click', event => {
+  if (!target.hash.startsWith('#in-') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  opener = document.querySelector(target.hash);
+  dialog.close();
+});
 find('.next').onclick = () => visit(index + 1);
 find('.prev').onclick = () => visit(index - 1);
 dialog.addEventListener('close', () => opener.focus({preventScroll: true}));

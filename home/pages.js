@@ -1,6 +1,47 @@
+import { songPlayer } from '../song-player.js';
+
 // The three things to try below the Square, and the videos, which play only while they are on screen.
 const root = document.querySelector('#inside'), one = (s, from = root) => from.querySelector(s), all = (s, from = root) => [...from.querySelectorAll(s)];
 const press = (buttons, chosen) => buttons.forEach(b => b.setAttribute('aria-pressed', b === chosen));
+
+const covers = all('.wall a');
+function markCover() {
+  for (const cover of covers) {
+    if (cover.hash === location.hash) cover.setAttribute('aria-current', 'location');
+    else cover.removeAttribute('aria-current');
+  }
+}
+markCover();
+addEventListener('hashchange', markCover);
+
+// The links still lead to the individual songs without JavaScript. One player at a time.
+const music = one('#in-music');
+if (music) {
+  const player = one('.listening', music);
+  function stop() {
+    player.replaceChildren();
+    one('[aria-current]', music)?.removeAttribute('aria-current');
+  }
+  for (const link of all('[data-sound]', music)) {
+    link.onclick = event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const selected = link.hasAttribute('aria-current');
+      stop();
+      if (selected) return;
+      link.setAttribute('aria-current', 'true');
+      const source = document.createElement('a');
+      source.href = link.href;
+      source.textContent = 'Open on SoundCloud ↗';
+      source.target = '_blank';
+      source.rel = 'noopener';
+      player.append(songPlayer(link.dataset.sound, one('strong', link).textContent), source);
+      player.scrollIntoView({block: 'nearest'});
+    };
+  }
+  addEventListener('hashchange', () => { if (location.hash !== '#in-music') stop(); });
+  addEventListener('pagehide', stop);
+}
 
 // Keep a paper. The first six results of the study's two searches for one paper, "Pagebreaks" (2025).
 {
