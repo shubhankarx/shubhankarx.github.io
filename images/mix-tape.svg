@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" width="100%" height="100%" fill="#242537" stroke="#242537" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <title>Mix Tape · 2019</title>
+  <desc>A pencil study of a blue Sony TPS-L2. A handwritten cassette turns upright inside its clear door, framed by orange headphones.</desc>
+  <defs>
+    <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".54 .38" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 .96  0 0 0 0 .91  0 0 0 0 .79  1.85 0 0 0 -.82"/>
+    </filter>
+    <pattern id="paper" width="138" height="138" patternUnits="userSpaceOnUse">
+      <rect width="138" height="138" stroke="none" filter="url(#grain)" opacity=".43"/>
+    </pattern>
+    <linearGradient id="blue" x2=".9" y2=".55">
+      <stop stop-color="#7097bd"/><stop offset=".35" stop-color="#3a66a1"/><stop offset="1" stop-color="#254575"/>
+    </linearGradient>
+    <linearGradient id="alloy">
+      <stop stop-color="#878c97"/><stop offset=".09" stop-color="#faf3df"/><stop offset=".42" stop-color="#ddd9ce"/>
+      <stop offset=".85" stop-color="#b2b2b1"/><stop offset=".95" stop-color="#faf3df"/><stop offset="1" stop-color="#84848c"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2=".9" y2="1">
+      <stop stop-color="#d2f0ff" stop-opacity=".42"/><stop offset=".47" stop-color="#7ca6ce" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#193e7a" stop-opacity=".36"/>
+    </linearGradient>
+    <radialGradient id="foam" cx=".3" cy=".33" r=".77">
+      <stop stop-color="#ffae49"/><stop offset=".64" stop-color="#ef671e"/><stop offset=".93" stop-color="#c3431f"/><stop offset="1" stop-color="#893427"/>
+    </radialGradient>
+    <pattern id="pencil" width="17" height="29" patternUnits="userSpaceOnUse" patternTransform="rotate(33)">
+      <path d="M1 0 0 29M4 -2 5 17M7 11 6 32M11 0 10 24M15 8 14 29" fill="none" stroke="#211921" stroke-width=".94" opacity=".42"/>
+      <path d="M2 16 2 29M8 4 9 13M13 0 12 28" stroke="#fff8dc" stroke-width="1.3" opacity=".36"/>
+    </pattern>
+    <pattern id="cross" width="7" height="15" patternUnits="userSpaceOnUse" patternTransform="rotate(-42)">
+      <path d="m2 -3-1 21M6 4 5 14" stroke-width="1.2" opacity=".45"/>
+    </pattern>
+    <pattern id="brush" width="8" height="19" patternUnits="userSpaceOnUse">
+      <path d="M2 0v19M5 3v12" stroke-width=".7" opacity=".3"/>
+      <path d="M6 0v8" stroke="#fff" opacity=".6"/>
+    </pattern>
+    <pattern id="speckle" width="13" height="11" patternUnits="userSpaceOnUse">
+      <path d="m2 3 2-1m4 4 1-2M3 9h1m7-1h1" stroke="#6e2a20" stroke-width="1.5" opacity=".55"/>
+      <path d="m6 7 1-1m3-5h1" stroke="#ffd186" stroke-width="1.9" opacity=".75"/>
+    </pattern>
+    <pattern id="grid" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.7" stroke="none"/>
+    </pattern>
+    <g id="bolt" stroke-width="1.3">
+      <circle r="6.2" fill="#65616a"/><circle r="5" fill="#e0d9c6"/>
+      <path d="m-2.5-2 5 4m-4.6.6 4.2-5"/>
+    </g>
+    <g id="knob">
+      <rect width="24" height="31" rx="3" fill="#545768"/>
+      <rect x="3" y="1" width="24" height="26" rx="3" fill="url(#alloy)"/>
+      <path d="M6 4v19m4-19v19m4-19v19m4-19v19m4-19v19" stroke-width="1.2" opacity=".7"/>
+    </g>
+    <g id="phone">
+      <!-- Orange foam, metal driver, perforations and the sliding steel yoke. -->
+      <path d="M-35 13Q-36 72 23 77L45 76" fill="none" stroke-width="8"/>
+      <rect x="-22" y="-81" width="88" height="165" rx="44" fill="url(#foam)" stroke="#633629" stroke-width="3.5"/>
+      <rect x="-22" y="-81" width="88" height="165" rx="44" fill="url(#speckle)" stroke="none"/>
+      <rect x="-22" y="-81" width="88" height="165" rx="44" fill="url(#paper)" stroke="none"/>
+      <path d="M49-66Q60-51 61-8T53 62M38 72Q18 81 4 70" fill="none" stroke="#ae3823" stroke-width="2.8"/>
+      <path d="M30-72Q50-61 52-44M55-39 57-19" fill="none" stroke="#ffcf84" stroke-width="3"/>
+      <rect x="-49" y="-69" width="70" height="139" rx="33" fill="#40383b" stroke-width="4"/>
+      <ellipse cx="-9" cy="0" rx="35" ry="67" fill="url(#pencil)"/>
+      <path d="M-56-165-49-76Q-47-54-33-41L-29-15-6-22-16-63-31-87-38-165Z" fill="url(#alloy)"/>
+      <path d="M-49-148-43-85-34-68M-34-80-22-59" fill="none"/>
+      <rect x="-64" y="-184" width="32" height="56" rx="5" fill="#454751" stroke-width="3"/>
+      <path d="m-60-178 4 45m4-45 2 36" stroke="#929196" fill="none"/>
+      <use href="#bolt" x="-46" y="-143"/>
+      <ellipse cx="-33" cy="0" rx="35" ry="57" fill="#171a24"/>
+      <ellipse cx="-38" cy="-2" rx="31" ry="53" fill="url(#alloy)"/>
+      <ellipse cx="-40" cy="-2" rx="25" ry="40" fill="url(#grid)" stroke-width="1"/>
+      <path d="M-64-18Q-58-44-41-49M-61 24Q-53 45-39 46" fill="none" stroke="#fff7d4" stroke-width="2.7"/>
+    </g>
+    <g id="spindle">
+      <circle r="25" fill="#666266"/><circle r="19" stroke-width="4" fill="#2c2931" stroke="#0e1420" stroke-dasharray="10 10"/>
+      <circle r="11" fill="url(#alloy)"/><circle r="6" fill="#514e51"/><circle cx="-2" cy="-3" r="2" fill="#fff5cd" stroke="none"/>
+    </g>
+    <g id="reel">
+      <circle r="34" fill="#d7c6a4" stroke-width="3"/>
+      <circle r="29" fill="#fff7db" stroke-width="1.2"/>
+      <path d="M-5-23v6H5v-6A23 23 0 0 1 17-16l-5 3 5 9 5-3a23 23 0 0 1 0 14l-5-3-5 9 5 3A23 23 0 0 1 5 23v-6H-5v6a23 23 0 0 1-12-7l5-3-5-9-5 3a23 23 0 0 1 0-14l5 3 5-9-5-3a23 23 0 0 1 12-7Z"/>
+      <path d="M-20-17Q-9-29 7-26M18 18l-6 4" fill="none" stroke="#7d6e55" stroke-width="2.8"/>
+      <circle cx="22" cy="-13" r="2" fill="#ad381c" stroke="none"/>
+    </g>
+  </defs>
+  <!-- Fragment views share one drawing. The door hinges along the long left edge. -->
+  <g id="cassette"/><g id="player"/><g id="play"/>
+  <style>
+    .tape {transform:translate(322px,412px) rotate(-90deg)}
+    .door {transform-origin:183px 415px}
+    #cassette:target ~ .body, #cassette:target ~ .door, #player:target ~ .tape {display:none}
+    #cassette:target ~ .tape {transform:translate(360px,360px) scale(1.55)}
+    @media (prefers-reduced-motion:no-preference) {
+      #play:target ~ .body {animation:appear 4.9s both}
+      #play:target ~ .tape {animation:load 4.9s both}
+      #play:target ~ .body .door {animation:close 4.9s both}
+      #play:target ~ .body .listen {animation:press 4.9s both}
+      #play:target ~ .tape .reel {animation:wind 1.65s 3.25s cubic-bezier(.2,.05,.75,1) both}
+      #play:target ~ .tape .takeup {animation-duration:1.54s}
+    }
+    @keyframes appear {
+      0%,20% {opacity:0;transform:translate(0,131px) scale(.68)}
+      34%,42% {opacity:1;transform:translate(0,115px) scale(.68)}
+      59%,100% {opacity:1;transform:none}
+    }
+    @keyframes load {
+      0%,16% {transform:translate(360px,360px) scale(1.55)}
+      23% {transform:translate(428px,360px) rotate(-52deg) scale(1.09)}
+      34%,42% {transform:translate(593px,360px) rotate(-90deg) scale(.83)}
+      59% {transform:translate(322px,415px) rotate(-90deg)}
+      62%,100% {transform:translate(322px,412px) rotate(-90deg)}
+    }
+    @keyframes close {
+      0%,59% {transform:perspective(1750px) rotateY(-86deg)}
+      68%,100% {transform:none}
+    }
+    @keyframes press {0%,67%,100%{transform:none}70%,96%{transform:translateX(-9px)}}
+    @keyframes wind {to{transform:rotate(-192deg)}}
+  </style>
+
+  <g class="body">
+    <g fill="none">
+      <path d="M31 381C20 146 169 29 357 29S698 161 688 380" stroke-width="24"/>
+      <path d="M30 365C27 137 174 21 357 21S697 148 690 367" stroke="#77757b" stroke-width="6"/>
+      <path d="M43 347C37 166 178 41 357 41S679 164 677 351" stroke-width="3"/>
+      <path d="M126 130Q208 28 360 28T586 125" stroke-width="29"/>
+      <path d="M125 127Q214 20 360 20T586 122" stroke="#68646b" stroke-width="5"/>
+      <path d="M137 113Q229 7 405 16" stroke="#ad9e87" stroke-width="2.6"/>
+      <path d="M31 381C20 146 169 29 357 29S698 161 688 380" stroke="url(#paper)" stroke-width="23"/>
+      <!-- Headphone leads double back into a small heart below the case. -->
+      <path d="M407 93C416 49 508 45 557 177S551 671 407 670C270 670 128 674 118 586M596 574Q568 638 470 658" stroke-width="6" />
+      <path d="M55 554C43 694 223 633 313 662S404 685 493 675Q638 660 645 534" stroke-width="3.5"/>
+    </g>
+    <path d="M160 651Q223 635 542 643L586 663 411 666 197 662Z" stroke="none" fill="url(#pencil)"/>
+    <!-- Top edge, twin headphone sockets and orange hotline button. -->
+    <path d="m183 114 20-17 322 1 22 14-19 11H186Z" fill="#607aa3" stroke-width="3"/>
+    <path d="M189 112 210 101H522L543 112" fill="none" stroke="#fbefd9"/>
+    <path d="m255 113 1-18 5-5h49l3 4v16Z" fill="#fa792b" stroke-width="3"/>
+    <path d="m257 95 53-1M262 97v12" fill="none" stroke="#ffda88" stroke-width="3"/>
+    <ellipse cx="369" cy="105" rx="15" ry="5" stroke="#8fb27a" stroke-width="3"/>
+    <ellipse cx="408" cy="105" rx="15" ry="5" stroke="#8fb27a" stroke-width="3"/>
+    <path d="M398 102V82l5-6h9l5 5v22Z" fill="#35313c" stroke-width="3"/>
+    <path d="M403 80v20m5-19v13" stroke="#969195"/>
+    <path d="M518 113 544 110Q549 110 549 116V634L526 653Z" fill="#777e8b" stroke-width="3"/>
+    <path d="M531 113v529M543 116l1 519" stroke="#f3e4c8" stroke-width="2.5"/>
+    <rect x="183" y="112" width="344" height="539" rx="7" fill="url(#blue)" stroke-width="4"/>
+    <rect x="186" y="114" width="337" height="532" rx="5" fill="url(#pencil)" stroke="none"/>
+    <path d="M185 120 517 117M189 119v522" stroke="#b5cde4" stroke-width="3"/>
+    <path d="M183 185H463M200 178H373" stroke-width="3"/>
+    <path d="M192 167h265" stroke="#b4d1d9" opacity=".65"/>
+    <text x="202" y="151" fill="#fcf3df" stroke="none" font-family="monospace" font-size="11" letter-spacing=".8">STEREO CASSETTE PLAYER</text>
+    <text x="440" y="151" fill="#fff9e7" stroke="none" font-family="monospace" font-size="13.5" text-anchor="end">TPS-L2</text>
+    <!-- Transport and steel control strip. -->
+    <use href="#knob" x="537" y="140"/>
+    <use href="#knob" x="537" y="186"/>
+    <g class="listen"><use href="#knob" transform="translate(536 235) scale(1.25 1.82)"/></g>
+    <rect x="531" y="316" width="16" height="128" fill="#282e43" rx="3"/>
+    <path d="M547 324v108" stroke="#f5eacd" stroke-width="6" stroke-dasharray="1 8"/>
+    <use href="#knob" x="533" y="371"/>
+    <rect x="462" y="112" width="65" height="539" rx="3" fill="url(#alloy)" stroke-width="3"/>
+    <rect x="464" y="115" width="60" height="533" fill="url(#brush)" stroke="none"/>
+    <path d="M519 116v531M465 118v507" stroke="#fffcf2" stroke-width="3"/>
+    <rect x="479" y="123" width="33" height="33" rx="3" fill="url(#grid)" stroke="none"/>
+    <rect x="477" y="180" width="32" height="104" rx="5" fill="#282c3b"/>
+    <rect x="479" y="185" width="26" height="94" rx="3" fill="url(#alloy)"/>
+    <path d="M484 190v84m5-84v81m5-81v85" opacity=".65"/>
+    <path d="m484 293 9 6 9-6Z" fill="#398568" stroke-width="1.4"/>
+    <circle cx="494" cy="463" r="9" fill="#716857"/>
+    <circle cx="492" cy="461" r="6" fill="#efdcae" stroke-width="1"/>
+    <text transform="translate(493 310) rotate(90)" fill="#292e3c" font-size="10" font-family="monospace" stroke="none">STOP / EJECT</text>
+    <text transform="translate(487 580) rotate(90)" font-size="12" font-weight="bold" stroke="none" font-family="serif">SONY</text>
+    <!-- Open compartment. Both shafts share the cassette's reel centres. -->
+    <rect x="189" y="195" width="267" height="434" rx="8" fill="#373c49" stroke-width="4"/>
+    <rect x="199" y="207" width="244" height="411" rx="5" fill="#a1a2a0"/>
+    <rect x="199" y="207" width="244" height="411" fill="url(#cross)"/>
+    <path d="M207 241V217H433V608H207V278H260L283 297V521L260 542H209" fill="#d0cbbd" stroke-width="3"/>
+    <path d="M406 216V611H429V217Z" fill="#72747b"/>
+    <path d="M224 245H360V580H224ZM211 400H399" fill="url(#pencil)"/>
+    <use href="#spindle" x="322" y="316"/><use href="#spindle" x="322" y="508"/>
+    <use href="#bolt" x="231" y="228"/><use href="#bolt" x="231" y="593"/>
+    <use href="#bolt" x="388" y="240"/><use href="#bolt" x="388" y="588"/>
+    <rect x="388" y="380" width="45" height="65" rx="6" fill="url(#alloy)" stroke-width="3"/>
+    <path d="M396 386V430M402 391V429M425 386V439" fill="none" stroke-width="3"/>
+    <circle cx="415" cy="291" r="18"/><circle cx="415" cy="291" r="9" fill="url(#alloy)"/>
+    <circle cx="415" cy="543" r="18"/><circle cx="415" cy="543" r="9" fill="url(#alloy)"/>
+    <rect x="183" y="113" width="363" height="537" rx="7" fill="url(#paper)" stroke="none"/>
+    <use href="#phone" transform="translate(115 514) rotate(-13)"/>
+    <use href="#phone" transform="translate(605 514) scale(-1 1) rotate(-13)"/>
+  </g>
+  <g class="tape">
+    <rect x="-204" y="-126" width="408" height="255" rx="17" fill="#181926" stroke-width="3"/>
+    <rect x="-203" y="-128" width="406" height="250" rx="14" fill="#38343d" stroke-width="3"/>
+    <rect x="-198" y="-123" width="396" height="242" rx="11" fill="url(#pencil)" stroke="#e3d2b0" stroke-width="1.2"/>
+    <path d="M-181-108Q-173-114-142-112L173-111Q188-111 188-96L187 37Q185 49 172 49L-175 47Q-189 46-188 33L-188-95Q-187-105-181-108Z" fill="#fff1d2" stroke-width="2.7"/>
+    <path d="M-183-102 182-103M-183-54 184-55M-182 41 182 42" fill="none" stroke="#bf4d30" stroke-width="3"/>
+    <path d="M-185-47 184-48V33H-185Z" fill="#db5432" stroke="none"/>
+    <path d="M-185-37H184M-185-26H184M-185 12H184M-185 22H184" fill="none" stroke="#fff3d5" stroke-width="3"/>
+    <path d="M-185-98H185V43H-186Z" fill="url(#pencil)" opacity=".26" stroke="none"/>
+    <!-- Hand lettering, with no dependency on a script font. -->
+    <g fill="none" stroke="#263456" stroke-width="4.3" transform="translate(-150 -63) scale(.96 .88) skewX(-12)">
+      <path d="M-4 3Q6-18 9-35Q12-44 13-31L16-7Q25-25 37-38Q40-41 38-32L32-9Q31-3 35 0M-3-1Q3-6 10-29"/>
+      <path d="M46-20Q36 8 52-6L68-22M48-31l2-2M53-20 66 0M71-22 50 2"/>
+      <path d="M77-32Q98-41 132-40M104-36Q95-15 95 3M119-17Q114-25 106-13T106-2Q113-2 120-20Q115 4 126-7M134-21 124 10M129-10Q145-30 146-16T130-2Q144 3 160-10T157-18Q146-8 152-3T183-15"/>
+      <path d="M81-30Q106-39 127-38M37-36 33-12M100-29 95-12" stroke-width="1.8"/>
+      <path d="M210-18C202-41 177-24 211-3 246-28 220-39 210-18ZM193-26Q191-16 208-5" stroke="#bd3524" stroke-width="3.7"/>
+    </g>
+    <g transform="translate(94 -67) scale(.88) skewX(-11)" stroke="#4f4441" stroke-width="2.5" fill="none">
+      <path d="M-1-15C6-25 18-18 7-9L0 0H14M26-19C16-19 16 0 22 0 30 1 35-19 26-19ZM36-15 42-19 41 0M31 0H47M61-12C62-24 46-21 51-11Q55-7 61-13 59-1 53 1"/>
+    </g>
+    <rect x="-141" y="-43" width="282" height="86" rx="41" fill="#1d1f2b" stroke="#fbdbad" stroke-width="2"/>
+    <rect x="-54" y="-25" width="108" height="50" rx="5" fill="#adaca7" stroke-width="3"/>
+    <path d="M-51-22H-30Q-23 0-30 22H-51ZM51-22H37Q30 0 37 22H51Z" fill="#48362d"/>
+    <path d="M-17-20-38 20H-22L0-20ZM8-20-14 20H-9L12-20Z" fill="#fff8e7" opacity=".57" stroke="none"/>
+    <path d="M-17 16V8M0 16V4M17 16V8" stroke-width="1.4"/>
+    <g transform="translate(-96)"><g class="reel"><use href="#reel"/></g></g>
+    <g transform="translate(96)"><g class="reel takeup"><use href="#reel"/></g></g>
+    <path d="M-153 122-137 73Q-135 66-128 66H128Q135 66 137 74L152 122" fill="#504c51" stroke-width="4"/>
+    <path d="M-150 121-133 73H133L150 121" fill="url(#cross)" stroke="#c3b399" stroke-width="1.4"/>
+    <circle cx="-80" cy="100" r="10" fill="#d7c8ad"/><circle cx="80" cy="100" r="10" fill="#d7c8ad"/>
+    <rect x="-49" y="91" width="24" height="17" rx="4" fill="#151927"/>
+    <rect x="25" y="91" width="24" height="17" rx="4" fill="#151927"/>
+    <use href="#bolt" x="-189" y="-112"/><use href="#bolt" x="188" y="-112"/>
+    <use href="#bolt" x="-187" y="106"/><use href="#bolt" x="187" y="106"/>
+    <use href="#bolt" y="87"/>
+    <text x="-178" y="3" font-size="17" fill="#fff2d3" stroke="none" font-weight="bold" font-family="sans-serif">A</text>
+    <text x="148" y="4" font-size="15" fill="#fff2d3" stroke="none" font-family="monospace">60</text>
+    <rect x="-203" y="-128" width="406" height="255" rx="15" fill="url(#paper)" stroke="none"/>
+  </g>
+
+  <g class="body"><g class="door">
+    <!-- Blue acetate surrounds the clear original window. -->
+    <rect x="183" y="185" width="279" height="466" rx="5" fill="url(#glass)" stroke-width="3"/>
+    <path fill-rule="evenodd" d="M184 186H461V650H184ZM274 270Q274 263 281 263H363Q370 263 370 270V554Q370 561 363 561H281Q274 561 274 554Z" fill="#406bb1" fill-opacity=".24" stroke="#25426e" stroke-width="3"/>
+    <path d="M184 186H461V250L185 249ZM185 580 461 582V649H185Z" fill="url(#blue)" stroke="none"/>
+    <path d="M185 187H461V249H185ZM185 580H461V648H185ZM187 248H195V582H187ZM444 248H459V582H444Z" fill="url(#pencil)" stroke="none"/>
+    <path d="M190 191H456M189 196V640M271 554V268Q271 260 281 260H360M273 563H363Q373 563 373 554V273" stroke="#e0ecf4" stroke-width="2" fill="none" opacity=".78"/>
+    <path d="M193 435 378 251H418L193 475ZM193 487 425 252H437L193 501ZM268 579 452 391V403L277 579Z" fill="#fff8e0" stroke="none" opacity=".15"/>
+    <path d="M413 436V406H405L418 372 431 406H423V436Z" fill="none" stroke="#fff8db" stroke-width="3.7"/>
+    <rect x="184" y="186" width="277" height="463" fill="url(#paper)" stroke="none"/>
+    <text x="218" y="233" font-family="Georgia,serif" font-size="36" letter-spacing=".6" font-weight="900" textLength="146" lengthAdjust="spacingAndGlyphs" fill="#fff8e7" stroke="#fff8e7" stroke-width="1">SONY</text>
+    <g transform="translate(223 600) scale(1.15)" stroke="#fff8e7" fill="none" stroke-width="4" stroke-linejoin="round">
+      <path d="M0 0V16Q5 26 10 16V0 16Q15 26 20 16V0M26 21V6Q33-5 40 6V21M27 13H39M46 0V21H56M62 0V21M74 0 63 10 74 21M81 21V6Q86-5 91 6V21 6Q96-5 101 6V21M107 21V6Q115-5 122 6V21M108 13H121M128 21V6Q136-5 143 6V21"/>
+    </g>
+  </g></g>
+</svg>

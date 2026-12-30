@@ -138,6 +138,13 @@ html[data-theme="dark"] :is(.mo-figure,.mo-plot) img{filter:invert(1) hue-rotate
 .mo-panel :is(h2,h4){font:400 clamp(1.5rem,3vw,2.15rem)/1.2 var(--serif);margin-bottom:14px}
 .mo-text{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:var(--inset)}
 .mo-text figure{position:sticky;top:0;align-self:start}
+.mo-mixtapes img[src$="/mix-tape.svg"],.mo-tape iframe{background:#fff8e9}
+.mo-tape iframe{display:block;width:min(100%,51dvh);aspect-ratio:1;border:0;border-radius:10px;color-scheme:light;pointer-events:none}
+.mo-tape .mo-pictures{width:fit-content;max-width:100%;margin-top:10px;flex-wrap:wrap}
+.mo-tape button{min-height:40px;padding-inline:10px;background:none;color:inherit;border:0;cursor:pointer;font-size:.85rem}
+.mo-tape .mo-replay{font-size:1.28rem;min-width:40px}
+@media(prefers-reduced-motion:reduce){.mo-replay{display:none}}
+@media(max-width:800px){.mo-tape iframe{width:min(100%,36dvh)}}
 .mo-text img,.mo-bio img{width:100%;max-height:55dvh;object-fit:contain;border-radius:10px}
 .mo-text figcaption{font-size:.78rem;line-height:1.5;margin-top:8px;color:var(--muted)}
 .mo-text .writing-verse{font-size:1.12rem}

@@ -110,6 +110,8 @@ function openItem(items, i, section) {
 }
 function step(dir) {
   const {items, i, section} = current;
+  // Arrow navigation can remove a focused cover control along with its article.
+  if (panel.contains(document.activeElement)) (dir > 0 ? next : prev).focus({preventScroll:true});
   openItem(items, (i + dir + items.length) % items.length, section);
 }
 reader.onclose = reset;
@@ -365,6 +367,43 @@ const photos = {
   'thursday-walk':'1515694346937-94d85e41e6f0',
   'dying-man':'1519681393784-d120267933ba'
 };
+// The shelves show the SVG at rest. Only the open tape runs its animation.
+const tapeArt = '/images/mix-tape.svg';
+function tapeDrawing(title) {
+  const drawing = node('div','mo-tape');
+  const frame = node('iframe');
+  frame.title = title + ' · Sony Walkman TPS-L2';
+  frame.tabIndex = -1;
+  frame.src = tapeArt + '#play';
+  const controls = node('div','mo-pictures');
+  controls.setAttribute('role','group');
+  controls.setAttribute('aria-label',tr('Pictures'));
+  const views = [['cassette',tr('Cassette')],['player',tr('Walkman')],['loaded',tr('Loaded')]];
+  for (const [id,name] of views) {
+    const button = node('button','',name);
+    button.dataset.view = id;
+    button.setAttribute('aria-pressed',String(id === 'loaded'));
+    button.onclick = () => show(id);
+    controls.append(button);
+  }
+  const replay = node('button','mo-replay','↻');
+  replay.setAttribute('aria-label',tr('Replay'));
+  replay.title = tr('Replay');
+  replay.onclick = () => show('play');
+  controls.append(replay);
+  function show(id) {
+    for (const button of all('[data-view]',controls)) {
+      button.setAttribute('aria-pressed',String(button.dataset.view === (id === 'play' ? 'loaded' : id)));
+    }
+    // A change of fragment selects an SVG pose without adding a history entry.
+    const win = frame.contentWindow;
+    if (id === 'play' && win.location.hash === '#play') {
+      for (const motion of frame.contentDocument.getAnimations()) motion.currentTime = 0;
+    } else win.location.replace(new URL('#' + id,frame.src));
+  }
+  drawing.append(frame,controls);
+  return drawing;
+}
 function writing(entry, shelf) {
   const key = one('.writing-thumb',entry).src.split('/').pop().split('.')[0];
   const title = label(entry,'h4');
@@ -388,7 +427,7 @@ function writing(entry, shelf) {
       container.append(article);
     }};
   }
-  return {title,src:picture(),caption,render(container) {
+  return {title,src:key === 'mix-tape' ? tapeArt : picture(),caption,render(container) {
     const article = node('article','mo-text');
     const body = one('.pub-content',entry).cloneNode(true);
     const pic = node('figure');
@@ -403,7 +442,8 @@ function writing(entry, shelf) {
     } else if (photos[key]) {
       credit.append(link('Photo on Unsplash','https://images.unsplash.com/photo-'+photos[key]));
     }
-    pic.append(image(picture(),poster?.[0] || portrait?.[0] || ''),credit);
+    const cover = key === 'mix-tape' ? tapeDrawing(title) : image(picture(),poster?.[0] || portrait?.[0] || '');
+    pic.append(cover,credit);
     for (const details of all('details',body)) details.open = true;
     const tracks = one('.tape-tracks',body);
     if (tracks) {
@@ -413,7 +453,7 @@ function writing(entry, shelf) {
         song.onclick = e => {
           if (e.metaKey || e.ctrlKey || e.shiftKey) return;
           e.preventDefault();
-          one('img',pic).hidden = true;
+          cover.hidden = true;
           media.replaceChildren(player(song.closest('li').dataset.video,song.textContent));
           media.scrollIntoView({block:'nearest'});
         };
