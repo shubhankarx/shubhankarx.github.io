@@ -134,8 +134,26 @@
   .wall > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .wall h4 { grid-column: 1 / -1; border-bottom: 1px solid var(--rule); padding-bottom: 8px; font: 500 16px/1.4 var(--sans); }
   .wall a, .collection li a { text-decoration: none; }
-  .wall img { aspect-ratio: 1; object-fit: cover; background: #fff8e9; }
-  .wall span { display: flex; align-items: center; justify-content: space-between; padding: 10px 3px 12px 0; font: 400 clamp(22px, 2.2vw, 34px)/1.15 var(--serif); }
+  .wall .frame { display: block; position: relative; overflow: hidden; aspect-ratio: 1; background: #fff8e9; container-type: inline-size; }
+  .frame img, .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; pointer-events: none; }
+  .frame .device { object-fit: contain; background: white; }
+  .frame img[src$="/zune.jpg"] { background: linear-gradient(#e0dcda, #d4d0cc); }
+  .frame img[src$="/socrates.jpg"] { object-position: 50% 14%; }
+  .frame.playing img { visibility: hidden; }
+  html.line & .frame { filter: grayscale(1) contrast(1.05); }
+  html.line & .frame img { filter: none; }
+  .frame small { position: absolute; z-index: 1; left: 0; bottom: 0; background: #191a1cee; color: #fff9e9; padding: .49em .75em; font: 500 clamp(10px, 4.5cqw, 14px)/1.1 ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; }
+  .shutter { position: absolute; inset: 0 0 50%; z-index: 2; overflow: hidden; background: linear-gradient(#383838, #222); }
+  .shutter.bottom { inset: 50% 0 0; background: linear-gradient(#191919, #303030); }
+  .shutter::before { content: attr(data-word); position: absolute; inset: 0 0 -100%; display: grid; place-items: center; color: #ffe4a3; font: 650 min(16cqw, 142cqw / var(--letters))/1 ui-monospace, monospace; text-transform: uppercase; white-space: nowrap; }
+  .shutter.bottom::before { inset: -100% 0 0; }
+  .shutter::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; border-inline: 6px solid #797976; background: #111; }
+  .shutter.bottom::after { top: 0; height: 1px; background: #555; }
+  .wall .frame + span { display: flex; align-items: center; justify-content: space-between; padding: 10px 3px 12px 0; font: 400 clamp(22px, 2.2vw, 34px)/1.15 var(--serif); }
+  .switches:not([hidden]) { display: flex; gap: 4px; margin-left: auto; }
+  .switches button { min-width: 44px; min-height: 44px; padding: 0 8px; border: none; background: none; font-size: 21px; }
+  .switches .autoplay { font-size: 15px; min-width: 62px; }
+  .switches button:hover { background: var(--ink); color: var(--paper); }
   .wall i { font: 400 .73em var(--sans); }
   :is(.wall a, .collection li a, .poems summary):is(:hover, :focus-visible, [aria-current]) { color: var(--red); }
   /* The fixed navigation is already accounted for by the document's scroll padding. */
@@ -150,6 +168,7 @@
   .collection small, .collection figcaption, .photo-credits { color: var(--soft); font-size: 14px; }
   .collection figcaption { margin-top: 8px; }
   #in-nature figure { width: min(100%, 88vh, 1080px); margin-inline: auto; }
+  #in-nature img, .poems img { max-height: 64vh; object-fit: contain; }
   #in-philosophy ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   #in-philosophy li a { display: grid; }
   #in-philosophy img { height: clamp(140px, 17vw, 260px); object-fit: contain; object-position: left; margin-bottom: 10px; }
@@ -165,6 +184,7 @@
   .listening iframe { display: block; width: 100%; margin-top: 10px; border: 0; }
   .photo-credits summary { cursor: pointer; width: fit-content; padding-block: 10px; }
   .photo-credits p { margin-bottom: 5px; }
+  .photo-credits ul { padding-block: 8px; border-top: 1px solid var(--rule); line-height: 1.8; }
 
   @media (max-width: 1220px) {
     #in-music ol { grid-template-columns: 1fr 1fr; }
@@ -185,7 +205,8 @@
     .wall { gap: 12px; }
     .wall > div { row-gap: 8px; }
     .wall h4 { padding-bottom: 4px; }
-    .wall span { padding-block: 7px 5px; }
+    .wall .frame + span { padding-block: 7px 5px; }
+    .switches:not([hidden]) { order: -1; justify-content: center; width: 100%; }
     #in-philosophy li a { grid-template-columns: 74px 1fr; gap: 0 16px; }
     #in-philosophy img { grid-row: 1 / 3; height: 104px; margin: 0; }
     #in-philosophy strong { align-self: end; }

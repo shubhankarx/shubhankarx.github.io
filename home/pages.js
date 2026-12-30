@@ -14,6 +14,139 @@ function markCover() {
 markCover();
 addEventListener('hashchange', markCover);
 
+// The credits are also the picture lists. Only prepare the next set while the wall is in view.
+{
+  const wall = one('.wall'), controls = one('.switches');
+  const [previous, pause, next] = all('button', controls);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const panels = covers.map(link => ({
+    frame: one('.frame', link),
+    figure: one(link.hash + ' figure'),
+    pictures: all(`[data-collection="${link.hash.slice(4)}"] li`),
+    index: 0
+  }));
+  const musicPanel = panels.find(panel => panel.pictures[0].dataset.picture === 'mix-tape');
+  let visible = false, paused = false, changing = false, timer, tape;
+  const active = () => visible && !document.hidden && !one('.collection:target') && !paused && !reduced.matches;
+
+  function playTape() {
+    const frame = musicPanel.frame;
+    if (musicPanel.index || tape || !active()) return;
+    // A new document restarts the complete cassette, door and reels sequence on each visit.
+    tape = document.createElement('iframe');
+    tape.tabIndex = -1;
+    tape.title = 'Loading the cassette in the Walkman';
+    tape.src = '/images/mix-tape.svg#play';
+    tape.onload = event => {
+      if (event.target !== tape) return;
+      frame.classList.add('playing');
+      if (!active()) tape.contentDocument.getAnimations().forEach(animation => animation.pause());
+    };
+    frame.append(tape);
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    pause.hidden = reduced.matches;
+    pause.textContent = paused ? 'Play' : 'Pause';
+    if (tape) {
+      tape.contentDocument?.getAnimations().forEach(animation => {
+        if (animation.playState !== 'finished') active() ? animation.play() : animation.pause();
+      });
+    }
+    if (changing || !active()) return;
+    playTape();
+    timer = setTimeout(() => change(1, true), musicPanel.index ? 4900 : 6800);
+  }
+
+  // Each shutter has two hinged leaves. Keep the photographs still behind them.
+  function shutter(frame, side, closing, delay) {
+    const leaf = document.createElement('b');
+    leaf.className = 'shutter ' + side;
+    leaf.setAttribute('aria-hidden', 'true');
+    leaf.style.transformOrigin = closing ? 'top' : 'bottom';
+    leaf.dataset.word = frame.dataset.next;
+    leaf.style.setProperty('--letters', leaf.dataset.word.length);
+    frame.append(leaf);
+    const flat = 'perspective(620px) rotateX(0deg)';
+    const edge = 'perspective(620px) rotateX(' + (closing ? 90 : -90) + 'deg)';
+    const animation = leaf.animate({transform: closing ? [edge, flat] : [flat, edge]}, {
+      duration: 195, delay, easing: closing ? 'ease-out' : 'ease-in', fill: 'both'
+    });
+    return animation.finished;
+  }
+
+  async function turn(panel, index, image, delay) {
+    const {frame, pictures} = panel, item = pictures[index];
+    const motion = !reduced.matches && frame.animate;
+    if (motion) {
+      frame.dataset.next = item.dataset.label;
+      await Promise.all([shutter(frame, 'top', true, delay), shutter(frame, 'bottom', true, delay + 82)]);
+    }
+    if (tape && frame.contains(tape)) {
+      tape.remove();
+      tape = null;
+      frame.classList.remove('playing');
+    }
+    one('img', frame).replaceWith(image);
+    one('small', frame).textContent = item.dataset.label;
+    panel.index = index;
+    if (panel.figure) {
+      const large = one('img', panel.figure);
+      large.alt = image.alt;
+      large.width = image.naturalWidth;
+      large.height = image.naturalHeight;
+      large.src = image.src;
+      if (panel.figure.closest('#in-nature')) one('#nature-title').textContent = image.alt;
+      one('figcaption', panel.figure).replaceChildren(...item.cloneNode(true).childNodes);
+    }
+    if (motion) {
+      all('.shutter', frame).forEach(leaf => leaf.remove());
+      await Promise.all([shutter(frame, 'top', false, 175), shutter(frame, 'bottom', false, 257)]);
+      all('.shutter', frame).forEach(leaf => leaf.remove());
+      delete frame.dataset.next;
+    }
+  }
+
+  async function change(step, automatic = false) {
+    if (changing) return;
+    changing = true;
+    clearTimeout(timer);
+    const ready = await Promise.all(panels.map(async panel => {
+      const count = panel.pictures.length, index = (panel.index + count + step) % count;
+      const item = panel.pictures[index], image = new Image();
+      image.alt = one('a', item)?.textContent || item.textContent;
+      image.src = item.dataset.picture === 'mix-tape' ? '/images/mix-tape.svg' : `/images/writing/${item.dataset.picture}.jpg`;
+      if (item.dataset.crop === 'fit') image.className = 'device';
+      else if (item.dataset.crop) image.style.objectPosition = '50% ' + item.dataset.crop;
+      try { await image.decode(); } catch { return; }
+      return {panel, index, image};
+    }));
+    if (!one('.collection:target') && (!automatic || active())) {
+      await Promise.all(ready.map((slot, i) => slot && turn(slot.panel, slot.index, slot.image, i * 175)));
+    }
+    changing = false;
+    schedule();
+  }
+
+  function collection() {
+    controls.hidden = !!one('.collection:target');
+    schedule();
+  }
+
+  previous.onclick = () => change(-1);
+  next.onclick = () => change(1);
+  pause.onclick = () => { paused = !paused; schedule(); };
+  addEventListener('hashchange', collection);
+  document.addEventListener('visibilitychange', schedule);
+  reduced.addEventListener('change', schedule);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= .32;
+    schedule();
+  }, {threshold: .32}).observe(wall);
+  collection();
+}
+
 // The links still lead to the individual songs without JavaScript. One player at a time.
 const music = one('#in-music');
 if (music) {
