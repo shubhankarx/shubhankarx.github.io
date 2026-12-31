@@ -35,6 +35,7 @@
   .steps .auto { min-width: 64px; font-size: 15px; }
   .steps button:hover { background: var(--fg); color: var(--bg); }
 
+  @media (max-width: 1240px) { .names button { font-size: 15px; } .names { column-gap: 8px; } }
   @media (max-width: 1020px) {
     padding-block: 28px 40px;
     .show { display: flex; flex-direction: column; gap: 16px; }
