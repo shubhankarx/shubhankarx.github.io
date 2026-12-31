@@ -5,7 +5,7 @@ import {openTool} from '/tools/open.js?v=1';
 const STAY = 20000;
 const section = document.querySelector('#tools'), one = s => section.querySelector(s);
 const list = JSON.parse(one('script').textContent);
-const show = one('.show'), stage = one('.stage'), names = one('.names'), auto = one('.auto');
+const stage = one('.stage'), names = one('.names'), auto = one('.auto');
 let now = -1, clock = null, seen = false, over = false, held = false;
 let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -17,7 +17,6 @@ const items = list.map(({name}, i) => {
   names.append(button);
   return {button, bar, host: null};
 });
-names.style.setProperty('--count', list.length);
 
 function run() {
   auto.textContent = paused ? 'Play' : 'Pause';
@@ -29,8 +28,6 @@ function run() {
 function turnTo(i) {
   now = (i + list.length) % list.length;
   const tool = list[now], item = items[now];
-  one('h3').textContent = tool.name;
-  one('.line').textContent = tool.line + '.';
   one('.how').textContent = tool.how;
   one('.full').href = '/tools.html?tool=' + tool.key;
   items.forEach(({button, host}, n) => {
@@ -69,4 +66,4 @@ new IntersectionObserver(([entry], near) => {
   near.disconnect();
   turnTo(0);
 }, {rootMargin: '300px'}).observe(section);
-new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; run(); }, {threshold: .5}).observe(show);
+new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; run(); }, {threshold: .5}).observe(stage);
