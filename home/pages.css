@@ -58,7 +58,7 @@
   @media (min-width: 701px) and (max-width: 1100px) { #inside-samsung .split { grid-template-columns: minmax(0, 1fr); } }
   #inside-samsung .mark { width: auto; height: 14px; margin-bottom: 14px; filter: grayscale(1) contrast(1.15); }
   html[data-theme=dark] & #inside-samsung .mark { filter: brightness(0) invert(.92); }
-  /* One set of tiles: the closed phone, two rows tall, then the four pictures. On a phone it lies across the top. */
+  /* One set of tiles: the phone that opens, two rows tall, then the four pictures. On a phone it lies across the top. */
   #inside-samsung .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
   #inside-samsung .shots figure { background: #e8e6dd; } html.line & #inside-samsung .shots figure { background: #e6e6e6; }
   #inside-samsung .shots img { aspect-ratio: 4 / 3; object-fit: cover; }
@@ -66,7 +66,7 @@
   #inside-samsung .shots figure:nth-child(n + 4) img { mix-blend-mode: multiply; }
   #inside-samsung .shots figure:nth-child(5) img { object-position: 50% 28%; }
   #inside-samsung .shots .front { grid-row: span 2; } #inside-samsung .front a { display: grid; place-items: center; height: 100%; }
-  #inside-samsung .front img { width: 80%; aspect-ratio: 324/365; object-fit: contain; filter: none; }
+  #inside-samsung .front img { width: 70%; margin: auto; aspect-ratio: 380/800; object-fit: contain; filter: none; }
   @media (max-width: 700px) { #inside-samsung .shots { grid-template-columns: 1fr 1fr; } #inside-samsung .shots .front { grid-area: auto / 1 / auto / -1; padding: 22px 0; } #inside-samsung .front img { width: 46%; } }
   #inside-samsung .shots .from { grid-column: 1 / -1; margin-top: 2px; font-size: 13px; color: var(--soft); }
   #inside-samsung .facts { max-width: 44em; margin-top: 12px; } #inside-samsung .facts li { padding: 7px 0; border-top: 1px solid var(--rule); font-size: 17px; text-wrap: pretty; } #inside-samsung .facts b { font-weight: 500; }
