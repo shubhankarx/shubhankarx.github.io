@@ -1,0 +1,23 @@
+/* Blocks, in Labs on Home. The pieces are placed and cut by home/blocks.js, which also sets the shape of the board. */
+#inside #blocks {
+  position: relative; width: 100%; overflow: hidden; container-type: inline-size;
+  /* The board shows through as a hair between pieces. */
+  background: #0c0d0f;
+  a { position: absolute; display: block; background: #2a2e35; }
+  img, video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* A cut shape cannot carry an outline, so the other pieces step back instead. */
+  &:has(a:focus-visible) a:not(:focus-visible) { opacity: .4; }
+  a:focus-visible { outline: none; }
+  @media (hover: hover) { &:has(a:hover) a:not(:hover, :focus-visible) { opacity: .4; } }
+  p {
+    position: absolute; z-index: 2; left: 0; bottom: 0; margin: 0 !important; padding: 1.2cqw 1.8cqw; max-width: 100%; box-sizing: border-box; pointer-events: none;
+    background: #0c0d0f; color: white; font: 400 max(15px, 2.4cqw)/1.15 var(--serif); letter-spacing: -.01em;
+  }
+  p:empty { display: none; }
+  p::after { content: '→'; font: 300 .7em/1 var(--sans); margin-left: .45em; }
+  @media (prefers-reduced-motion: no-preference) { a { transition: opacity .15s; } }
+}
+/* The whole board fits on one screen. */
+#inside .show:has(#blocks) { max-width: min(100%, 96svh); }
+#inside .turns { flex: none; display: flex; gap: 20px; }
+html.line #inside #blocks { filter: grayscale(1); }
