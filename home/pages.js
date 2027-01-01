@@ -218,7 +218,7 @@ if (music) {
 }
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-all('video').forEach(video => {
+all('figure video').forEach(video => {
   const button = one('button', video.closest('figure')); let stopped = calm;
   const name = () => { button.textContent = video.paused ? 'Play' : 'Pause'; };
   video.onplay = video.onpause = name; name();
