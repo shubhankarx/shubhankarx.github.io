@@ -20,7 +20,7 @@
 
   function createModel(labelCount, options) {
     options = options || {};
-    const dims = [2].concat(options.layers || LAYERS, [labelCount]);
+    const dims = [options.inputs || 2].concat(options.layers || LAYERS, [labelCount]);
     const random = rng(options.seed || 7);
     const model = { dims, labelCount, random, step: 0, active: new Array(labelCount).fill(true), W: [], b: [], mW: [], vW: [], mb: [], vb: [] };
     for (let l = 0; l < dims.length - 1; l++) {
@@ -37,7 +37,8 @@
 
   // x and y are in 0..1 on the canvas; the network sees them as -1..1.
   function forward(model, x, y) {
-    const acts = [[2 * x - 1, 2 * y - 1]];
+    // Photos use a vector of detector scores. The playground keeps its two coordinates.
+    const acts = [Array.isArray(x) ? x.map(v => 2 * v - 1) : [2 * x - 1, 2 * y - 1]];
     const last = model.dims.length - 2;
     for (let l = 0; l <= last; l++) {
       const nin = model.dims[l], nout = model.dims[l + 1], w = model.W[l], b = model.b[l], a = acts[l], out = new Array(nout);
@@ -73,7 +74,7 @@
   function evaluate(model, examples) {
     let loss = 0, hits = 0;
     for (const e of examples) {
-      const p = predict(model, e.x, e.y);
+      const p = predict(model, e.features || e.x, e.y);
       loss -= Math.log(Math.max(p[e.label], 1e-9));
       let best = 0;
       for (let k = 1; k < p.length; k++) if (p[k] > p[best]) best = k;
@@ -96,7 +97,7 @@
       const group = order.slice(at, at + batch);
       const gW = model.W.map(w => new Float64Array(w.length)), gb = model.b.map(b => new Float64Array(b.length));
       for (const index of group) {
-        const e = examples[index], acts = forward(model, e.x, e.y);
+        const e = examples[index], acts = forward(model, e.features || e.x, e.y);
         let delta = acts[layers].slice();
         delta[e.label] -= 1;
         for (let l = layers - 1; l >= 0; l--) {

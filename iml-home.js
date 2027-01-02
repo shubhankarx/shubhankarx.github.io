@@ -1,275 +1,668 @@
-// The "four moves" animation on the home page's Interactive machine learning card. A red cursor teaches a small model with
-// faces: it places examples, presses Train, reads what the model makes of a few faces, then adds a wrong example, sees the
-// cross and takes it out. The model is the real one from case/iml-model.js and the faces are drawn by case/iml-face.js.
-// A visitor can pick any of the four moves, or move over the grid once it is trained to read a face themselves.
+// The homepage trains a small classifier on saved photo features. Only the
+// examples in the training strip are ever passed to trainRound.
 (function () {
   'use strict';
-  const root = document.getElementById('iml-home');
-  if (!root || typeof ImlModel === 'undefined' || typeof ImlFace === 'undefined') return;   // without the pieces the card stays as it was
-  const M = ImlModel, F = ImlFace;
-  const NAMES = ['Smile', 'Neutral', 'Surprise'], SHAPES = ['circle', 'square', 'triangle'];
-  const ROUNDS = 20, GW = 64, GH = 40, RATIO = 0.6;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const STILL = +((/[?&]imlstill=([1-4])/.exec(location.search) || [])[1] || 0);
-  const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
-  const canvas = $('.ih-grid'), ctx = canvas.getContext('2d'), faceCv = $('.ih-face'), fctx = faceCv.getContext('2d'), stage = $('.ih-stage');
-  const tabs = $$('.ih-tab'), status = $('.ih-status'), trainBtn = $('.ih-train'), playBtn = $('.ih-play');
-  const verdictEl = $('.ih-verdict'), subEl = $('.ih-sub'), meters = $$('.ih-meters .m'), countEl = $('.ih-count'), lineEl = $('.ih-line');
-  const theoryEl = $('.ih-theory'), citeEl = $('.ih-cite'), oursEl = $('.ih-ours'), srEl = $('.ih-sr');
-  const offscreen = document.createElement('canvas'); offscreen.width = GW; offscreen.height = GH;
-
-  // where the red cursor places each label's faces (x: mouth, left frown to right smile; y: eyes and mouth, bottom calm to top wide)
-  const PLAN = [[0, [[.86, .70], [.80, .80], [.90, .64], [.84, .86]]], [1, [[.50, .72], [.44, .80], [.56, .78], [.50, .86]]], [2, [[.50, .22], [.44, .30], [.56, .18], [.50, .12]]]];
-  const MISTAKE = [.12, .78];
-  const PATH = [[.50, .20, 800], [.86, .74, 700], [.62, .74, 1000], [.10, .80, 1300]];   // the faces it reads in step 3: surprised, smiling, in between, a frown it was never taught
   const STEPS = [
-    { name: 'Give examples', theory: 'People should be able to produce their data to teach the system', cite: 'Caramiaux 2023, p. 55', ours: 'Hold a button to capture webcam frames. Give each one a label.' },
-    { name: 'Train', theory: 'the model gets updated immediately in response to user input', cite: 'Amershi and others 2014', ours: 'Press Train. A small neural network learns for 20 rounds.' },
-    { name: 'Read the predictions', theory: 'People should receive immediate feedback about the model\u2019s predictions and uncertainty', cite: 'Caramiaux 2023, p. 55', ours: 'A graph shows the model\u2019s score for each expression label.' },
-    { name: 'Adjust the input', theory: 'interactively examine the impact of their actions and adapt subsequent inputs to obtain desired behaviors', cite: 'Amershi and others 2014', ours: 'Add more examples, or reset and start again.' }
+    { name: 'Give examples', theory: 'People should be able to produce their data to teach the system', cite: 'Caramiaux 2023, p. 55', ours: 'Start with two expressions. Each photo supplies seven detector scores and one label for training.' },
+    { name: 'Train', theory: 'the model gets updated immediately in response to user input', cite: 'Amershi and others 2014', ours: 'A round uses every training photo once. Lower loss means the scores fit those labels better. Watch how many new photos match.' },
+    { name: 'Read the predictions', theory: 'People should receive immediate feedback about the model\u2019s predictions and uncertainty', cite: 'Caramiaux 2023, p. 55', ours: 'Compare the detector and the model. What happens when the detector’s top label has no training examples?' },
+    { name: 'Adjust the input', theory: 'interactively examine the impact of their actions and adapt subsequent inputs to obtain desired behaviors', cite: 'Amershi and others 2014', ours: 'Find the expression with the most misses. Add a different example and check the same photos again.' }
   ];
 
-  let faces = [], model = M.createModel(3, { seed: 7 }), trained = false, dirty = false, hasMap = false, info = null, probe = null, label = 0;
-  let cur = { x: 0.5, y: 0.5, kind: 'arrow', alpha: 0, press: 0 }, step = 1, cssW = 0, cssH = 0, dpr = 1, mapAlpha = 0, visible = false, started = false, epoch = 0, hold = 0;
-  let colors = [[155, 44, 26], [63, 127, 176], [217, 165, 22]], paper = [23, 23, 23], css = { ink: '#f4f3ee', muted: '#b4b1a8', line: '#45433f', red: '#ff825d', paper: 'rgb(23,23,23)', font: 'sans-serif' };
+  const inputs = ['neutral', 'happy', 'sad', 'angry', 'fearful', 'disgusted', 'surprised'];
+  const labels = ['Happy', 'Neutral', 'Surprised', 'Angry', 'Sad', 'Fearful', 'Disgusted'];
+  const positions = [[.74,.82], [.50,.50], [.74,.18], [.26,.18], [.26,.82], [.85,.50], [.15,.50]];
+  const distance2 = (x, y, [px, py]) => (x - px) ** 2 + ((y - py) * .75) ** 2;
+  const src = row => '/home/data/emoplay/' + row.id + '.jpg';
+  const features = row => inputs.map(key => row.reading.ex[key]);
+  const best = scores => scores.indexOf(Math.max(...scores));
+  const percent = n => Math.round(n * 100) + '%';
+  const rounds = 20;
 
-  // ---- colours come from the page, so the dark Labs row and the light themes both work
-  const rgb = (v, fallback) => { const s = (v || '').trim(); let m; if ((m = /^#([0-9a-f]{6})$/i.exec(s))) return [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)); if ((m = /^#([0-9a-f]{3})$/i.exec(s))) return [0, 1, 2].map(i => parseInt(m[1][i] + m[1][i], 16)); if ((m = /^rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(s))) return [+m[1], +m[2], +m[3]]; return fallback; };
-  function readColors() {
-    const cs = getComputedStyle(root);
-    paper = rgb(getComputedStyle(canvas).backgroundColor, paper);
-    const dark = 0.2126 * paper[0] + 0.7152 * paper[1] + 0.0722 * paper[2] < 110;   // the label colours differ in lightness too, so they read in greyscale
-    colors = (dark ? ['#ffb09a', '#5ca3da', '#c9a227'] : ['#9b2c1a', '#3f7fb0', '#d9a516']).map(c => rgb(c));
-    css = { ink: cs.color, muted: cs.getPropertyValue('--ih-muted').trim() || '#999', line: cs.getPropertyValue('--ih-rule').trim() || '#555', red: cs.getPropertyValue('--ih-red').trim() || '#d03a1b', paper: 'rgb(' + paper.join(',') + ')', font: cs.fontFamily };
-  }
-  const colorOf = k => 'rgb(' + colors[k].join(',') + ')';
-  const mixc = (c, t) => 'rgb(' + c.map((v, i) => Math.round(paper[i] + (v - paper[i]) * t)).join(',') + ')';
-  const argmax = p => p.indexOf(Math.max(...p));
-  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const faceR = () => clamp(cssW * 0.03, 10, 17);
+  function lesson(rows, M) {
+    const byId = id => rows.find(row => row.id === id);
+    const one = [0, 27, 'new-p373', 40].map(byId);
+    const anchors = one.concat([41, 43, 'new-10'].map(byId));
+    const sets = {
+      initial: one.slice(0, 3),
+      one,
+      skew: one.concat(['new-1', 'new-8', 'new-6', 'new-0'].map(byId)),
+      even: one.concat(['new-1', 'new-4', 'new-16', 'new-7'].map(byId))
+    };
+    const challenge = byId(39);
+    const labelOf = row => labels.findIndex(name => name.toLowerCase() === row.label);
+    // Lock the comparison across every preset, including other photos of a training subject.
+    const people = new Set([...Object.values(sets).flat(), ...anchors].map(row => row.who));
+    const check = rows.filter(row => !people.has(row.who) && row.reading.found && labelOf(row) >= 0 && labelOf(row) < one.length);
+    const tests = ['new-2', 'new-12', 37].map(byId);
+    // Include the three expressions outside the fixed four-label benchmark
+    // on the first pass, before the second look at the challenge photo.
+    const extras = anchors.slice(one.length);
+    const remaining = rows.filter(row => row !== challenge && !one.includes(row) && !tests.includes(row));
 
-  // ---- the map: each cell mixes the label colours by the model's scores and fades towards the paper where it is unsure
-  function rebuildMap() {
-    const g = offscreen.getContext('2d'), img = g.createImageData(GW, GH), d = img.data, active = model.active.filter(Boolean).length || 1;
-    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
-      const p = M.predict(model, (i + 0.5) / GW, (j + 0.5) / GH);
-      let r = 0, gg = 0, b = 0, top = 0;
-      for (let k = 0; k < p.length; k++) { r += p[k] * colors[k][0]; gg += p[k] * colors[k][1]; b += p[k] * colors[k][2]; if (p[k] > top) top = p[k]; }
-      const conf = active > 1 ? (top - 1 / active) / (1 - 1 / active) : 1, a = 0.12 + 0.68 * conf, o = (j * GW + i) * 4;
-      d[o] = paper[0] * (1 - a) + r * a; d[o + 1] = paper[1] * (1 - a) + gg * a; d[o + 2] = paper[2] * (1 - a) + b * a; d[o + 3] = 255;
+    // At a pin, use its exact detector scores. Elsewhere weight nearby photos
+    // more strongly. Blends are only for probing, never training or scoring.
+    const vectors = anchors.map(features);
+    function blend(x, y) {
+      const sums = inputs.map(() => 0);
+      let total = 0;
+      for (let i = 0; i < positions.length; i++) {
+        const d = distance2(x, y, positions[i]);
+        if (!d) return vectors[i];
+        const weight = 1 / (d * d);
+        total += weight;
+        for (let j = 0; j < inputs.length; j++) sums[j] += weight * vectors[i][j];
+      }
+      return sums.map(v => v / total);
     }
-    g.putImageData(img, 0, 0); hasMap = true;
-  }
-
-  // ---- drawing, in CSS pixels on a canvas sized in device pixels
-  function size() {
-    const w = Math.max(240, Math.round(stage.clientWidth)), h = Math.round(w * (w < 460 ? 0.8 : RATIO)), ratio = window.devicePixelRatio || 1;
-    if (w === cssW && h === cssH && ratio === dpr) return false;
-    cssW = w; cssH = h; dpr = ratio; canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); canvas.style.height = h + 'px'; return true;
-  }
-  function shape(g, kind, x, y, r, fill, lw) {
-    g.beginPath();
-    if (kind === 'circle') g.arc(x, y, r, 0, Math.PI * 2); else if (kind === 'square') g.rect(x - r, y - r, r * 2, r * 2);
-    else { g.moveTo(x, y - r * 1.15); g.lineTo(x + r * 1.1, y + r * 0.85); g.lineTo(x - r * 1.1, y + r * 0.85); g.closePath(); }
-    g.fillStyle = fill; g.fill(); g.lineWidth = lw; g.strokeStyle = css.ink; g.lineJoin = 'round'; g.stroke();
-  }
-  function glyph(g, x, y, r, e) {   // a face in a ring of its label's colour, with the label's shape as a badge
-    g.beginPath(); g.arc(x, y, r + 2.5, 0, Math.PI * 2); g.lineWidth = 3.5; g.strokeStyle = colorOf(e.label); g.stroke();
-    const f = F.fromGrid(e.x, e.y);
-    F.draw(g, x, y, r, f.s, f.w, { ink: css.ink, fill: mixc(colors[e.label], 0.4), paper: css.paper });
-    shape(g, SHAPES[e.label], x + r * 0.9, y + r * 0.9, 5, colorOf(e.label), 1.5);
-  }
-  function cross(g, x, y, r) {
-    g.save(); g.lineCap = 'round'; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r);
-    g.lineWidth = 5; g.strokeStyle = css.paper; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = css.ink; g.stroke(); g.restore();
-  }
-  const wrongOnes = () => { const out = new Set(); if (trained) faces.forEach((e, i) => { if (!e.dying && argmax(M.predict(model, e.x, e.y)) !== e.label) out.add(e); }); return out; };
-  function axes() {
-    ctx.save(); ctx.globalAlpha = 0.4;
-    for (const [fx, fy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const f = F.fromGrid(fx, fy); F.draw(ctx, 26 + fx * (cssW - 52), 26 + fy * (cssH - 52), 11, f.s, f.w, { ink: css.muted, lw: 1.2 }); }
-    ctx.globalAlpha = 1; ctx.fillStyle = css.muted; ctx.font = '500 11px ' + css.font; ctx.textAlign = 'center';
-    ctx.fillText(cssW < 420 ? 'wide open' : 'eyes and mouth wide open', cssW / 2, 16); ctx.fillText('calm', cssW / 2, cssH - 8);
-    ctx.textAlign = 'left'; ctx.fillText('frown', 8, cssH / 2 + 4); ctx.textAlign = 'right'; ctx.fillText('smile', cssW - 8, cssH / 2 + 4); ctx.restore();
-  }
-  function drawCursor() {
-    if (cur.alpha <= 0.01) return;
-    const x = cur.x * cssW, y = cur.y * cssH, s = 1 - 0.18 * cur.press;
-    ctx.save(); ctx.globalAlpha = cur.alpha; ctx.translate(x, y); ctx.scale(s, s);
-    if (cur.kind === 'probe') {   // the marked spot, the same as the page's playground
-      ctx.strokeStyle = css.red; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.moveTo(-19, 0); ctx.lineTo(-7, 0); ctx.moveTo(7, 0); ctx.lineTo(19, 0); ctx.moveTo(0, -19); ctx.lineTo(0, -7); ctx.moveTo(0, 7); ctx.lineTo(0, 19); ctx.stroke();
-    } else {
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 20); ctx.lineTo(5.5, 15); ctx.lineTo(9, 23); ctx.lineTo(12.5, 21.5); ctx.lineTo(9, 14); ctx.lineTo(16, 14); ctx.closePath();
-      ctx.fillStyle = css.red; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.stroke();
+    function run(key) {
+      const model = M.createModel(labels.length, { inputs: inputs.length });
+      const group = Array.isArray(key) ? key : sets[key];
+      const data = group.map(row => ({ features: features(row), label: labelOf(row) }));
+      const scores = row => row.reading.found ? M.predict(model, features(row)) : null;
+      const losses = [];
+      function train(n) {
+        let info;
+        for (let r = 0; r < n; r++) {
+          info = M.trainRound(model, data);
+          losses.push(info.loss);
+        }
+        const groups = one.map(() => ({ hits: 0, total: 0 }));
+        let hits = 0;
+        for (const row of check) {
+          const index = labelOf(row);
+          groups[index].total++;
+          if (best(scores(row)) === index) { hits++; groups[index].hits++; }
+        }
+        return { fit: Math.round(info.accuracy * data.length), size: data.length, loss: info.loss,
+          hits, total: check.length, groups, losses: losses.slice() };
+      }
+      return { train, scores, at: (x, y) => M.predict(model, blend(x, y)) };
     }
-    ctx.restore();
+    return { sets, anchors, positions, extras, check, challenge, tests, remaining, run };
   }
-  function draw(now) {
-    size();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = css.paper; ctx.fillRect(0, 0, cssW, cssH);
-    if (hasMap) { ctx.globalAlpha = mapAlpha * (dirty ? 0.55 : 1); ctx.imageSmoothingEnabled = true; ctx.drawImage(offscreen, 0, 0, cssW, cssH); ctx.globalAlpha = 1; }
-    ctx.strokeStyle = css.line; ctx.lineWidth = 1; ctx.globalAlpha = 0.6; ctx.beginPath();
-    for (let i = 1; i < 8; i++) { const x = Math.round(cssW * i / 8) + 0.5, y = Math.round(cssH * i / 8) + 0.5; ctx.moveTo(x, 0); ctx.lineTo(x, cssH); ctx.moveTo(0, y); ctx.lineTo(cssW, y); }
-    ctx.stroke(); ctx.globalAlpha = 1;
-    axes();
-    const wrong = wrongOnes(), fr = faceR();
-    faces = faces.filter(e => !(e.dying && now - e.dying > 180));
-    for (const e of faces) {
-      const t = Math.min(1, (now - e.born) / 200), out = e.dying ? clamp(1 - (now - e.dying) / 180, 0.01, 1) : 1;
-      const r = fr * (e.dying ? out : clamp(t, 0.05, 1) * (1 + 0.18 * Math.sin(t * Math.PI)));   // faces pop in and shrink away
-      glyph(ctx, e.x * cssW, e.y * cssH, r, e);
-      if (wrong.has(e) && !e.dying) cross(ctx, e.x * cssW - fr * 0.85, e.y * cssH - fr * 0.85, 4);
+
+  if (typeof module === 'object' && module.exports) {
+    module.exports = lesson;
+    return;
+  }
+  const root = document.getElementById('iml-home');
+  if (!root || !window.ImlModel) return;
+  const M = window.ImlModel;
+  const $ = selector => root.querySelector(selector);
+  const tabs = [...root.querySelectorAll('.ih-tab')];
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const still = Number(new URLSearchParams(location.search).get('imlstill'));
+
+  function start(rows) {
+    const { sets, anchors, extras, check, challenge, tests, remaining, run } = lesson(rows, M);
+    const training = sets.one;
+    const photos = window.ImlPhotos;
+    const viewButtons = [...root.querySelectorAll('[data-layout]')];
+    let layout = 'auto', learning = [], sample = [], hasScores = false;
+    function tiles(selector, n) {
+      return Array.from({ length: n }, () => {
+        const card = photos.tile();
+        $(selector).append(card);
+        return card;
+      });
     }
-    drawCursor();
-    reader();
-  }
+    const slots = tiles('.ih-examples', sets.even.length + anchors.length - training.length);
+    const testSlots = tiles('.ih-tests', 4);
+    for (const row of rows) {
+      const item = document.createElement('li'), link = document.createElement('a');
+      link.href = row.page;
+      link.textContent = row.who + ' · ' + row.licence;
+      item.append(link, ' · ' + row.author);
+      $('details ol').append(item);
+    }
 
-  // ---- the face at the probe, large, and what the model makes of it
-  let shown = '';
-  function reader() {
-    const n = 84, ratio = window.devicePixelRatio || 1;
-    if (faceCv.width !== Math.round(n * ratio)) { faceCv.width = faceCv.height = Math.round(n * ratio); }
-    const p = trained && probe ? M.predict(model, probe.x, probe.y) : null, top = p ? argmax(p) : -1, act = Math.max(2, model.active.filter(Boolean).length);
-    const sure = p ? (p[top] - 1 / act) / (1 - 1 / act) : 0;
-    fctx.setTransform(ratio, 0, 0, ratio, 0, 0); fctx.clearRect(0, 0, n, n);
-    if (!probe) { fctx.save(); fctx.setLineDash([4, 5]); fctx.lineWidth = 2; fctx.strokeStyle = css.muted; fctx.beginPath(); fctx.arc(n / 2, n / 2, 33, 0, Math.PI * 2); fctx.stroke(); fctx.restore(); fctx.fillStyle = css.muted; fctx.font = '500 24px ' + css.font; fctx.textAlign = 'center'; fctx.fillText('?', n / 2, n / 2 + 8); }
-    else { const f = F.fromGrid(probe.x, probe.y); F.draw(fctx, n / 2, n / 2, 33, f.s, f.w, { ink: css.ink, paper: css.paper, pupils: true, lw: 2.6, fill: p ? mixc(colors[top], 0.18 + 0.5 * Math.max(0, sure)) : 'transparent' }); }
-    const text = !probe ? 'Move over the grid' : !p ? 'Not trained yet' : (p[top] < 0.6 ? 'Not sure. Mostly ' : '') + NAMES[top],
-      sub = p ? (p[top] < 0.6 ? Math.round(p[top] * 100) + '% ' + NAMES[top] : Math.round(p[top] * 100) + '% sure') : '';
-    const key = text + sub + (p ? p.map(v => Math.round(v * 100)).join() : '');
-    if (key === shown) return; shown = key;
-    verdictEl.textContent = text; subEl.textContent = sub;
-    meters.forEach((m, k) => { m.querySelector('b').textContent = p ? Math.round(p[k] * 100) + '%' : '\u2013'; });
-    lineEl.textContent = caption(p, top);
-  }
-  function caption(p, top) {
-    if (step === 3 && p) return p[top] < 0.6 ? 'Pale on the map means it is not sure.' : probe.x < 0.2 && p[top] >= 0.8 ? 'It was never taught a frown. It answers anyway.' : 'The face and the scores are the model\u2019s reading of this spot.';
-    return lineEl.dataset.say || '';
-  }
-  const say = t => { lineEl.dataset.say = t; lineEl.textContent = t; shown = ''; };
+    const photo = $('.ih-photo img'), box = $('.ih-photo span');
+    let current;
+    function frame() {
+      box.hidden = true;
+      photo.style.visibility = photo.complete ? '' : 'hidden';
+      if (!photo.complete) return;
+      if (!current?.reading.found || !photo.naturalWidth) return;
+      // Account for the letterbox around a landscape photo in the portrait slot.
+      const scale = Math.min(photo.width / photo.naturalWidth, photo.height / photo.naturalHeight);
+      const w = photo.naturalWidth * scale, h = photo.naturalHeight * scale;
+      const [x,y,bw,bh] = current.reading.box;
+      Object.assign(box.style, {
+        left: ((photo.width - w) / 2 + x * w) + 'px', top: ((photo.height - h) / 2 + y * h) + 'px',
+        width: bw * w + 'px', height: bh * h + 'px'
+      });
+      box.hidden = false;
+    }
+    photo.onload = frame;
+    new ResizeObserver(frame).observe(photo);
+    function show(row, role, caption, story) {
+      if (current !== row) {
+        current = row;
+        box.hidden = true;
+        photo.alt = row.who;
+        photo.src = src(row);
+      }
+      $('.ih-report .ih-lbl').textContent = role;
+      $('.ih-verdict').textContent = row.who;
+      $('.ih-sub').textContent = caption;
+      photos.badge($('.ih-sub'), row.label || '');
+      $('.ih-story').textContent = story;
+    }
 
-  // ---- the story: a cursor does each move once; every wait checks that the visitor has not changed the scene
-  class Cancel extends Error {}
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
-  async function wait(ms, token) {   // the story holds still while the band is off screen or the tab is hidden
-    await sleep(ms);
-    while ((!visible || document.hidden) && token === epoch) await sleep(250);
-    if (token !== epoch) throw new Cancel();
-  }
-  function glide(to, ms, token) {
-    return new Promise((resolve, reject) => {
-      const from = { x: cur.x, y: cur.y }, t0 = performance.now();
-      cur.alpha = 1;
-      (function tick(now) {
-        if (token !== epoch) return reject(new Cancel());
-        const k = ms <= 0 ? 1 : Math.min(1, (now - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-        cur.x = from.x + (to[0] - from.x) * e; cur.y = from.y + (to[1] - from.y) * e;
-        if (cur.kind === 'probe') probe = { x: cur.x, y: cur.y };
-        if (k < 1) requestAnimationFrame(tick); else resolve();
-      })(t0);
+    let model, before, cycle = 0;
+    let custom = false, testPhoto = challenge, pool = anchors;
+    let mix = 'one', duration = rounds, comparing = false;
+    const mixButtons = [...root.querySelectorAll('[data-set]')];
+    const roundButtons = [...root.querySelectorAll('[data-rounds]')];
+    function metrics(info) {
+      hasScores = !!info;
+      mapDirty = true;
+      $('.ih-fit').textContent = info ? info.fit + ' / ' + info.size : '—';
+      $('.ih-test').textContent = (info ? info.hits : '—') + ' / ' + check.length;
+      $('.ih-loss').textContent = info ? info.loss.toFixed(2) : '—';
+      const losses = info?.losses || [];
+      const initial = losses[0] || 1;
+      $('.ih-curve').setAttribute('points', losses.map((loss, i) =>
+        (i * 60 / Math.max(1, losses.length - 1)) + ',' + (20 - 18 * loss / initial)).join(' '));
+    }
+    function setExamples(n, active, group = training) {
+      learning = group.slice(0, n);
+      $('.ih-count').textContent = n + (n === 1 ? ' example' : ' examples');
+      $('.ih-examples').classList.toggle('double', n > 4);
+      slots.forEach((slot, i) => {
+        slot.hidden = i >= Math.max(n, 4);
+        slot.toggleAttribute('data-added', i < n);
+        slot.toggleAttribute('data-current', i === active);
+      });
+    }
+    function drawTile(card, row, withScores) {
+      const img = card.firstChild;
+      if (!row) {
+        photos.assign(card, '+');
+        photos.predict(card);
+        return;
+      }
+      if (img.getAttribute('src') !== src(row)) {
+        img.alt = row.who;
+        img.onload = () => { img.style.visibility = ''; };
+        img.src = src(row);
+        img.style.visibility = img.complete ? '' : 'hidden';
+        const [x,y,w,h] = row.reading.box || [0,0,1,1];
+        img.style.objectPosition = percent(x + w / 2) + ' ' + percent(y + h / 2);
+      }
+      const given = row.label || '';
+      photos.assign(card, given.charAt(0).toUpperCase() + given.slice(1));
+      const values = withScores && model.scores(row);
+      if (values) photos.predict(card, labels[best(values)], Math.max(...values));
+      else photos.predict(card);
+      if (withScores && !values) {
+        const result = card.querySelector('.iml-guess');
+        result.hidden = false;
+        result.textContent = 'No face';
+        photos.tag(result, '');
+        result.style.setProperty('--strength', '0%');
+      }
+    }
+    const field = $('.ih-field'), plot = $('.ih-field > canvas'), probe = $('.ih-probe');
+    const ctx = plot.getContext('2d');
+    const pixels = ctx.createImageData(plot.width, plot.height);
+    let mapDirty = true, point;
+    const pins = labels.map((name, i) => {
+      const pin = document.createElement('button');
+      pin.type = 'button';
+      pin.className = 'ih-pin';
+      pin.style.left = percent(positions[i][0]);
+      pin.style.top = percent(positions[i][1]);
+      pin.innerHTML = '<span class="ih-disc"><span><img alt=""></span><b></b></span><span class="ih-name"></span>';
+      photos.badge(pin.querySelector('.ih-disc'), name);
+      photos.tag(pin, name);
+      pin.onclick = () => toggleExample(i);
+      $('.ih-pins').append(pin);
+      return pin;
     });
-  }
-  const press = async token => { cur.press = 1; await wait(130, token); cur.press = 0; };
-  const trainTarget = () => { const b = trainBtn, w = stage.clientWidth, h = stage.clientHeight; return [(b.offsetLeft + b.offsetWidth * 0.45) / (w || 1), (b.offsetTop + b.offsetHeight * 0.55) / (h || 1)]; };
-  const counts = () => { countEl.textContent = faces.length + (faces.length === 1 ? ' face' : ' faces') + (faces.length ? ' \u00b7 ' + NAMES.map((n, k) => faces.filter(e => e.label === k && !e.dying).length).join(' / ') : ''); };
-
-  function resetAll() {
-    faces = []; model = M.createModel(3, { seed: 7 }); trained = dirty = hasMap = false; info = null; probe = null; mapAlpha = 0; cur.kind = 'arrow'; cur.alpha = 0; label = 0; say(''); counts(); trainBtn.classList.remove('pressed');
-  }
-  const addFace = (p, k, now) => { faces.push({ x: p[0], y: p[1], label: k, born: now || performance.now() }); if (trained) dirty = true; counts(); };
-  const placeAll = () => { for (const [k, pts] of PLAN) for (const p of pts) faces.push({ x: p[0], y: p[1], label: k, born: -1e6 }); counts(); };
-  function trainRounds(n) { for (let r = 0; r < n; r++) info = M.trainRound(model, faces.filter(e => !e.dying)); rebuildMap(); trained = true; dirty = false; mapAlpha = 1; }
-  async function trainSlowly(n, token) {
-    cur.kind = 'arrow'; await glide(trainTarget(), 500, token); trainBtn.classList.add('pressed'); await press(token); trainBtn.classList.remove('pressed');
-    for (let r = 1; r <= n; r++) {
-      info = M.trainRound(model, faces.filter(e => !e.dying)); rebuildMap(); trained = true; dirty = false; mapAlpha = Math.min(1, r / 4);
-      say('Round ' + r + ' of ' + n + ' \u00b7 loss ' + info.loss.toFixed(2)); await wait(125, token);
-    }
-    const bad = wrongOnes().size, total = faces.filter(e => !e.dying).length;
-    say('Round ' + n + ' of ' + n + ' \u00b7 ' + (total - bad) + ' of ' + total + ' faces labelled right');
-  }
-  // the state a move starts from, set at once
-  function prepare(k) {
-    resetAll();
-    if (k >= 2) placeAll();
-    if (k >= 3) { trainRounds(ROUNDS); cur.alpha = 1; cur.kind = 'probe'; cur.x = PATH[0][0]; cur.y = PATH[0][1]; probe = { x: cur.x, y: cur.y }; }
-    if (k >= 3) say('Round ' + ROUNDS + ' of ' + ROUNDS + ' \u00b7 ' + faces.length + ' of ' + faces.length + ' faces labelled right');
-  }
-  function setStep(k, state) {
-    step = k;
-    tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === k - 1)));
-    const s = STEPS[k - 1]; theoryEl.textContent = s.theory; citeEl.textContent = s.cite; oursEl.textContent = s.ours;
-    status.textContent = state || 'watching'; srEl.textContent = 'Move ' + k + ' of 4: ' + s.name + '.'; shown = '';
-  }
-  const scenes = {
-    async 1(token) {
-      cur.kind = 'arrow'; cur.x = 0.5; cur.y = 0.55; cur.alpha = 1;
-      for (const [k, pts] of PLAN) {
-        label = k; say('Labelling these as ' + NAMES[k]);
-        for (const p of pts) { await glide(p, 300, token); await press(token); addFace(p, k); await wait(140, token); }
+    // The same palette as the prediction bars. Sample the classifier at grid
+    // resolution, then let the browser interpolate between adjacent cells.
+    function paintMap() {
+      if (!mapDirty) return;
+      mapDirty = false;
+      if (!hasScores) { ctx.clearRect(0, 0, plot.width, plot.height); return; }
+      const colors = pins.map(pin => {
+        const hex = getComputedStyle(pin).getPropertyValue('--expression').trim();
+        return hex.slice(1).match(/../g).map(pair => parseInt(pair, 16));
+      });
+      let offset = 0;
+      for (let y = 0; y < plot.height; y++) {
+        for (let x = 0; x < plot.width; x++) {
+          const scores = model.at(x / (plot.width - 1), y / (plot.height - 1));
+          const top = best(scores);
+          let second = 0;
+          for (let j = 0; j < scores.length; j++) if (j !== top) second = Math.max(second, scores[j]);
+          pixels.data.set(colors[top], offset);
+          pixels.data[offset + 3] = 55 + 164 * (scores[top] - second);
+          offset += 4;
+        }
       }
-      say(faces.length + ' faces, each with a label'); await wait(900, token);
-    },
-    async 2(token) { await trainSlowly(ROUNDS, token); await wait(1100, token); },
-    async 3(token) {
-      cur.kind = 'probe'; cur.alpha = 1; cur.x = PATH[0][0]; cur.y = PATH[0][1]; probe = { x: cur.x, y: cur.y };   // start on the first face, wherever the last move left the cursor
-      for (const [x, y, hold] of PATH) { await glide([x, y], 650, token); await wait(hold, token); }
-      cur.alpha = 0; probe = { x: PATH[PATH.length - 1][0], y: PATH[PATH.length - 1][1] };
-    },
-    async 4(token) {
-      cur.kind = 'arrow'; label = 0; say('Add one more: a frown, labelled Smile');
-      await glide(MISTAKE, 800, token); await press(token); addFace(MISTAKE, 0); await wait(500, token);
-      await trainSlowly(12, token);
-      say('A \u2715 marks a face the model still gets wrong. Is the label right?'); probe = { x: MISTAKE[0], y: MISTAKE[1] }; await wait(1700, token);
-      cur.kind = 'arrow'; await glide(MISTAKE, 500, token); await press(token);
-      const bad = faces.find(e => e.x === MISTAKE[0] && e.y === MISTAKE[1] && !e.dying); if (bad) { bad.dying = performance.now(); } dirty = true; counts(); say('Take it out and train again'); await wait(700, token);
-      faces = faces.filter(e => !e.dying); await trainSlowly(14, token); probe = null; say('The \u2715 is gone. The model follows what you teach it.'); await wait(1500, token);
+      ctx.putImageData(pixels, 0, 0);
     }
-  };
-  async function play(from, jumped) {
-    const token = ++epoch;
+    function inspect(x, y) {
+      if (!hasScores) return;
+      point = [Math.max(0, Math.min(1, x)), Math.max(0, Math.min(1, y))];
+      const scores = model.at(...point), top = best(scores);
+      probe.hidden = false;
+      probe.style.left = percent(point[0]);
+      probe.style.top = percent(point[1]);
+      $('.ih-guide').textContent = 'At this point · ' + labels[top] + ' ' + percent(scores[top]) + ' · Tap a face to retrain.';
+    }
+    plot.onclick = event => {
+      const x = event.offsetX / plot.clientWidth, y = event.offsetY / plot.clientHeight;
+      if (!hasScores) {
+        const distances = positions.map(pos => distance2(x, y, pos));
+        toggleExample(distances.indexOf(Math.min(...distances)));
+        return;
+      }
+      paused = true;
+      schedule();
+      inspect(x, y);
+    };
+    plot.onkeydown = event => {
+      const delta = {ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1]}[event.key];
+      if (!delta || !hasScores) return;
+      event.preventDefault();
+      paused = true;
+      schedule();
+      const [x, y] = point || [.5, .5];
+      inspect(x + delta[0] * .05, y + delta[1] * .05);
+    };
+    const choices = [...tests, challenge, ...extras].map((row, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      const text = document.createElement('span');
+      text.textContent = labels[i];
+      photos.badge(button, row.label);
+      button.append(text);
+      button.title = labels[i] + ' · ' + row.who;
+      button.setAttribute('aria-label', 'Read ' + button.title);
+      button.onclick = () => {
+        testPhoto = row;
+        trySet(3);
+      };
+      $('.ih-choices').append(button);
+      return { button, row };
+    });
+    function drawMap(step) {
+      paintMap();
+      point = null;
+      probe.hidden = true;
+      plot.tabIndex = hasScores ? 0 : -1;
+      field.classList.toggle('trained', hasScores);
+      pins.forEach((pin, i) => {
+        const row = anchors[i], included = learning.includes(row);
+        const total = learning.filter(r => r.label === row.label).length;
+        const img = pin.querySelector('img');
+        if (included && !img.hasAttribute('src')) {
+          img.src = src(row);
+          const [x, y, w, h] = row.reading.box;
+          img.style.width = percent(.7 / w);
+          img.style.transform = 'translate(-' + percent(x + w / 2) + ', -' + percent(y + h / 2) + ')';
+        }
+        img.hidden = !included;
+        pin.setAttribute('aria-pressed', included);
+        pin.setAttribute('aria-label', (included ? 'Remove ' : 'Add ') + row.who + ' · ' + labels[i]);
+        pin.toggleAttribute('data-current', current === row);
+        pin.querySelector('b').textContent = included ? '−' : '+';
+        pin.querySelector('.ih-name').textContent = labels[i] + (total > 1 ? ' × ' + total : '');
+      });
+      $('.ih-guide').textContent = hasScores ?
+        'Tap a face to retrain. Tap a color to test a point.' :
+        'Tap the map to add or remove a face. Choose at least two, then press Train.';
+      $('.ih-choices').hidden = !hasScores || step < 3;
+      for (const {button, row} of choices) button.setAttribute('aria-pressed', current === row);
+    }
+    function drawView() {
+      const step = frames[index].step;
+      const grid = layout === 'grid' || (layout === 'auto' && comparing);
+      const map = !grid && layout !== 'single';
+      root.classList.toggle('ih-mapped', map);
+      $('.ih-map').hidden = !map;
+      $('.ih-examples').hidden = map && learning.every(row => anchors.includes(row));
+      $('.ih-choices').hidden = true;
+      if (map) drawMap(step);
+      root.classList.toggle('ih-grid', grid);
+      $('.ih-reader').hidden = grid || !learning.length;
+      $('.ih-group').hidden = !grid;
+      viewButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.layout === layout));
+      slots.forEach((card, i) => {
+        if (!card.hidden && !$('.ih-examples').hidden) drawTile(card, learning[i], grid && hasScores);
+      });
+      if (!grid) { frame(); return; }
+      // During comparisons the extra examples can include photos from other passes.
+      // Always show the same four held-out people beside those presets.
+      let shown = [...tests, challenge];
+      if (step === 3 && !custom) {
+        shown = sample.length <= 4 ? sample : [...(extras.includes(current) ? extras : tests), challenge];
+      }
+      $('.ih-sample').textContent = shown.every(row => check.includes(row)) ?
+        shown.length + ' of ' + check.length + ' test photos' : 'Other photos';
+      testSlots.forEach((card, i) => {
+        card.hidden = i >= shown.length;
+        if (card.hidden) return;
+        card.toggleAttribute('data-current', shown[i] === current);
+        drawTile(card, shown[i], hasScores);
+      });
+      $('.ih-key').textContent = hasScores ?
+        'The face icon shows the label. The bar shows the prediction. ✓ Match · × Miss' :
+        'The strips show the labels. Predictions appear when training starts.';
+    }
+    viewButtons.forEach(button => button.onclick = () => {
+      layout = button.dataset.layout;
+      drawView();
+    });
+    function train(key, n) {
+      model = run(key);
+      const info = model.train(n);
+      metrics(info);
+      return info;
+    }
+    function prediction(row) {
+      const values = model.scores(row);
+      return labels[best(values)] + ' ' + percent(Math.max(...values));
+    }
+    const meters = labels.map(name => {
+      const line = document.createElement('div');
+      line.className = 'm';
+      photos.tag(line, name);
+      const detector = document.createElement('span'), score = document.createElement('b');
+      line.append(name, detector, score);
+      $('.ih-meters').append(line);
+      return {line, detector, score};
+    });
+    function bars(values) {
+      const ex = current.reading.ex;
+      const top = values ? best(values) : -1;
+      meters.forEach(({line, detector, score}, i) => {
+        const raw = ex?.[line.dataset.expression];
+        const learned = values && learning.some(r => r.label === line.dataset.expression);
+        line.classList.toggle('best', i === top);
+        detector.textContent = raw == null ? '—' : percent(raw);
+        detector.style.setProperty('--score', percent(raw || 0));
+        score.textContent = learned ? percent(values[i]) : '—';
+        score.style.setProperty('--score', learned ? percent(values[i]) : '0%');
+      });
+      const n = new Set(learning.map(row => row.label)).size;
+      $('.ih-score-key').textContent = !current.reading.found ? 'No face detected.' :
+        !values ? 'Train to see model scores.' : n === labels.length ? 'All 7 labels trained.' :
+        n + ' of 7 labels trained · — Untrained';
+    }
+
+    // Only change the training mix or the number of rounds. The test group stays fixed.
+    function compare(key, n) {
+      mix = key;
+      duration = n;
+      const info = train(key, n);
+      const batch = sets[key];
+      setExamples(batch.length, -1, batch);
+      mixButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.set === key));
+      roundButtons.forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.rounds) === n));
+      $('.ih-line').textContent = n + ' rounds';
+      $('.ih-breakdown').replaceChildren(...info.groups.map(({ hits, total }, i) => {
+        const item = document.createElement('div'), score = document.createElement('b');
+        score.textContent = hits + ' / ' + total;
+        photos.tag(item, labels[i]);
+        item.append(labels[i], score);
+        return item;
+      }));
+      const desc = key === 'skew' ? 'Five smiles, one of each other expression.' :
+        key === 'even' ? 'Two photos per expression.' : 'One photo per expression.';
+      const angry = info.groups[3];
+      const reference = n === 50 ? run(key).train(20) : null;
+      const story = reference ?
+        'At 20 rounds, ' + reference.hits + ' of ' + info.total + ' new photos matched. At 50 rounds, ' + info.hits + ' matched.' :
+        desc + ' The model matched ' + angry.hits + ' of ' + angry.total + ' angry labels.';
+      show(challenge, 'Same test photo', 'Label · Angry', story);
+      bars(model.scores(challenge));
+      $('.ih-ours').textContent = 'At 20 rounds, switch from Five smiles to Two each. Both sets have eight photos. Which expressions improve?';
+    }
+
+    // The illustrated photos rotate. Only members of the fixed group count in the score.
+
+    function sequence() {
+      const frames = [];
+      const add = (step, ms, run, pictures) => frames.push({ step, ms, run, pictures });
+      training.slice(0, 3).forEach((row, i) => add(1, 2000, () => {
+        setExamples(i + 1, i);
+        metrics(null);
+        $('.ih-line').textContent = 'Training photos';
+        show(row, 'Give examples', 'Label · ' + labels[i], [
+          'Start with a smile. Give this photo the label “happy”.',
+          'Add a second expression. This one is labelled “neutral”.',
+          'A third photo teaches “surprised”. Keep the other photos for testing.'
+        ][i]);
+        bars(null);
+      }, [row]));
+      function fit(stage, n) {
+        for (let r = 1; r <= rounds; r++) add(stage, r === rounds ? 1300 : 220, () => {
+          if (r === 1) model = run(stage === 2 ? 'initial' : 'one');
+          const info = model.train(1);
+          metrics(info);
+          const i = stage === 2 ? Math.floor((r - 1) * n / rounds) : n - 1;
+          setExamples(n, i);
+          $('.ih-line').textContent = 'Round ' + r + ' / ' + rounds;
+          show(training[i], stage === 2 ? 'Training' : 'Retraining', 'Label · ' + labels[i],
+            stage === 2 ? 'Can it recognise a new face? The 14 comparison photos stay out of training.' :
+              'The model now knows four of seven labels. Will it change its prediction for Boris Karloff?');
+          bars(model.scores(training[i]));
+        }, r === 1 ? [...tests, challenge] : null);
+      }
+      fit(2, 3);
+      const batch = cycle % (1 + Math.ceil(remaining.length / 3));
+      const heldOut = batch === 0 ? [...tests, ...extras] : remaining.slice((batch - 1) * 3, batch * 3);
+      sample = [...heldOut, challenge];
+      for (const row of sample) add(3, row === challenge ? 4200 : 3000, () => {
+        setExamples(3);
+        const values = model.scores(row);
+        const answer = values ? labels[best(values)] : '';
+        const label = row.label ? 'Label · ' + row.label[0].toUpperCase() + row.label.slice(1) : 'No comparison label';
+        $('.ih-line').textContent = check.includes(row) ? 'In the test group' : 'Outside the test group';
+        let story = 'No face found. The model skips this photo.';
+        if (values) {
+          story = 'Prediction · ' + answer + ' ' + percent(Math.max(...values)) + '.';
+          if (row === challenge) {
+            before = prediction(row);
+            story += ' It hasn’t learned “angry” yet.';
+          } else if (row.label && !learning.some(r => r.label === row.label)) {
+            story += ' There’s no “' + row.label + '” option yet.';
+          } else if (row.label) {
+            story += answer.toLowerCase() === row.label ? ' A match on a new photo.' : ' The suggested label differs.';
+          }
+        }
+        show(row, 'Unseen photo', label, story);
+        bars(values);
+      }, [row]);
+      add(4, 3400, () => {
+        setExamples(4, 3);
+        metrics(null);
+        $('.ih-line').textContent = 'New training photo';
+        show(training[3], 'Add a label', 'Label · Angry', 'Teach “angry” with a different face. Keep Boris Karloff for the test.');
+        bars(null);
+      }, [training[3]]);
+      fit(4, 4);
+      add(4, 5300, () => {
+        setExamples(4);
+        const values = model.scores(challenge);
+        $('.ih-line').textContent = 'Same test photo';
+        show(challenge, 'Test again', 'Label · Angry', 'Before · ' + before + ' → After · ' + prediction(challenge) + '. Same photo, new prediction.');
+        bars(values);
+      });
+      for (const [key, n] of [['one', 20], ['one', 50], ['skew', 20], ['even', 20]]) {
+        frames.push({ step: 4, ms: 5200, comparison: true, run: () => compare(key, n), pictures: sets[key].slice(4) });
+      }
+      return frames;
+    }
+
+    let frames = sequence(), index = 0, timer, visible = false;
+    let paused = motion.matches || (still >= 1 && still <= 4);
+    function render(action = frames[index].run) {
+      const step = frames[index].step;
+      const source = STEPS[step - 1];
+      tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(step === i + 1)));
+      $('.ih-theory').textContent = source.theory;
+      $('.ih-cite').textContent = source.cite;
+      $('.ih-ours').textContent = source.ours;
+      comparing = !!frames[index].comparison;
+      $('.ih-compare').hidden = !comparing;
+      $('.ih-experiment').textContent = comparing ? 'Replay four steps' : 'Compare training sets';
+      action();
+      drawView();
+    }
+    function schedule() {
+      clearTimeout(timer);
+      timer = null;
+      $('.ih-status').textContent = custom ? 'your turn' : paused ? 'paused' : 'watching';
+      $('.ih-play').textContent = custom ? 'Replay demo' : paused ? 'Play the demo' : 'Pause';
+      if (paused || !visible || document.hidden) return;
+      // Prepare only the next scene while the current one plays. A pause or manual
+      // step invalidates the timer even if the image is still decoding.
+      const next = frames[index + 1] || frames[0];
+      const ready = Promise.all((next.pictures || []).map(row => {
+        const image = new Image();
+        image.fetchPriority = 'high';
+        image.src = src(row);
+        return image.decode().catch(() => {});
+      }));
+      const scheduled = setTimeout(async () => {
+        await ready;
+        if (timer !== scheduled) return;
+        if (++index === frames.length) { cycle++; frames = sequence(); index = 0; }
+        render();
+        schedule();
+      }, frames[index].ms);
+      timer = scheduled;
+    }
+    // Taking over freezes the tour. Keep the same examples and test subject
+    // across the four tabs until the visitor replays or chooses a preset.
+    function toggleExample(i) {
+      const step = frames[index].step;
+      const row = anchors[i];
+      if (!custom) {
+        pool = comparing ? sets[mix].concat(extras) : anchors;
+        testPhoto = check.includes(current) || extras.includes(current) ? current : challenge;
+      }
+      const previous = hasScores ? prediction(testPhoto) : '';
+      const selected = new Set(learning.map(r => r.label));
+      if (selected.has(row.label)) selected.delete(row.label);
+      else selected.add(row.label);
+      learning = pool.filter(r => selected.has(r.label));
+      trySet(step === 1 ? 1 : 4, row, previous);
+    }
+    function trySet(target, changed, previous) {
+      if (!changed && comparing) pool = sets[mix].concat(extras);
+      paused = custom = true;
+      const enough = new Set(learning.map(r => r.label)).size >= 2;
+      if (!enough) target = 1;
+      index = frames.findIndex(f => f.step === target);
+      render(() => {
+        const row = changed || learning[learning.length - 1];
+        const selected = learning.includes(row);
+        setExamples(learning.length, learning.indexOf(row), learning);
+        if (target === 1) {
+          metrics(null);
+          $('.ih-line').textContent = enough ? 'Ready to train' : 'Choose two labels';
+          const tip = enough ? 'Press Train to see how your examples divide the map.' :
+            'Choose photos with at least two different labels to train.';
+          if (row) {
+            show(row, selected ? 'Your example' : 'Removed', 'Label · ' + row.label, tip);
+            bars(null);
+          }
+          else $('.ih-story').textContent = tip;
+          return;
+        }
+        if (changed || !hasScores || target === 2) train(learning, rounds);
+        const focus = target === 2 ? row : testPhoto;
+        const role = learning.includes(focus) ? 'Training photo' : check.includes(focus) ? 'Test photo' : 'Other photo';
+        $('.ih-line').textContent = target === 2 ? '20 rounds' : check.includes(focus) ? 'In the test group' : 'Outside the test group';
+        const answer = prediction(testPhoto);
+        const story = previous ? 'Same photo. Before · ' + previous + ' → After · ' + answer :
+          target === 2 ? 'Your model has trained for 20 rounds. Press Read it to test a photo.' :
+          'Prediction · ' + answer + '. Change a training photo to test this face again.';
+        show(focus, role, 'Label · ' + focus.label[0].toUpperCase() + focus.label.slice(1), story);
+        bars(model.scores(focus));
+      });
+      schedule();
+    }
+    function jump(target) {
+      // Rebuild only the model state required by the chosen scene.
+      if (target >= 3) {
+        train('initial', rounds);
+        before = prediction(challenge);
+      }
+      index = frames.findIndex(f => f.step === target);
+      if (paused && target === 4) {
+        train('one', rounds);
+        index = frames.findIndex(f => f.comparison) - 1;
+      } else if (paused && target === 2) {
+        train('initial', rounds - 1);
+        index += rounds - 1;
+      } else if (paused && target === 1) index += 2;
+      render();
+      schedule();
+    }
+    function experiment(key, n) {
+      custom = false;
+      pool = anchors;
+      paused = true;
+      index = frames.findIndex(f => f.comparison);
+      render(() => compare(key, n));
+      schedule();
+    }
+    mixButtons.forEach(b => b.onclick = () => experiment(b.dataset.set, duration));
+    roundButtons.forEach(b => b.onclick = () => experiment(mix, Number(b.dataset.rounds)));
+    function replay() {
+      custom = false;
+      pool = anchors;
+      testPhoto = challenge;
+      paused = motion.matches;
+      cycle = 0;
+      frames = sequence();
+      jump(1);
+    }
+    $('.ih-experiment').onclick = () => comparing ? replay() : experiment('one', rounds);
+    tabs.forEach((tab, i) => tab.onclick = () => custom ? trySet(i + 1) : jump(i + 1));
+    $('.ih-play').onclick = () => {
+      if (custom) { replay(); return; }
+      paused = !paused;
+      schedule();
+    };
+    $('details').ontoggle = () => {
+      if ($('details').open) { paused = true; schedule(); }
+    };
+    motion.onchange = () => { paused = custom || motion.matches; schedule(); };
+    document.addEventListener('visibilitychange', schedule);
+    root.hidden = false;
+    jump(still >= 1 && still <= 4 ? still : 1);
+    new IntersectionObserver(entries => {
+      visible = entries.some(e => e.isIntersecting);
+      schedule();
+    }, { threshold: 0.3 }).observe($('.ih-stage'));
+  }
+
+  async function load() {
     try {
-      for (let k = from; ; k = k % 4 + 1) {
-        if (k === from && jumped) prepare(k); else if (k === 1) resetAll(); else if (k === 4 && !trained) prepare(4);
-        setStep(k, 'watching'); await scenes[k](token);
-        if (k === 4) { cur.alpha = 0; await wait(600, token); }
-        jumped = false;
-      }
-    } catch (e) { if (!(e instanceof Cancel)) throw e; }
+      const response = await fetch('/home/data/emoplay/photos.json');
+      if (!response.ok) throw Error(response.status);
+      start(await response.json());
+    } catch {
+      root.textContent = 'The photo demo couldn’t load. Try the face playground below.';
+      root.hidden = false;
+    }
   }
-  const stand = k => { epoch++; prepare(k); setStep(k, 'paused'); cur.alpha = 0; if (k === 3) probe = { x: PATH[0][0], y: PATH[0][1] }; };   // a still picture of a move, for reduced motion
-
-  // ---- the visitor: pick a move, or move over the trained grid to read a face yourself
-  tabs.forEach((b, i) => b.addEventListener('click', () => { hold = 0; if (STILL || motion.matches) stand(i + 1); else play(i + 1, true); }));
-  playBtn.addEventListener('click', () => { play(1, true); });
-  const at = e => { const r = canvas.getBoundingClientRect(); return { x: clamp((e.clientX - r.left) / r.width, 0, 1), y: clamp((e.clientY - r.top) / r.height, 0, 1) }; };
-  canvas.addEventListener('pointermove', e => {
-    if (!trained || e.pointerType === 'touch') return;
-    epoch++; hold = performance.now(); setStep(3, 'your turn'); cur.kind = 'probe'; cur.alpha = 1; const p = at(e); cur.x = p.x; cur.y = p.y; probe = p;
-  });
-  canvas.addEventListener('pointerleave', () => { if (hold) { const t = hold; setTimeout(() => { if (hold === t && !STILL && !motion.matches) { hold = 0; play(3, false); } }, 1800); } });
-
-  // ---- start when it comes into view; keep the canvas sharp and follow the theme
-  readColors();
-  if (typeof ResizeObserver === 'function') new ResizeObserver(() => { size(); }).observe(stage);
-  new MutationObserver(() => { readColors(); if (hasMap) rebuildMap(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
-  let raf = 0;
-  const loop = now => { raf = 0; if (!visible || document.hidden) return; draw(now); raf = requestAnimationFrame(loop); };
-  const wake = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop); };
-  document.addEventListener('visibilitychange', wake);
-  root.hidden = false; size(); readColors();
-  const begin = () => {
-    if (started) return; started = true;
-    if (STILL) { stand(STILL); return; }
-    if (motion.matches) { stand(3); playBtn.hidden = false; return; }
-    play(1, true);
-  };
-  if (typeof IntersectionObserver === 'function') new IntersectionObserver(es => { visible = es.some(e => e.isIntersecting); if (visible) { begin(); wake(); } }, { threshold: 0.3 }).observe(root);
-  else { visible = true; begin(); wake(); }
-  setStep(1, STILL || motion.matches ? 'paused' : 'watching'); counts(); draw(performance.now());
-
-  // a seam for checking from outside, like the other drawing code on this site
-  window.__imlHome = {
-    state: () => ({ step, faces: faces.filter(e => !e.dying).length, trained, dirty, info, probe, status: status.textContent, wrong: wrongOnes().size, verdict: verdictEl.textContent, line: lineEl.textContent, epoch }),
-    stand, play, size: () => ({ cssW, cssH, dpr })
-  };
+  if (location.hash === '#in-emoplay') load();
+  else {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(e => e.isIntersecting)) return;
+      observer.disconnect();
+      load();
+    }, { rootMargin: '900px' });
+    observer.observe(root.closest('.term'));
+  }
 })();

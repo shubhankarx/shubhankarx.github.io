@@ -85,6 +85,7 @@
   /* The comic shares the windows' four destinations. Only the artwork crosses the gutters. */
   #comic, #rooms { position: relative; z-index: 1; align-self: center; width: var(--side); aspect-ratio: 1; display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 1.5%; }
   #comic img, #comic canvas { pointer-events: none; position: absolute; bottom: 0; right: 0; width: 100%; height: 100%; }
+  #comic canvas:not([width]) { visibility: hidden; } /* The first draw also sets its overhang. */
   #comic a { position: relative; outline-offset: -6px; }
   @media (hover: hover) { #comic a:hover { box-shadow: inset 0 0 0 max(3px, .38vw) var(--red); } }
   html.line & :is(#comic, #rooms) { filter: grayscale(1); }

@@ -1,0 +1,28 @@
+/* Shared by the automatic lesson and the visitor's own training set. */
+[data-expression] { --expression: #d5d0c8; }
+:is([data-expression="happy"], [data-expression="smile"]) { --expression: #7ce0b5; }
+[data-expression="neutral"] { --expression: #89c6ff; }
+:is([data-expression="surprised"], [data-expression="surprise"]) { --expression: #ffda71; }
+:is([data-expression="angry"], [data-expression="anger"]) { --expression: #ff9185; }
+:is([data-expression="sad"], [data-expression="sadness"]) { --expression: #c1acff; }
+:is([data-expression="fearful"], [data-expression="fear"], [data-expression="afraid"]) { --expression: #ffaade; }
+:is([data-expression="disgusted"], [data-expression="disgust"]) { --expression: #c4df79; }
+.iml-tiles { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
+.iml-tile { position: relative; min-width: 0; border-radius: 5px; overflow: hidden; background: #0c0c0c; color: #fff; font: 500 13px/1.25 var(--sans,system-ui); text-align: center; }
+.iml-tile [hidden], .iml-tile[hidden] { display: none; }
+.iml-tile .iml-given { display: block; background: var(--expression); color: #111; padding: 4px 1px; overflow-wrap: anywhere; }
+.iml-tile .iml-guess { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px; padding: 5px; color: var(--expression); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.iml-guess span { white-space: nowrap; }
+.iml-guess::after { content: ""; height: 3px; width: 100%; background: linear-gradient(to right, var(--expression) var(--strength), #3c3c3c var(--strength)); }
+@media (max-width: 600px), (min-width: 1000px) and (max-width: 1220px) {
+  .iml-tiles { gap: 4px; }
+  .iml-tile, .iml-tile .iml-guess { font-size: 11px; }
+  .iml-tile .iml-guess { padding: 4px 1px; justify-content: center; }
+  .iml-guess span { width: 100%; }
+}
+
+.iml-badge { display: block; flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--expression); }
+.iml-tile .iml-badge { position: absolute; inset: 4px 4px auto auto; width: 30px; height: 30px; box-shadow: 0 0 0 1px #fff8; }
+@media (max-width: 600px), (min-width: 1000px) and (max-width: 1220px) {
+  .iml-tile .iml-badge { inset: 2px 2px auto auto; width: 21px; height: 21px; }
+}

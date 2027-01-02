@@ -1,0 +1,972 @@
+[
+  {
+    "who": "Jim Carrey",
+    "author": "Noemi Nuñez",
+    "licence": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jim-Carrey-2008_(cropped).jpg",
+    "id": "new-p373",
+    "label": "surprised",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 1.0030421435658354e-06,
+        "happy": 5.488572085710075e-08,
+        "sad": 6.586584034261322e-13,
+        "angry": 8.989008506432583e-07,
+        "fearful": 7.11964389665809e-07,
+        "disgusted": 1.6794836632527677e-09,
+        "surprised": 0.9999973773956299
+      },
+      "box": [
+        0.4135267746507832,
+        0.12180999086302904,
+        0.2229819612931076,
+        0.19311414387987258
+      ]
+    },
+    "top": "surprised",
+    "result": "Match"
+  },
+  {
+    "id": 38,
+    "who": "Jim Carrey",
+    "label": "surprised",
+    "author": "The Samuel Goldwyn Company",
+    "licence": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Jim_Carrey_in_Once_Bitten_(cropped).jpg",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.8790850043296814,
+        "happy": 0.0005821753293275833,
+        "sad": 0.04461047425866127,
+        "angry": 0.005595007911324501,
+        "fearful": 0.025800852105021477,
+        "disgusted": 1.019525279843947e-05,
+        "surprised": 0.04431627690792084
+      },
+      "box": [
+        0.17265467315342697,
+        0.27715907050907757,
+        0.6123045028659312,
+        0.5352443548616117
+      ]
+    },
+    "top": "neutral",
+    "result": "Different",
+    "review": "Check the rights to this film still before publishing."
+  },
+  {
+    "who": "Rafael Nadal",
+    "author": "Nicolas Richoffer",
+    "licence": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Rafael_Nadal_Roland_Garros_2008.jpg",
+    "id": "new-p567",
+    "label": null,
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.010448884218931198,
+        "happy": 5.605526894214563e-05,
+        "sad": 0.03681565821170807,
+        "angry": 0.12473294883966446,
+        "fearful": 2.3500629140471574e-06,
+        "disgusted": 0.8279330134391785,
+        "surprised": 1.1060655197070446e-05
+      },
+      "box": [
+        0.5801800909662123,
+        0.045883902507540264,
+        0.11473486279083245,
+        0.1390631943499505
+      ]
+    },
+    "top": "disgusted",
+    "result": "Unlabelled"
+  },
+  {
+    "id": 0,
+    "who": "Zendaya",
+    "label": "happy",
+    "author": "PhilipRomano",
+    "licence": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Zendaya-byPhilipRomano5.jpg",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.0012206605169922113,
+        "happy": 0.9982643723487854,
+        "sad": 1.3776472769677639e-05,
+        "angry": 9.798975224839523e-05,
+        "fearful": 1.2196353054605424e-05,
+        "disgusted": 1.7668155578576261e-06,
+        "surprised": 0.00038920302176848054
+      },
+      "box": [
+        0.25391369748360404,
+        0.17795390321135124,
+        0.4493590457267339,
+        0.28094124330338843
+      ]
+    },
+    "top": "happy",
+    "result": "Match"
+  },
+  {
+    "id": 27,
+    "who": "Keanu Reeves",
+    "label": "neutral",
+    "author": "Gabriel Hutchinson",
+    "licence": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_02_(centre_cropped).jpg",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.9992893934249878,
+        "happy": 8.551924111088738e-05,
+        "sad": 1.0856719200091902e-05,
+        "angry": 1.1661431017273571e-05,
+        "fearful": 2.464328190399101e-07,
+        "disgusted": 2.9259863865149782e-08,
+        "surprised": 0.0006022668094374239
+      },
+      "box": [
+        0.17883591167636068,
+        0.274159139231855,
+        0.576127119208032,
+        0.4157114983537904
+      ]
+    },
+    "top": "neutral",
+    "result": "Match"
+  },
+  {
+    "id": 40,
+    "who": "Bela Lugosi",
+    "label": "angry",
+    "author": "Screenshot from \"Internet Archive\" of the trailer for Dracula (1931)",
+    "licence": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Bela_lugosi_dracula.jpg",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.049097590148448944,
+        "happy": 3.943142291973345e-05,
+        "sad": 7.366955833276734e-05,
+        "angry": 0.9242314100265503,
+        "fearful": 3.81970903617912e-06,
+        "disgusted": 0.023705491796135902,
+        "surprised": 0.0028485723305493593
+      },
+      "box": [
+        0.37620701595789185,
+        0.3140507985855403,
+        0.38745887099144,
+        0.45892192493225026
+      ]
+    },
+    "top": "angry",
+    "result": "Match"
+  },
+  {
+    "id": 41,
+    "who": "Falconetti (Joan of Arc)",
+    "label": "sad",
+    "author": "Carl Theodor Dreyer (film)",
+    "licence": "Public domain (US)",
+    "page": "https://en.wikipedia.org/wiki/File:PassionofJoanofArc.jpg",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.15925228595733643,
+        "happy": 0.0025891519617289305,
+        "sad": 0.8314684629440308,
+        "angry": 0.0018108198419213295,
+        "fearful": 7.270131027325988e-05,
+        "disgusted": 0.0005057326052337885,
+        "surprised": 0.004300863482058048
+      },
+      "box": [
+        0.30620557003863014,
+        0.19651426787911858,
+        0.21249459668651827,
+        0.25928302481316023
+      ]
+    },
+    "top": "sad",
+    "result": "Match",
+    "review": "US public domain claim only. Review before publishing."
+  },
+  {
+    "id": 43,
+    "who": "King Kong trailer (1933)",
+    "label": "fearful",
+    "author": "RKO Radio Pictures",
+    "licence": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:King_Kong_Re-release_Trailer.webm",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.12109209597110748,
+        "happy": 0.03778844699263573,
+        "sad": 0.0002972700458485633,
+        "angry": 0.009531006217002869,
+        "fearful": 0.830470860004425,
+        "disgusted": 9.66613442869857e-05,
+        "surprised": 0.0007236559176817536
+      },
+      "box": [
+        0.15621738590167855,
+        0.053107444676803006,
+        0.5977373752820787,
+        0.804668775160921
+      ]
+    },
+    "top": "fearful",
+    "result": "Match",
+    "review": "The performer’s identity is unconfirmed."
+  },
+  {
+    "id": 6,
+    "who": "Zendaya",
+    "label": "happy",
+    "author": "Convoy of Hope",
+    "licence": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Zendaya_in_2014.jpg",
+    "reading": {
+      "found": false
+    },
+    "result": "No face"
+  },
+  {
+    "id": 37,
+    "who": "Vincent Price",
+    "label": "surprised",
+    "author": "Ubaldo Ragona",
+    "licence": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Vincent_Price_(Last_Man_on_Earth)_2.JPG",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.3259958028793335,
+        "happy": 0.00012640001659747213,
+        "sad": 8.634171535959467e-05,
+        "angry": 0.0014856799971312284,
+        "fearful": 0.004132237285375595,
+        "disgusted": 3.52901297446806e-05,
+        "surprised": 0.6681382656097412
+      },
+      "box": [
+        0.2328200081401844,
+        0.27195792548674447,
+        0.453113775406056,
+        0.5759257656358163
+      ]
+    },
+    "top": "surprised",
+    "result": "Match"
+  },
+  {
+    "id": 39,
+    "who": "Boris Karloff",
+    "label": "angry",
+    "author": "Whitey Schafer",
+    "licence": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Boris_Karloff_by_A._L._Whitey_Schafer.jpg",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.4139034152030945,
+        "happy": 7.373557764367433e-06,
+        "sad": 0.03447263687849045,
+        "angry": 0.5514275431632996,
+        "fearful": 2.7842420422530267e-06,
+        "disgusted": 0.00010088272392749786,
+        "surprised": 8.538492693332955e-05
+      },
+      "box": [
+        0.21722709308726196,
+        0.29777313115665927,
+        0.5659710296848259,
+        0.4315718061176276
+      ]
+    },
+    "top": "angry",
+    "result": "Match"
+  },
+  {
+    "id": 42,
+    "who": "Lillian Gish",
+    "label": "sad",
+    "author": "Bain News Service; Uploaded by Calliopejen; Edited by jjron; Edited by Antilived",
+    "licence": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Lillian_Gish-edit2.jpg",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.8722674250602722,
+        "happy": 0.005355337634682655,
+        "sad": 0.07043696194887161,
+        "angry": 0.0013069655979052186,
+        "fearful": 0.018724244087934494,
+        "disgusted": 2.109102024405729e-05,
+        "surprised": 0.031888000667095184
+      },
+      "box": [
+        0.3579291594103068,
+        0.188754265106597,
+        0.41337502180967955,
+        0.2938944742411672
+      ]
+    },
+    "top": "neutral",
+    "result": "Different"
+  },
+  {
+    "id": 44,
+    "who": "Bette Davis",
+    "label": "fearful",
+    "author": "Elmer Fryer",
+    "licence": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Bette_Davis_by_Elmer_Fryer_8.jpg",
+    "reading": {
+      "found": false
+    },
+    "result": "No face"
+  },
+  {
+    "id": 45,
+    "who": "Gordon Ramsay",
+    "label": "disgusted",
+    "author": "Dave Pullig",
+    "licence": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gordon_Ramsay_(3x4_cropped).jpg",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.5860322713851929,
+        "happy": 0.22835949063301086,
+        "sad": 0.1723465919494629,
+        "angry": 0.007703831885010004,
+        "fearful": 9.743752889335155e-05,
+        "disgusted": 0.0052823894657194614,
+        "surprised": 0.00017799684428609908
+      },
+      "box": [
+        0.14997623657355458,
+        0.2641831130091057,
+        0.5986369356605301,
+        0.41795264146593114
+      ]
+    },
+    "top": "neutral",
+    "result": "Different"
+  },
+  {
+    "who": "Adele",
+    "licence": "CC BY 2.0",
+    "author": "Marc E.",
+    "page": "https://commons.wikimedia.org/wiki/File:Adele_2016.jpg",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "id": "new-0",
+    "label": "happy",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 1.6189568574631608e-09,
+        "happy": 0.9999998807907104,
+        "sad": 5.9181072487035635e-08,
+        "angry": 1.0901411329200528e-08,
+        "fearful": 1.6315953033085862e-09,
+        "disgusted": 2.3102764146187837e-09,
+        "surprised": 3.1749067819220045e-09
+      },
+      "box": [
+        0.2617476702447394,
+        0.2075078923288317,
+        0.5702892488178775,
+        0.3609135479398422
+      ]
+    },
+    "top": "happy",
+    "result": "Match"
+  },
+  {
+    "who": "Dwayne Johnson",
+    "licence": "CC BY-SA 4.0",
+    "author": "Harald Krichel",
+    "page": "https://commons.wikimedia.org/wiki/File:Dwayne_Johnson-1764_(4x5_cropped_with_moderate_headroom).jpg",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "id": "new-1",
+    "label": "happy",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 1.1480014716624964e-09,
+        "happy": 1,
+        "sad": 4.373356191078592e-11,
+        "angry": 3.114548619009838e-10,
+        "fearful": 2.633879442673348e-12,
+        "disgusted": 5.934364111226387e-11,
+        "surprised": 1.479961569961219e-10
+      },
+      "box": [
+        0.1865620086638488,
+        0.16139067150838476,
+        0.5338072499522803,
+        0.3926290360069128
+      ]
+    },
+    "top": "happy",
+    "result": "Match"
+  },
+  {
+    "who": "Emma Watson",
+    "licence": "CC BY-SA 3.0",
+    "author": "Georges Biard",
+    "page": "https://commons.wikimedia.org/wiki/File:Emma_Watson_2013.jpg",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "id": "new-2",
+    "label": "happy",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 2.0454391652657833e-11,
+        "happy": 1,
+        "sad": 2.0496883704201885e-11,
+        "angry": 2.748964684357036e-12,
+        "fearful": 1.0751167751205104e-12,
+        "disgusted": 7.251455295606557e-13,
+        "surprised": 1.3014200177588475e-12
+      },
+      "box": [
+        0.07834578351531125,
+        0.28287039385112644,
+        0.7611349143070405,
+        0.4519099708630779
+      ]
+    },
+    "top": "happy",
+    "result": "Match"
+  },
+  {
+    "who": "Amitabh Bachchan",
+    "licence": "CC BY-SA 4.0",
+    "author": "File:Amitabh Bacchan and Shrinivas Kulkarni.jpg: Shrinivaskulkarni1388\nderivative work: Junior Jumper",
+    "page": "https://commons.wikimedia.org/wiki/File:Indian_actor_Amitabh_Bachchan.jpg",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "id": "new-3",
+    "label": "neutral",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.2716602385044098,
+        "happy": 0.0004510663857217878,
+        "sad": 0.6514336466789246,
+        "angry": 0.004511957056820393,
+        "fearful": 0.03186626732349396,
+        "disgusted": 0.002123867394402623,
+        "surprised": 0.037952978163957596
+      },
+      "box": [
+        0.224523860151503,
+        0.2163251385285283,
+        0.41539320594190515,
+        0.2853498952428243
+      ]
+    },
+    "top": "sad",
+    "result": "Different"
+  },
+  {
+    "who": "Jack Nicholson",
+    "licence": "CC BY-SA 3.0",
+    "author": "Georges Biard",
+    "page": "https://commons.wikimedia.org/wiki/File:Jack_Nicholson_2002.jpg",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "id": "new-4",
+    "label": "neutral",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.9993472695350647,
+        "happy": 1.5270657968358137e-05,
+        "sad": 2.8467269430620945e-07,
+        "angry": 0.0006230297731235623,
+        "fearful": 1.0810000811156684e-10,
+        "disgusted": 1.208524736284744e-05,
+        "surprised": 2.018215127463918e-06
+      },
+      "box": [
+        0.269749981006673,
+        0.14519083498539603,
+        0.3867544377336163,
+        0.27187905507123467
+      ]
+    },
+    "top": "neutral",
+    "result": "Match"
+  },
+  {
+    "who": "Jim Carrey",
+    "licence": "CC BY 3.0",
+    "author": "SHOWTIME",
+    "page": "https://commons.wikimedia.org/wiki/File:Jim_Carrey_2020_cropped.jpg",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "id": "new-5",
+    "label": "neutral",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.029046284034848213,
+        "happy": 0.970722496509552,
+        "sad": 0.00010129016300197691,
+        "angry": 2.747721373452805e-05,
+        "fearful": 2.013723872096307e-07,
+        "disgusted": 5.8478632126934826e-05,
+        "surprised": 4.3807329348055646e-05
+      },
+      "box": [
+        0.2123251051947812,
+        0.19895136774365327,
+        0.5831831270774557,
+        0.3677125205259164
+      ]
+    },
+    "top": "happy",
+    "result": "Different"
+  },
+  {
+    "who": "Lady Gaga",
+    "licence": "CC BY 2.0",
+    "author": "Carlos M. Vazquez II",
+    "page": "https://commons.wikimedia.org/wiki/File:Lady_Gaga_at_Joe_Biden%27s_inauguration_(cropped_5).jpg",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "id": "new-6",
+    "label": "happy",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 9.337044321000576e-05,
+        "happy": 0.9989664554595947,
+        "sad": 3.694885890581645e-05,
+        "angry": 0.00041511529707349837,
+        "fearful": 2.3244552949108765e-09,
+        "disgusted": 0.0004880890774074942,
+        "surprised": 2.4970141510038957e-08
+      },
+      "box": [
+        0.4004363484234295,
+        0.14462361342769428,
+        0.33704011140993506,
+        0.21640828909252915
+      ]
+    },
+    "top": "happy",
+    "result": "Match"
+  },
+  {
+    "who": "Jack Black",
+    "licence": "CC BY 2.0",
+    "author": "Raph_PH",
+    "page": "https://commons.wikimedia.org/wiki/File:TenaciousDO2160623_(38_of_62)_Jack_Black.jpg",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "id": "new-7",
+    "label": "angry",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.9414805769920349,
+        "happy": 0.00039005905273370445,
+        "sad": 6.273140115808928e-06,
+        "angry": 0.007449564058333635,
+        "fearful": 3.2093826121126767e-06,
+        "disgusted": 3.107137308688834e-05,
+        "surprised": 0.05063919723033905
+      },
+      "box": [
+        0.211959534100328,
+        0.2101544866755112,
+        0.4958964011395198,
+        0.32719937615838135
+      ]
+    },
+    "top": "neutral",
+    "result": "Different"
+  },
+  {
+    "who": "Margot Robbie",
+    "licence": "CC0",
+    "author": "Ondine Goat",
+    "page": "https://commons.wikimedia.org/wiki/File:Margot_Robbie_Wuthering_Heights_premiere.jpg",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "id": "new-8",
+    "label": "happy",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 1.5611531622994335e-08,
+        "happy": 1,
+        "sad": 4.964190836176385e-09,
+        "angry": 4.13489229834918e-13,
+        "fearful": 2.9616351146684317e-14,
+        "disgusted": 1.573836200252643e-11,
+        "surprised": 9.203533074542136e-11
+      },
+      "box": [
+        0.15886033443903372,
+        0.2708934667248092,
+        0.4558903172905038,
+        0.31078788772543764
+      ]
+    },
+    "top": "happy",
+    "result": "Match"
+  },
+  {
+    "who": "Meryl Streep",
+    "licence": "CC BY-SA 4.0",
+    "author": "Ministry of culture, sports and Tourism- Lee Jeong-woo",
+    "page": "https://commons.wikimedia.org/wiki/File:Meryl_Streep-_Press_conference_for_the_film_%22The_Devil_Wears_Prada_2%22_-_55194765350_(cropped1).jpg",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "id": "new-9",
+    "label": "happy",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 5.613232588075334e-06,
+        "happy": 0.999988317489624,
+        "sad": 2.397086973360274e-07,
+        "angry": 5.610393714050588e-07,
+        "fearful": 2.155763623168383e-10,
+        "disgusted": 1.0489294481885736e-06,
+        "surprised": 4.185945726931095e-06
+      },
+      "box": [
+        0.21286531836144632,
+        0.1770786262030407,
+        0.5390621316539252,
+        0.3372438763088559
+      ]
+    },
+    "top": "happy",
+    "result": "Match"
+  },
+  {
+    "who": "Nicolas Cage",
+    "licence": "CC BY 4.0",
+    "author": "Kevin Paul",
+    "page": "https://commons.wikimedia.org/wiki/File:Nicolas_Cage_at_Los_Angeles_Comic_Con_2026-2.jpg",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "id": "new-10",
+    "label": "disgusted",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.18618179857730865,
+        "happy": 0.7002905607223511,
+        "sad": 0.0006897958228364587,
+        "angry": 0.08888863772153854,
+        "fearful": 0.01015622541308403,
+        "disgusted": 0.011253120377659798,
+        "surprised": 0.0025399147998541594
+      },
+      "box": [
+        0.168146644629038,
+        0.2504409622715318,
+        0.6517337842471684,
+        0.41878214605182845
+      ]
+    },
+    "top": "happy",
+    "result": "Different"
+  },
+  {
+    "who": "Robert Downey Jr.",
+    "licence": "CC BY-SA 4.0",
+    "author": "PhilipRomano",
+    "page": "https://commons.wikimedia.org/wiki/File:RobertDowneyJr-byPhilipRomano7_(cropped).jpg",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "id": "new-11",
+    "label": "happy",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 7.4663348420545e-12,
+        "happy": 1,
+        "sad": 1.851565741819907e-15,
+        "angry": 1.9337777906747178e-11,
+        "fearful": 6.347639495735309e-16,
+        "disgusted": 1.605458279339833e-12,
+        "surprised": 6.063681864563672e-14
+      },
+      "box": [
+        0.09403263850059723,
+        0.2359716031188535,
+        0.816660773219351,
+        0.47550335977662195
+      ]
+    },
+    "top": "happy",
+    "result": "Match"
+  },
+  {
+    "who": "Rowan Atkinson",
+    "licence": "CC BY-SA 2.0",
+    "author": "Eva Rinaldi",
+    "page": "https://commons.wikimedia.org/wiki/File:Rowan_Atkinson,_2011.jpg",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "id": "new-12",
+    "label": "neutral",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.9995208978652954,
+        "happy": 1.948688350239536e-06,
+        "sad": 3.8114754715934396e-05,
+        "angry": 0.00043267139699310064,
+        "fearful": 3.3554992118212112e-09,
+        "disgusted": 4.741157511034544e-08,
+        "surprised": 6.310728622338502e-06
+      },
+      "box": [
+        0.2417445506870082,
+        0.23058257873395943,
+        0.4756249730389799,
+        0.3822796188315213
+      ]
+    },
+    "top": "neutral",
+    "result": "Match"
+  },
+  {
+    "who": "Shah Rukh Khan",
+    "licence": "CC BY 3.0",
+    "author": "Bollywood Hungama",
+    "page": "https://commons.wikimedia.org/wiki/File:Shah_Rukh_Khan_graces_the_launch_of_the_new_Santro2_(cropped).jpg",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "id": "new-13",
+    "label": "neutral",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.9759255647659302,
+        "happy": 0.002714612754061818,
+        "sad": 0.006921424064785242,
+        "angry": 0.014134267345070839,
+        "fearful": 1.1054607540472716e-07,
+        "disgusted": 6.303533155005425e-06,
+        "surprised": 0.0002977649273816496
+      },
+      "box": [
+        0.3422196545699433,
+        0.206513685203833,
+        0.33588477783191306,
+        0.2872825401566962
+      ]
+    },
+    "top": "neutral",
+    "result": "Match"
+  },
+  {
+    "who": "Will Smith",
+    "licence": "CC BY 2.0",
+    "author": "TechCrunch",
+    "page": "https://commons.wikimedia.org/wiki/File:TechCrunch_Disrupt_San_Francisco_2019_-_Day_1_(48834070763)_(cropped).jpg",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "id": "new-14",
+    "label": "happy",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 5.642679752781987e-05,
+        "happy": 0.9997794032096863,
+        "sad": 9.843489578997833e-08,
+        "angry": 1.2213850823172834e-05,
+        "fearful": 2.111145924743596e-08,
+        "disgusted": 2.1522807003293565e-07,
+        "surprised": 0.00015168532263487577
+      },
+      "box": [
+        0.15469555149651404,
+        0.18696267890371415,
+        0.603956529833665,
+        0.4026357172446134
+      ]
+    },
+    "top": "happy",
+    "result": "Match"
+  },
+  {
+    "who": "Timothée Chalamet",
+    "licence": "CC BY-SA 4.0",
+    "author": "Harald Krichel",
+    "page": "https://commons.wikimedia.org/wiki/File:Timoth%C3%A9e_Chalamet-63482_(cropped).jpg",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "id": "new-15",
+    "label": "neutral",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.00636446475982666,
+        "happy": 0.9935585856437683,
+        "sad": 7.673379150219262e-05,
+        "angry": 1.6403049585278495e-08,
+        "fearful": 2.6722597468165077e-09,
+        "disgusted": 1.4580044194190123e-07,
+        "surprised": 1.2458751541544189e-07
+      },
+      "box": [
+        0.09186322974142486,
+        0.3679913005681655,
+        0.6945765701728328,
+        0.4189944213251339
+      ]
+    },
+    "top": "happy",
+    "result": "Different"
+  },
+  {
+    "who": "Tom Hanks",
+    "licence": "CC BY 2.0",
+    "author": "Raph_PH",
+    "page": "https://commons.wikimedia.org/wiki/File:TomHanksPrincEdw031223_(11_of_41)_(cropped).jpg",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "id": "new-16",
+    "label": "surprised",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.3180946111679077,
+        "happy": 0.2757187485694885,
+        "sad": 0.3959920406341553,
+        "angry": 0.001587609644047916,
+        "fearful": 0.00021969406225252897,
+        "disgusted": 0.0022509987466037273,
+        "surprised": 0.006136295385658741
+      },
+      "box": [
+        0.22981253887343855,
+        0.1855731674959641,
+        0.5025806610537275,
+        0.36651446190560794
+      ]
+    },
+    "top": "sad",
+    "result": "Different"
+  },
+  {
+    "who": "Viola Davis",
+    "licence": "CC BY 4.0",
+    "author": "Maryland GovPics",
+    "page": "https://commons.wikimedia.org/wiki/File:Viola_Davis_2026_(cropped).jpg",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "id": "new-17",
+    "label": "happy",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 9.019257049658336e-06,
+        "happy": 0.9957094192504883,
+        "sad": 4.344991211269189e-08,
+        "angry": 0.004260239191353321,
+        "fearful": 2.0158211555099115e-05,
+        "disgusted": 9.236554774361139e-07,
+        "surprised": 1.9100212966804975e-07
+      },
+      "box": [
+        0.28036553751261306,
+        0.21068000181115754,
+        0.44177108428466916,
+        0.33877652480881604
+      ]
+    },
+    "top": "happy",
+    "result": "Match"
+  },
+  {
+    "who": "Grant Goldie",
+    "author": "Ryan Hodnett",
+    "licence": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Grant_Goldie_at_the_2018_Waterloo_Busker_Carnival_06.jpg",
+    "id": "new-p100",
+    "label": "surprised",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.0394018292427063,
+        "happy": 0.569091796875,
+        "sad": 0.003146855626255274,
+        "angry": 0.1386289894580841,
+        "fearful": 0.1524873822927475,
+        "disgusted": 0.005081965122371912,
+        "surprised": 0.09216117858886719
+      },
+      "box": [
+        0.1884443655808665,
+        0.13287057140100206,
+        0.3507725315963719,
+        0.22637302630588457
+      ]
+    },
+    "top": "happy",
+    "result": "Different"
+  },
+  {
+    "who": "Gordon Ramsay",
+    "author": "Leon Brocard from London, UK",
+    "licence": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:ChefRamsay_(cropped).jpg",
+    "id": "new-p324",
+    "label": "happy",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.025259310379624367,
+        "happy": 0.8979899287223816,
+        "sad": 0.07499515265226364,
+        "angry": 0.00035297920112498105,
+        "fearful": 0.00019558481290005147,
+        "disgusted": 0.00010531747102504596,
+        "surprised": 0.0011016969801858068
+      },
+      "box": [
+        0.11608056835814028,
+        0.37403753462485373,
+        0.6371224966108209,
+        0.42314965024897727
+      ]
+    },
+    "top": "happy",
+    "result": "Match"
+  },
+  {
+    "who": "Amitabh Bachchan",
+    "licence": "CC BY-SA 3.0",
+    "author": "Aku1785",
+    "page": "https://commons.wikimedia.org/wiki/File:Amitabh_Bachchan_pic.jpg",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "id": "new-x4",
+    "label": "angry",
+    "reading": {
+      "found": true,
+      "ex": {
+        "neutral": 0.6025660634040833,
+        "happy": 0.0005631628446280956,
+        "sad": 0.00034375241375528276,
+        "angry": 0.3741806447505951,
+        "fearful": 1.8677279740586528e-06,
+        "disgusted": 0.022032128646969795,
+        "surprised": 0.000312426796881482
+      },
+      "box": [
+        0.10352307991291607,
+        0.07611588499261708,
+        0.6494050093618047,
+        0.5225694048047104
+      ]
+    },
+    "top": "neutral",
+    "result": "Different"
+  }
+]
